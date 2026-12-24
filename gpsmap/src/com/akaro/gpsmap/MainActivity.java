@@ -39,12 +39,14 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -62,7 +64,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * GPS Map Akaro v1.2.1 — foto bukti paket kurir dengan overlay lokasi.
+ * GPS Map Akaro v1.3.0 — foto bukti paket kurir, lokasi opsional.
+ *
+ * Lokasi NONAKTIF secara bawaan: membuka aplikasi tidak meminta izin
+ * dan tidak mencari GPS. Sakelar "Aktifkan Lokasi" menyalakannya hanya
+ * bila Akaro perlu; pilihan tersimpan. Tanpa lokasi, foto/overlay/
+ * simpan/bagikan tetap jalan dan overlay menulis LOKASI NONAKTIF.
  *
  * Hasil disesuaikan dengan foto yang diupload: foto lokasi jadi latar utuh
  * sesuai rasio aslinya (tidak dipotong), foto paket menyatu di atasnya
@@ -96,6 +103,9 @@ public class MainActivity extends Activity implements LocationListener {
     private ImageView preview;
     private TextView infoView;
     private TextView lokasiView;
+    private Switch lokasiSwitch;
+    private LinearLayout lokasiFields;
+    private boolean locationEnabled = false;
     private final TextView[] slotStatus = new TextView[2];
     private EditText judulInput, alamatInput, latInput, lngInput;
     private EditText namaInput, ruteInput, statusInput;
@@ -147,9 +157,10 @@ public class MainActivity extends Activity implements LocationListener {
         paketX = OverlayText.clamp(prefs.getFloat("paket_x", 72f), 0f, 100f);
         paketY = OverlayText.clamp(prefs.getFloat("paket_y", 72f), 0f, 100f);
         paketOpacity = OverlayText.clamp(prefs.getFloat("paket_opacity", 100f), 60f, 100f);
+        locationEnabled = prefs.getBoolean("location_enabled", false);
         ScrollView[] scrollOut = new ScrollView[1];
         LinearLayout root = Ui.root(this, scrollOut);
-        Ui.header(this, root, "GPS MAP AKARO", "FOTO MENYATU · LOKASI GPS · BUKTI KIRIM");
+        Ui.header(this, root, "GPS MAP AKARO", "FOTO MENYATU · LOKASI OPSIONAL · BUKTI KIRIM");
 
         // --- Pratinjau hasil gabungan ---
         LinearLayout card = Ui.card(this);
@@ -175,7 +186,7 @@ public class MainActivity extends Activity implements LocationListener {
         preview.setOnTouchListener((v, e) -> onPreviewTouch(v, e));
         card.addView(preview);
         infoView = Ui.label(this,
-                "Belum ada foto. Ambil lokasi GPS, lalu isi Foto Lokasi dan Foto Paket.",
+                "Belum ada foto. Isi Foto Lokasi dan Foto Paket. Lokasi bisa diaktifkan bila perlu.",
                 13, Ui.MUTED);
         infoView.setPadding(0, Ui.dp(this, 12), 0, 0);
         card.addView(infoView);
@@ -183,18 +194,30 @@ public class MainActivity extends Activity implements LocationListener {
 
         // --- 1. Lokasi GPS ---
         LinearLayout locCard = Ui.card(this);
-        locCard.addView(sectionTitle("1 · LOKASI GPS"));
-        lokasiView = Ui.label(this, "Lokasi belum diambil.", 13, Ui.CREAM);
+        locCard.addView(sectionTitle("1 · LOKASI (OPSIONAL)"));
+        lokasiSwitch = new Switch(this);
+        lokasiSwitch.setText("Aktifkan Lokasi");
+        lokasiSwitch.setTextSize(16);
+        lokasiSwitch.setTypeface(Typeface.DEFAULT_BOLD);
+        lokasiSwitch.setTextColor(Ui.CREAM);
+        lokasiSwitch.setPadding(Ui.dp(this, 6), Ui.dp(this, 10), Ui.dp(this, 6), Ui.dp(this, 10));
+        lokasiSwitch.setChecked(locationEnabled);
+        lokasiSwitch.setOnCheckedChangeListener((btn, checked) -> setLocationEnabled(checked));
+        locCard.addView(lokasiSwitch);
+        lokasiView = Ui.label(this, "Lokasi nonaktif.", 13, Ui.CREAM);
         lokasiView.setGravity(Gravity.START);
         lokasiView.setBackground(Ui.panel(this, Ui.CARD, Ui.INK2, 14, Ui.LINE, 1));
         lokasiView.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
         locCard.addView(lokasiView);
+        lokasiFields = new LinearLayout(this);
+        lokasiFields.setOrientation(LinearLayout.VERTICAL);
+        locCard.addView(lokasiFields);
         Button gpsBtn = fullButton(Ui.goldButton(this, "Ambil Lokasi GPS", 16));
         gpsBtn.setOnClickListener(v -> ambilLokasi());
-        locCard.addView(gpsBtn);
-        judulInput = field(locCard, "Judul lokasi, mis. Wijaya kusuma 4 no 7",
+        lokasiFields.addView(gpsBtn);
+        judulInput = field(lokasiFields, "Judul lokasi, mis. Wijaya kusuma 4 no 7",
                 prefs.getString("judul", ""));
-        alamatInput = field(locCard, "Alamat lengkap (otomatis dari GPS, bisa diedit)",
+        alamatInput = field(lokasiFields, "Alamat lengkap (otomatis dari GPS, bisa diedit)",
                 prefs.getString("alamat", ""));
         alamatInput.setMinLines(2);
         LinearLayout coordRow = Ui.row(this);
@@ -202,17 +225,17 @@ public class MainActivity extends Activity implements LocationListener {
         lngInput = coordField("Longitude");
         coordRow.addView(latInput);
         coordRow.addView(lngInput);
-        locCard.addView(coordRow);
+        lokasiFields.addView(coordRow);
         Button resetBtn = fullButton(Ui.ghostButton(this, "Pakai GPS Asli Lagi", 14));
         resetBtn.setOnClickListener(v -> pakaiGpsAsliLagi());
-        locCard.addView(resetBtn);
+        lokasiFields.addView(resetBtn);
         TextView note = Ui.label(this,
                 "Mengedit alamat/koordinat manual ditandai \"LOKASI DIEDIT MANUAL\" pada foto. "
                         + "Tombol di atas mengembalikan alamat/koordinat ke hasil GPS asli.",
                 11, Ui.MUTED);
         note.setGravity(Gravity.START);
         note.setPadding(0, Ui.dp(this, 6), 0, 0);
-        locCard.addView(note);
+        lokasiFields.addView(note);
         root.addView(locCard);
 
         // --- 2. Dua foto ---
@@ -412,8 +435,9 @@ public class MainActivity extends Activity implements LocationListener {
         root.addView(updRow);
 
         Ui.footer(this, root,
-                "Overlay jujur: GPS asli ditandai akurasinya, edit manual ditandai jelas, "
-                        + "jam tidak bisa diubah. Hasil masuk album galeri \"GPS Map Akaro\".");
+                "Lokasi nonaktif secara bawaan dan tidak mengganggu foto. Overlay jujur: "
+                        + "GPS asli ditandai akurasinya, edit manual ditandai jelas, lokasi "
+                        + "nonaktif ditulis apa adanya, jam tidak bisa diubah.");
         setContentView(scrollOut[0]);
 
         TextWatcher watcher = new TextWatcher() {
@@ -426,9 +450,12 @@ public class MainActivity extends Activity implements LocationListener {
             e.addTextChangedListener(watcher);
         }
         refreshSlotStatus();
+        refreshLocationUi();
         renderPreview();
         UpdateChecker.checkOnStartup(this);
-        if (hasLocationPermission()) ambilLokasi();
+        // Hanya bila Akaro sebelumnya menyalakan lokasi DAN izin sudah ada:
+        // membuka aplikasi tidak pernah meminta izin lokasi sendiri.
+        if (locationEnabled && hasLocationPermission()) ambilLokasi();
     }
 
     private TextView sectionTitle(String text) {
@@ -536,7 +563,7 @@ public class MainActivity extends Activity implements LocationListener {
         photoSource[slot] = "";
         refreshSlotStatus();
         if (photos[SLOT_LOKASI] == null && photos[SLOT_PAKET] == null) {
-            infoView.setText("Belum ada foto. Ambil lokasi GPS, lalu isi Foto Lokasi dan Foto Paket.");
+            infoView.setText("Belum ada foto. Isi Foto Lokasi dan Foto Paket. Lokasi bisa diaktifkan bila perlu.");
         }
         schedulePreview();
     }
@@ -571,7 +598,7 @@ public class MainActivity extends Activity implements LocationListener {
             photoSource[i] = "";
         }
         refreshSlotStatus();
-        infoView.setText("Belum ada foto. Ambil lokasi GPS, lalu isi Foto Lokasi dan Foto Paket.");
+        infoView.setText("Belum ada foto. Isi Foto Lokasi dan Foto Paket. Lokasi bisa diaktifkan bila perlu.");
         schedulePreview();
     }
 
@@ -738,7 +765,39 @@ public class MainActivity extends Activity implements LocationListener {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
+    /** Sakelar lokasi: bawaan mati, hanya menyala atas pilihan Akaro. */
+    private void setLocationEnabled(boolean enabled) {
+        locationEnabled = enabled;
+        persistFields();
+        refreshLocationUi();
+        if (enabled) {
+            ambilLokasi();
+        } else {
+            stopLocating();
+            toast("Lokasi dimatikan. Foto tetap bisa dibuat dan disimpan.");
+        }
+        schedulePreview();
+    }
+
+    private void refreshLocationUi() {
+        if (lokasiFields != null) {
+            lokasiFields.setVisibility(locationEnabled ? View.VISIBLE : View.GONE);
+        }
+        if (lokasiView == null) return;
+        if (!locationEnabled) {
+            lokasiView.setText("Lokasi nonaktif — tidak meminta izin, tidak mencari GPS. "
+                    + "Foto, overlay, simpan, dan bagikan tetap jalan. "
+                    + "Nyalakan sakelar di atas hanya bila perlu lokasi.");
+        } else if (!hasFix && !locating) {
+            lokasiView.setText(hasLocationPermission()
+                    ? "Lokasi aktif. Ketuk Ambil Lokasi GPS untuk mengambil posisi."
+                    : "Lokasi aktif, izin belum diberikan. Ketuk Ambil Lokasi GPS "
+                            + "untuk meminta izin, atau matikan sakelar bila tidak perlu.");
+        }
+    }
+
     private void ambilLokasi() {
+        if (!locationEnabled) return;
         if (!hasLocationPermission()) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
@@ -811,6 +870,10 @@ public class MainActivity extends Activity implements LocationListener {
 
     /** Kembalikan alamat/koordinat ke hasil GPS asli (menghapus edit manual). */
     private void pakaiGpsAsliLagi() {
+        if (!locationEnabled) {
+            toast("Lokasi nonaktif. Nyalakan sakelar Aktifkan Lokasi dulu.");
+            return;
+        }
         if (!hasFix) {
             toast("GPS belum diambil. Ketuk Ambil Lokasi GPS dulu.");
             return;
@@ -823,7 +886,7 @@ public class MainActivity extends Activity implements LocationListener {
     }
 
     @Override public void onLocationChanged(Location loc) {
-        if (loc == null) return;
+        if (loc == null || !locationEnabled) return;
         boolean better = !hasFix || !loc.hasAccuracy() || gpsAccuracy <= 0
                 || loc.getAccuracy() <= gpsAccuracy + 5;
         if (!better && locating) return;
@@ -863,6 +926,7 @@ public class MainActivity extends Activity implements LocationListener {
             }
             final String alamat = hasil;
             handler.post(() -> {
+                if (!locationEnabled) return;
                 if (Math.abs(lat - gpsLat) > 0.0001 || Math.abs(lng - gpsLng) > 0.0001) return;
                 gpsAddress = alamat;
                 if (!alamat.isEmpty()) {
@@ -1051,6 +1115,7 @@ public class MainActivity extends Activity implements LocationListener {
     }
 
     private boolean editedNow() {
+        if (!locationEnabled) return false;
         return OverlayText.isEdited(hasFix, gpsLat, gpsLng, gpsAddress,
                 latInput.getText().toString(), lngInput.getText().toString(),
                 alamatInput.getText().toString());
@@ -1108,11 +1173,13 @@ public class MainActivity extends Activity implements LocationListener {
         String jam = new SimpleDateFormat("HH:mm", Locale.US).format(new Date(when));
         String tanggal = new SimpleDateFormat("EEEE, dd/MM/yyyy", new Locale("id", "ID"))
                 .format(new Date(when));
-        String judul = OverlayText.ellipsize(judulInput.getText().toString(), 42);
+        String judul = locationEnabled
+                ? OverlayText.ellipsize(judulInput.getText().toString(), 42)
+                : "Lokasi Nonaktif";
         if (judul.isEmpty()) judul = "Lokasi Paket";
-        String alamat = alamatInput.getText().toString().trim();
-        String coord = OverlayText.coordLine(latInput.getText().toString(),
-                lngInput.getText().toString(), edited, gpsAccuracy);
+        String alamat = locationEnabled ? alamatInput.getText().toString().trim() : "";
+        String coord = locationEnabled ? OverlayText.coordLine(latInput.getText().toString(),
+                lngInput.getText().toString(), edited, gpsAccuracy) : "";
         List<String[]> meta = new ArrayList<>();
         addMeta(meta, "Nama", namaInput.getText().toString());
         addMeta(meta, "Rute", ruteInput.getText().toString());
@@ -1290,13 +1357,14 @@ public class MainActivity extends Activity implements LocationListener {
         }
 
         y += 2.2f * f;
-        String badge = OverlayText.badge(edited, gpsAccuracy);
+        String badge = OverlayText.badgeFor(locationEnabled, edited, gpsAccuracy);
         paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         paint.setTextSize(3.0f * f);
         float badgeW = paint.measureText(badge) + 5 * f;
         RectF pill = new RectF(pad, y, pad + badgeW, y + 5.4f * f);
         Paint pillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        pillPaint.setColor(edited ? Ui.EMBER : Color.parseColor("#1E7A46"));
+        pillPaint.setColor(!locationEnabled ? Color.parseColor("#4A4458")
+                : edited ? Ui.EMBER : Color.parseColor("#1E7A46"));
         c.drawRoundRect(pill, 2.7f * f, 2.7f * f, pillPaint);
         paint.setColor(Color.WHITE);
         c.drawText(badge, pill.left + 2.5f * f, pill.centerY() + 1.05f * f, paint);
@@ -1397,17 +1465,19 @@ public class MainActivity extends Activity implements LocationListener {
             toast("Foto belum ada. Isi Foto Lokasi dan Foto Paket dulu.");
             return;
         }
-        String alamat = alamatInput.getText().toString().trim();
+        String alamat = locationEnabled ? alamatInput.getText().toString().trim() : "";
         double lat = OverlayText.parseCoord(latInput.getText().toString(), true);
         double lng = OverlayText.parseCoord(lngInput.getText().toString(), false);
-        boolean coordFilled = !latInput.getText().toString().trim().isEmpty()
-                || !lngInput.getText().toString().trim().isEmpty();
+        boolean coordFilled = locationEnabled
+                && (!latInput.getText().toString().trim().isEmpty()
+                || !lngInput.getText().toString().trim().isEmpty());
         if (coordFilled && (Double.isNaN(lat) || Double.isNaN(lng))) {
             toast("Koordinat tidak valid. Periksa latitude (-90..90) dan longitude (-180..180).");
             return;
         }
-        if (alamat.isEmpty() && Double.isNaN(lat)) {
-            toast("Lokasi kosong. Ambil Lokasi GPS atau isi alamat manual dulu.");
+        if (locationEnabled && alamat.isEmpty() && Double.isNaN(lat)) {
+            toast("Lokasi kosong. Ambil Lokasi GPS, isi alamat manual, "
+                    + "atau matikan sakelar lokasi untuk foto tanpa lokasi.");
             return;
         }
         if (!share && Build.VERSION.SDK_INT < 29
@@ -1498,6 +1568,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .putFloat("paket_x", paketX)
                 .putFloat("paket_y", paketY)
                 .putFloat("paket_opacity", paketOpacity)
+                .putBoolean("location_enabled", locationEnabled)
                 .apply();
     }
 
@@ -1508,8 +1579,9 @@ public class MainActivity extends Activity implements LocationListener {
             if (hasLocationPermission()) {
                 ambilLokasi();
             } else {
-                lokasiView.setText("Izin lokasi ditolak. Alamat bisa diisi manual "
-                        + "(ditandai edit manual), atau izinkan lokasi di pengaturan aplikasi.");
+                lokasiView.setText("Izin lokasi ditolak. Foto tetap bisa dibuat: "
+                        + "matikan sakelar lokasi, atau isi alamat manual "
+                        + "(ditandai edit manual).");
             }
         } else if (requestCode == REQ_WRITE) {
             boolean ok = grantResults.length > 0

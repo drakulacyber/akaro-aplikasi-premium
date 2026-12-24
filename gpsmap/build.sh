@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
-APP="$(cd "$(dirname "$0")" && pwd)"
+APP=~/workspace/apk-gpsmap-akaro
 WORK=$APP/manual-build
-APK_NAME=gpsmap-akaro-1.2.1.apk
+APK_NAME=gpsmap-akaro-1.3.0.apk
 ANDROID_JAR=~/Android/Sdk/platforms/android-34/android.jar
 BT=~/Android/Sdk/build-tools/36.1.0
 export JAVA_HOME=~/jdk17; export PATH=~/jdk17/bin:$PATH
@@ -10,13 +10,15 @@ if [ ! -f "$APP/release.keystore" ]; then
   PASS=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20)
   keytool -genkeypair -keystore "$APP/release.keystore" -alias akaro-gpsmap -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass "$PASS" -keypass "$PASS" -dname "CN=GPS Map Akaro, O=Akaro, C=ID" >/dev/null
+  printf 'Store password: `%s`\nAlias: akaro-gpsmap\n' "$PASS" > "$APP/release-keystore-info.md"
+  chmod 600 "$APP/release.keystore" "$APP/release-keystore-info.md"
 fi
 KS_PASS="${KEYSTORE_PASS:?Set KEYSTORE_PASS}"
 rm -rf "$WORK"; mkdir -p "$WORK/classes" "$WORK/dex" "$WORK/gen"
 "$BT/aapt2" compile --dir "$APP/res" -o "$WORK/compiled.zip"
 "$BT/aapt2" link -o "$WORK/base.apk" -I "$ANDROID_JAR" --manifest "$APP/AndroidManifest.xml" \
   --java "$WORK/gen" -R "$WORK/compiled.zip" --auto-add-overlay \
-  --min-sdk-version 24 --target-sdk-version 34 --version-code 4 --version-name 1.2.1
+  --min-sdk-version 24 --target-sdk-version 34 --version-code 5 --version-name 1.3.0
 javac -encoding UTF-8 -cp "$ANDROID_JAR" -d "$WORK/classes" \
   $(find "$WORK/gen" -name "*.java") $(find "$APP/src" -name "*.java")
 echo "classes: $(find "$WORK/classes" -name '*.class' | wc -l)"

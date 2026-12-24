@@ -45,6 +45,12 @@ public final class OverlayText {
         return !a.equals(g);
     }
 
+    /** Lencana overlay; lokasi nonaktif ditulis apa adanya, tanpa koordinat lama. */
+    public static String badgeFor(boolean locationEnabled, boolean edited, float accuracyM) {
+        if (!locationEnabled) return "LOKASI NONAKTIF";
+        return badge(edited, accuracyM);
+    }
+
     /** Lencana kejujuran pada overlay. */
     public static String badge(boolean edited, float accuracyM) {
         if (edited) return "LOKASI DIEDIT MANUAL";
