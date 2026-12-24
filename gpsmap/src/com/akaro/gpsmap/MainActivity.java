@@ -71,7 +71,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * GPS Map Akaro v1.5.1 — foto bukti paket kurir, lokasi opsional.
+ * GPS Map Akaro v1.5.2 — foto bukti paket kurir, lokasi opsional.
  *
  * Lokasi NONAKTIF secara bawaan: membuka aplikasi tidak meminta izin
  * dan tidak mencari GPS. Sakelar "Aktifkan Lokasi" menyalakannya hanya
@@ -132,6 +132,10 @@ public class MainActivity extends Activity implements LocationListener {
     private final TextView[] navLabels = new TextView[6];
     private final TextView[] navDots = new TextView[6];
     private View placeholderView;
+    private ScrollView panelScrollView;
+    private final int[] panelScrollY = new int[6];
+    private int currentPanel = 0;
+    private View aturOverlay;
     private TextView paketPosView;
     private SeekBar paketSizeSeek, paketXSeek, paketYSeek, paketOpacitySeek, paketBlendSeek;
     private int layoutMode = 0; // 0=menyatu, 1=berdampingan, 2=atas-bawah
@@ -188,7 +192,7 @@ public class MainActivity extends Activity implements LocationListener {
         outer.setBackground(new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{Ui.INK2, Ui.INK, 0xFF050508}));
-        outer.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), 0);
+        outer.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), 0);
 
         LinearLayout topBar = Ui.row(this);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
@@ -198,16 +202,16 @@ public class MainActivity extends Activity implements LocationListener {
         logoView.setScaleType(ImageView.ScaleType.CENTER_CROP);
         logoView.setContentDescription("Logo Akaro Cyber");
         topBar.addView(logoView, new LinearLayout.LayoutParams(
-                Ui.dp(this, 42), Ui.dp(this, 46)));
+                Ui.dp(this, 28), Ui.dp(this, 28)));
         LinearLayout titleCol = new LinearLayout(this);
         titleCol.setOrientation(LinearLayout.VERTICAL);
         titleCol.setPadding(Ui.dp(this, 10), 0, 0, 0);
-        TextView appTitle = Ui.label(this, "GPS MAP AKARO", 17, Ui.CREAM);
+        TextView appTitle = Ui.label(this, "GPS MAP AKARO", 14, Ui.CREAM);
         appTitle.setGravity(Gravity.START);
         appTitle.setTypeface(Typeface.create("serif", Typeface.BOLD));
-        appTitle.setLetterSpacing(0.08f);
+        appTitle.setLetterSpacing(0.12f);
         titleCol.addView(appTitle);
-        TextView appVer = Ui.label(this, "v1.5.1 · AKARO CYBER", 10, Ui.MUTED);
+        TextView appVer = Ui.label(this, "v1.5.2 · AKARO CYBER", 9, Ui.MUTED);
         appVer.setGravity(Gravity.START);
         titleCol.addView(appVer);
         topBar.addView(titleCol);
@@ -217,12 +221,12 @@ public class MainActivity extends Activity implements LocationListener {
         gpsChipView = Ui.label(this, "\u25CF GPS Mati", 11, Ui.MUTED);
         gpsChipView.setTypeface(Typeface.DEFAULT_BOLD);
         gpsChipView.setBackground(Ui.panel(this, Ui.CARD2, Ui.CARD, 14,
-                android.graphics.Color.argb(90, 34, 211, 238), 1));
+                Ui.LINE, 1));
         gpsChipView.setPadding(Ui.dp(this, 10), Ui.dp(this, 6),
                 Ui.dp(this, 10), Ui.dp(this, 6));
         topBar.addView(gpsChipView);
         outer.addView(topBar, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 48)));
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 52)));
 
         previewFrame = new FrameLayout(this);
         previewFrame.setBackground(Ui.panel(this, Ui.CARD, Ui.INK, 20, Ui.GOLD_DEEP, 1));
@@ -282,8 +286,37 @@ public class MainActivity extends Activity implements LocationListener {
                         return true;
                     }
                 });
+        // Indikator gestur + Reset kecil kanan-atas pratinjau (panel Atur).
+        LinearLayout aturOv = Ui.row(this);
+        aturOv.setGravity(Gravity.CENTER_VERTICAL);
+        aturOv.setBackground(Ui.panel(this, Ui.CARD2, Ui.CARD, 14, Ui.LINE, 1));
+        aturOv.setPadding(Ui.dp(this, 8), Ui.dp(this, 2), Ui.dp(this, 4), Ui.dp(this, 2));
+        TextView gestur = Ui.label(this, "\u270B Geser \u00B7 cubit zoom", 10, Ui.MUTED);
+        aturOv.addView(gestur);
+        Button resetOv = Ui.ghostButton(this, "Reset", 11);
+        resetOv.setSingleLine(true);
+        resetOv.setPadding(Ui.dp(this, 8), 0, Ui.dp(this, 8), 0);
+        resetOv.setOnClickListener(v -> {
+            paketSize = 38f; paketX = 72f; paketY = 72f; paketOpacity = 100f; paketBlend = 70f;
+            syncPaketControls(); persistFields(); schedulePreview();
+        });
+        aturOv.addView(resetOv, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 44)));
+        aturOv.setVisibility(View.GONE);
+        aturOverlay = aturOv;
+        FrameLayout.LayoutParams ovLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48),
+                Gravity.TOP | Gravity.END);
+        ovLp.setMargins(0, Ui.dp(this, 8), Ui.dp(this, 8), 0);
+        previewFrame.addView(aturOv, ovLp);
         preview.setOnTouchListener((v, e) -> onPreviewTouch(v, e));
         outer.addView(previewFrame, frameLp);
+        View hairline = new View(this);
+        hairline.setBackgroundColor(android.graphics.Color.argb(140, 212, 175, 55));
+        LinearLayout.LayoutParams hlLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(this, 1) / 2));
+        hlLp.setMargins(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), 0);
+        outer.addView(hairline, hlLp);
         infoView = Ui.label(this,
                 "Belum ada foto. Isi Foto Lokasi dan Foto Paket. Lokasi bisa diaktifkan bila perlu.",
                 11, Ui.MUTED);
@@ -301,6 +334,7 @@ public class MainActivity extends Activity implements LocationListener {
         lokasiSwitch.setTypeface(Typeface.DEFAULT_BOLD);
         lokasiSwitch.setTextColor(Ui.CREAM);
         lokasiSwitch.setPadding(Ui.dp(this, 6), Ui.dp(this, 10), Ui.dp(this, 6), Ui.dp(this, 10));
+        lokasiSwitch.setMinHeight(Ui.dp(this, 44));
         lokasiSwitch.setChecked(locationEnabled);
         Ui.styleSwitch(lokasiSwitch);
         lokasiSwitch.setOnCheckedChangeListener((btn, checked) -> setLocationEnabled(checked));
@@ -398,7 +432,7 @@ public class MainActivity extends Activity implements LocationListener {
         LinearLayout zoomRow = Ui.row(this);
         Button zoomOut = Ui.ghostButton(this, "Zoom \u2212", 14);
         zoomOut.setOnClickListener(v -> zoomPaket(0.85f));
-        Button zoomIn = Ui.violetButton(this, "Zoom +", 14);
+        Button zoomIn = Ui.goldButton(this, "Zoom +", 14);
         zoomIn.setOnClickListener(v -> zoomPaket(1.18f));
         Button tengahBtn = Ui.ghostButton(this, "Ke Tengah", 13);
         tengahBtn.setOnClickListener(v -> {
@@ -536,7 +570,7 @@ public class MainActivity extends Activity implements LocationListener {
         LinearLayout updateCard = Ui.card(this);
         updateCard.addView(panelTitle(R.drawable.ic_refresh, "Update"));
         TextView updNote = Ui.label(this,
-                "Periksa versi terbaru GPS Map Akaro v1.5.1. Update dipasang menimpa, "
+                "Periksa versi terbaru GPS Map Akaro v1.5.2. Update dipasang menimpa, "
                         + "data lama tetap terjaga, jangan uninstall. Lokasi nonaktif "
                         + "secara bawaan; overlay jujur: GPS asli ditandai akurasinya, "
                         + "edit manual ditandai jelas, jam tidak bisa diubah.",
@@ -555,12 +589,13 @@ public class MainActivity extends Activity implements LocationListener {
         featurePanels[5] = updateCard;
         // Panel berganti di bawah pratinjau; pratinjau tidak ikut bergeser.
         ScrollView panelScroll = new ScrollView(this);
+        panelScrollView = panelScroll;
         panelScroll.setFillViewport(true);
         panelScroll.setVerticalScrollBarEnabled(true);
         panelScroll.setScrollbarFadingEnabled(false);
         LinearLayout panelHost = new LinearLayout(this);
         panelHost.setOrientation(LinearLayout.VERTICAL);
-        panelHost.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 18));
+        panelHost.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 16));
         for (LinearLayout panel : featurePanels) panelHost.addView(panel);
         panelScroll.addView(panelHost);
         outer.addView(panelScroll, new LinearLayout.LayoutParams(
@@ -586,14 +621,14 @@ public class MainActivity extends Activity implements LocationListener {
         outer.addView(actRow);
 
         // --- Nav bawah tetap: 6 ikon + label seperti blueprint ---
-        String[] tabNames = {"Foto", "Lokasi", "Atur Paket", "Data Paket", "Font", "Update"};
+        String[] tabNames = {"Foto", "Lokasi", "Atur", "Data", "Font", "Update"};
         int[] tabIcons = {R.drawable.ic_image, R.drawable.ic_pin, R.drawable.ic_tune,
                 R.drawable.ic_data, 0, R.drawable.ic_refresh};
         LinearLayout bottomNav = Ui.row(this);
         bottomNav.setBackground(Ui.panel(this, Ui.INK2, Ui.INK, 16, Ui.LINE, 1));
         bottomNav.setPadding(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 2));
         LinearLayout.LayoutParams navLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 62));
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 60));
         navLp.setMargins(0, Ui.dp(this, 2), 0, Ui.dp(this, 8));
         for (int i = 0; i < tabNames.length; i++) {
             bottomNav.addView(navItem(i, tabNames[i], tabIcons[i]));
@@ -622,6 +657,9 @@ public class MainActivity extends Activity implements LocationListener {
 
     /** Tampilkan satu panel saja di bawah pratinjau; pratinjau tetap. */
     private void showPanel(int idx) {
+        if (panelScrollView != null) panelScrollY[currentPanel] = panelScrollView.getScrollY();
+        currentPanel = idx;
+        if (aturOverlay != null) aturOverlay.setVisibility(idx == 2 ? View.VISIBLE : View.GONE);
         for (int i = 0; i < featurePanels.length; i++) {
             if (featurePanels[i] != null) {
                 featurePanels[i].setVisibility(i == idx ? View.VISIBLE : View.GONE);
@@ -643,6 +681,16 @@ public class MainActivity extends Activity implements LocationListener {
                 navDots[i].setVisibility(active ? View.VISIBLE : View.INVISIBLE);
             }
         }
+        if (featurePanels[idx] != null) {
+            View panel = featurePanels[idx];
+            panel.setAlpha(0f);
+            panel.setTranslationY(Ui.dp(this, 8));
+            panel.animate().alpha(1f).translationY(0f).setDuration(180).start();
+        }
+        if (panelScrollView != null) {
+            final int y = panelScrollY[idx];
+            panelScrollView.post(() -> panelScrollView.scrollTo(0, y));
+        }
     }
 
     /** Satu item nav bawah: ikon di atas, label di bawah, titik emas aktif. */
@@ -659,13 +707,13 @@ public class MainActivity extends Activity implements LocationListener {
             iv.setImageResource(iconRes);
             icon = iv;
         } else {
-            TextView tv = Ui.label(this, "A", 19, Ui.MUTED);
+            TextView tv = Ui.label(this, "A", 16, Ui.MUTED);
             tv.setTypeface(Typeface.create("serif", Typeface.BOLD));
             tv.setIncludeFontPadding(false);
             icon = tv;
         }
         LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(
-                Ui.dp(this, 23), Ui.dp(this, 23));
+                Ui.dp(this, 20), Ui.dp(this, 20));
         iconLp.gravity = Gravity.CENTER_HORIZONTAL;
         item.addView(icon, iconLp);
         TextView lab = Ui.label(this, label, 10, Ui.MUTED);
@@ -734,7 +782,7 @@ public class MainActivity extends Activity implements LocationListener {
     /** Tombol kecil setengah baris (tukar/hapus, kamera/galeri). */
     private Button smallButton(Button b) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                0, Ui.dp(this, 38), 1f);
+                0, Ui.dp(this, 44), 1f);
         lp.setMargins(Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2));
         b.setLayoutParams(lp);
         b.setPadding(Ui.dp(this, 2), 0, Ui.dp(this, 2), 0);
@@ -789,7 +837,7 @@ public class MainActivity extends Activity implements LocationListener {
         panel.setBackground(Ui.panel(this, Ui.CARD2, Ui.CARD, 22,
                 android.graphics.Color.argb(90, 212, 175, 55), 1));
         panel.setElevation(Ui.dp(this, 9));
-        panel.setPadding(Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 7));
+        panel.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 10));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         lp.setMargins(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
@@ -805,14 +853,14 @@ public class MainActivity extends Activity implements LocationListener {
         Button hapus = Ui.ghostButton(this, "\u2715", 11);
         hapus.setContentDescription("Hapus " + title);
         FrameLayout.LayoutParams hapusLp = new FrameLayout.LayoutParams(
-                Ui.dp(this, 26), Ui.dp(this, 26), Gravity.END | Gravity.CENTER_VERTICAL);
+                Ui.dp(this, 44), Ui.dp(this, 44), Gravity.END | Gravity.CENTER_VERTICAL);
         hapus.setLayoutParams(hapusLp);
         hapus.setPadding(0, 0, 0, 0);
         hapus.setSingleLine(true);
         hapus.setOnClickListener(v -> hapusFoto(slot));
         headRow.addView(hapus);
         panel.addView(headRow, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 30)));
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 44)));
         TextView t = Ui.label(this, title, 14, Ui.CREAM);
         t.setTypeface(Typeface.create("serif", Typeface.BOLD));
         t.setIncludeFontPadding(false);
@@ -829,8 +877,8 @@ public class MainActivity extends Activity implements LocationListener {
         slotStatus[slot] = status;
 
         LinearLayout btnRow = Ui.row(this);
-        Button kamera = smallButton(Ui.violetButton(this, "Kamera", 12));
-        compoundIcon(kamera, R.drawable.ic_camera, android.graphics.Color.WHITE, 14);
+        Button kamera = smallButton(Ui.goldButton(this, "Kamera", 12));
+        compoundIcon(kamera, R.drawable.ic_camera, Ui.DARK_ON_GOLD, 14);
         kamera.setOnClickListener(v -> ambilFotoKamera(slot));
         Button galeri = smallButton(Ui.ghostButton(this, "Galeri", 12));
         compoundIcon(galeri, R.drawable.ic_image, Ui.GOLD, 14);
@@ -1014,6 +1062,7 @@ public class MainActivity extends Activity implements LocationListener {
         float cy = (insetNorm[1] + insetNorm[3]) / 2f;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
+                v.getParent().requestDisallowInterceptTouchEvent(true);
                 float padN = 0.04f;
                 if (nx >= insetNorm[0] - padN && nx <= insetNorm[2] + padN
                         && ny >= insetNorm[1] - padN && ny <= insetNorm[3] + padN) {
@@ -1100,13 +1149,18 @@ public class MainActivity extends Activity implements LocationListener {
             if (!locationEnabled) {
                 gpsChipView.setText("\u25CF GPS Mati");
                 gpsChipView.setTextColor(Ui.MUTED);
+                gpsChipView.setBackground(Ui.panel(this, Ui.CARD2, Ui.CARD, 14, Ui.LINE, 1));
             } else if (hasFix) {
                 gpsChipView.setText("\u25CF GPS Aktif"
                         + (gpsAccuracy > 0 ? " \u00B1" + Math.round(gpsAccuracy) + " m" : ""));
                 gpsChipView.setTextColor(Ui.CYAN);
+                gpsChipView.setBackground(Ui.panel(this, Ui.CARD2, Ui.CARD, 14,
+                        android.graphics.Color.argb(90, 34, 211, 238), 1));
             } else {
                 gpsChipView.setText("\u25CF GPS Mencari");
                 gpsChipView.setTextColor(Ui.CYAN);
+                gpsChipView.setBackground(Ui.panel(this, Ui.CARD2, Ui.CARD, 14,
+                        android.graphics.Color.argb(90, 34, 211, 238), 1));
             }
         }
         if (lokasiFields != null) {
@@ -1477,15 +1531,15 @@ public class MainActivity extends Activity implements LocationListener {
 
     /**
      * Tinggi bingkai pratinjau (px) mengikuti rasio hasil: selebar layar
-     * dikali rasio tinggi/lebar bitmap, dibatasi 200dp..56% tinggi layar
+     * dikali rasio tinggi/lebar bitmap, dibatasi 200dp..50% tinggi layar
      * supaya panel + Simpan + nav tetap muat. Rasio 0 = placeholder.
      */
     private int previewHeightDp(float aspect) {
         float density = getResources().getDisplayMetrics().density;
-        float widthDp = getResources().getDisplayMetrics().widthPixels / density - 28f;
+        float widthDp = getResources().getDisplayMetrics().widthPixels / density - 32f;
         float heightDp = getResources().getDisplayMetrics().heightPixels / density;
         float target = aspect > 0 ? widthDp * aspect : 300f;
-        float capped = Math.max(200f, Math.min(target, heightDp * 0.56f));
+        float capped = Math.max(200f, Math.min(target, heightDp * 0.50f));
         return Ui.dp(this, Math.round(capped));
     }
 

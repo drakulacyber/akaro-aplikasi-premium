@@ -19,14 +19,14 @@ import android.widget.TextView;
 /**
  * Gaya v1.5.0 gabungan dua referensi Pinterest: Dark Luxury hitam-emas
  * (identitas brand, hairline emas, serif renggang) + Dark Neumorphic
- * soft UI (kartu arang #1B1E29 di atas #10121A, sudut besar, bayangan
+ * soft UI (kartu arang #181A20 di atas #10121A, sudut besar, bayangan
  * lembut, kontrol violet #8B5CF6, status GPS cyan #22D3EE).
  */
 public final class Ui {
     public static final int INK = Color.parseColor("#10121A");
     public static final int INK2 = Color.parseColor("#14161F");
-    public static final int CARD = Color.parseColor("#1B1E29");
-    public static final int CARD2 = Color.parseColor("#232636");
+    public static final int CARD = Color.parseColor("#181A20");
+    public static final int CARD2 = Color.parseColor("#1E212B");
     public static final int VIOLET = Color.parseColor("#8B5CF6");
     public static final int VIOLET_LIGHT = Color.parseColor("#A78BFA");
     public static final int VIOLET_DEEP = Color.parseColor("#6D28D9");
@@ -35,8 +35,8 @@ public final class Ui {
     public static final int GOLD_LIGHT = Color.parseColor("#F3D27A");
     public static final int GOLD_DEEP = Color.parseColor("#9A7B24");
     public static final int EMBER = Color.parseColor("#FF7A1A");
-    public static final int CREAM = Color.parseColor("#F7F0DC");
-    public static final int MUTED = Color.parseColor("#A79E8D");
+    public static final int CREAM = Color.parseColor("#F2F0EA");
+    public static final int MUTED = Color.parseColor("#9A9CA6");
     public static final int LINE = Color.parseColor("#3A3226");
     public static final int DARK_ON_GOLD = Color.parseColor("#1A1405");
 
@@ -86,16 +86,17 @@ public final class Ui {
         Button b = button(a, text, sizeSp);
         b.setBackground(violetButtonBg(a));
         b.setTextColor(Color.WHITE);
-        b.setElevation(dp(a, 7));
+        b.setElevation(dp(a, 4));
         return b;
     }
 
     /** Slider neumorphic: jalur tenggelam, isian + thumb violet menyala. */
     public static void styleSeekBar(SeekBar seek) {
-        seek.setProgressTintList(ColorStateList.valueOf(VIOLET));
+        seek.setProgressTintList(ColorStateList.valueOf(GOLD));
+        seek.setMinimumHeight(dp(seek.getContext(), 44));
         seek.setProgressBackgroundTintList(
                 ColorStateList.valueOf(Color.parseColor("#2A2E42")));
-        seek.setThumbTintList(ColorStateList.valueOf(VIOLET_LIGHT));
+        seek.setThumbTintList(ColorStateList.valueOf(GOLD_LIGHT));
     }
 
     /** Sakelar: aktif violet menyala, mati arang lembut. */
@@ -197,11 +198,11 @@ public final class Ui {
         card.setOrientation(LinearLayout.VERTICAL);
         // Neumorphic: kartu arang lembut, sudut besar, hairline emas tipis.
         card.setBackground(panel(a, CARD2, CARD, 24, Color.argb(90, 212, 175, 55), 1));
-        card.setPadding(dp(a, 16), dp(a, 14), dp(a, 16), dp(a, 14));
-        card.setElevation(dp(a, 10));
+        card.setPadding(dp(a, 14), dp(a, 14), dp(a, 14), dp(a, 14));
+        card.setElevation(dp(a, 6));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(dp(a, 4), dp(a, 6), dp(a, 4), dp(a, 2));
+        lp.setMargins(0, dp(a, 6), 0, dp(a, 6));
         card.setLayoutParams(lp);
         return card;
     }
