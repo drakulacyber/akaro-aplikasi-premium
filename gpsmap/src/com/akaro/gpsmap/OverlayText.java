@@ -69,4 +69,21 @@ public final class OverlayText {
         if (t.length() <= max) return t;
         return t.substring(0, Math.max(0, max - 1)).trim() + "…";
     }
+
+    /** Slot penentu jam overlay: paket (1) bila ada, selain itu lokasi (0), -1 bila kosong. */
+    public static int primarySlot(boolean hasLokasi, boolean hasPaket) {
+        if (hasPaket) return 1;
+        if (hasLokasi) return 0;
+        return -1;
+    }
+
+    /** Baris sumber waktu jujur untuk kedua foto; kosong bila tidak ada foto. */
+    public static String sourceLine(String lokasiSource, String paketSource) {
+        String l = lokasiSource == null ? "" : lokasiSource.trim();
+        String k = paketSource == null ? "" : paketSource.trim();
+        if (!l.isEmpty() && !k.isEmpty()) return "Lokasi: " + l + "  ·  Paket: " + k;
+        if (!k.isEmpty()) return "Paket: " + k;
+        if (!l.isEmpty()) return "Lokasi: " + l;
+        return "";
+    }
 }

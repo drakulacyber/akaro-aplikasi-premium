@@ -20,7 +20,7 @@ Halaman unduh tiap aplikasi ada di situs Vercel pada tautan di tabel bawah.
 | **Panduan AGC Akaro** (`agc/`, com.akaro.agc) | Panduan 10 langkah aman pasang config AGC (Google Camera) dengan checklist persisten dan catatan config | https://muse-ai-hub-kua33971-3124.vercel.app/agc.html |
 | **ApipSee Akaro** (`apipsee/`, com.akaro.apipsee) | Etalase aplikasi Akaro: kegunaan, status+versi terpasang dibaca dari HP, tombol Buka, pencarian | https://muse-ai-hub-kua33971-3124.vercel.app/apipsee.html |
 | **Catatan Duit Akaro** (`catatanduit/`, com.akaro.catatanduit) | Pencatat pemasukan/pengeluaran harian offline: statistik bulanan, filter bulan dan jenis, data lokal | https://muse-ai-hub-kua33971-3124.vercel.app/catatanduit.html |
-| **GPS Map Akaro** (`gpsmap/`, com.akaro.gpsmap) | Foto bukti paket kurir: lokasi GPS asli, edit lokasi manual ditandai jujur, nama/rute/status paket, overlay jam+alamat, simpan galeri | https://muse-ai-hub-kua33971-3124.vercel.app/gpsmap.html |
+| **GPS Map Akaro** (`gpsmap/`, com.akaro.gpsmap) | Foto bukti paket kurir: 2 foto (lokasi + paket) digabung jadi 1 hasil, ukuran/warna font overlay bisa diatur, lokasi GPS asli, edit manual ditandai jujur, nama/rute/status, simpan galeri | https://muse-ai-hub-kua33971-3124.vercel.app/gpsmap.html |
 
 ## Membangun dari source
 
