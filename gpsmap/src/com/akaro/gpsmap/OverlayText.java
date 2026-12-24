@@ -115,13 +115,4 @@ public final class OverlayText {
         return -1;
     }
 
-    /** Baris sumber waktu jujur untuk kedua foto; kosong bila tidak ada foto. */
-    public static String sourceLine(String lokasiSource, String paketSource) {
-        String l = lokasiSource == null ? "" : lokasiSource.trim();
-        String k = paketSource == null ? "" : paketSource.trim();
-        if (!l.isEmpty() && !k.isEmpty()) return "Lokasi: " + l + "  ·  Paket: " + k;
-        if (!k.isEmpty()) return "Paket: " + k;
-        if (!l.isEmpty()) return "Lokasi: " + l;
-        return "";
-    }
 }
