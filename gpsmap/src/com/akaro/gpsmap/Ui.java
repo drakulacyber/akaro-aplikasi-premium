@@ -1,0 +1,193 @@
+package com.akaro.gpsmap;
+
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+/** Gaya premium bersama: hitam arang, emas sampanye, oranye bara, judul serif renggang, tanda ◆. */
+public final class Ui {
+    public static final int INK = Color.parseColor("#0B0B10");
+    public static final int INK2 = Color.parseColor("#17141F");
+    public static final int CARD = Color.parseColor("#1C1826");
+    public static final int CARD2 = Color.parseColor("#241E33");
+    public static final int GOLD = Color.parseColor("#D4AF37");
+    public static final int GOLD_LIGHT = Color.parseColor("#F3D27A");
+    public static final int GOLD_DEEP = Color.parseColor("#9A7B24");
+    public static final int EMBER = Color.parseColor("#FF7A1A");
+    public static final int CREAM = Color.parseColor("#F7F0DC");
+    public static final int MUTED = Color.parseColor("#A79E8D");
+    public static final int LINE = Color.parseColor("#3A3226");
+    public static final int DARK_ON_GOLD = Color.parseColor("#1A1405");
+
+    private Ui() { }
+
+    public static int dp(Context c, int v) {
+        return Math.round(v * c.getResources().getDisplayMetrics().density);
+    }
+
+    public static GradientDrawable panel(Context c, int top, int bottom, int radiusDp, int strokeColor, int strokeDp) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom});
+        g.setCornerRadius(dp(c, radiusDp));
+        if (strokeDp > 0) g.setStroke(dp(c, strokeDp), strokeColor);
+        return g;
+    }
+
+    public static GradientDrawable goldButtonBg(Context c) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{GOLD_LIGHT, GOLD, GOLD_DEEP});
+        g.setCornerRadius(dp(c, 16));
+        g.setStroke(dp(c, 1), GOLD_LIGHT);
+        return g;
+    }
+
+    public static GradientDrawable emberButtonBg(Context c) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.parseColor("#FFA04D"), EMBER, Color.parseColor("#C2530A")});
+        g.setCornerRadius(dp(c, 16));
+        g.setStroke(dp(c, 1), Color.parseColor("#FFC08A"));
+        return g;
+    }
+
+    public static GradientDrawable ghostButtonBg(Context c) {
+        return panel(c, CARD2, CARD, 16, LINE, 1);
+    }
+
+    public static Button button(Activity a, String text, float sizeSp) {
+        Button b = new Button(a);
+        b.setText(text);
+        b.setTextSize(sizeSp);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setAllCaps(false);
+        b.setLetterSpacing(0.04f);
+        b.setStateListAnimator(null);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(a, 56), 1f);
+        lp.setMargins(dp(a, 5), dp(a, 5), dp(a, 5), dp(a, 5));
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    public static Button goldButton(Activity a, String text, float sizeSp) {
+        Button b = button(a, text, sizeSp);
+        b.setBackground(goldButtonBg(a));
+        b.setTextColor(DARK_ON_GOLD);
+        b.setElevation(dp(a, 6));
+        return b;
+    }
+
+    public static Button emberButton(Activity a, String text, float sizeSp) {
+        Button b = button(a, text, sizeSp);
+        b.setBackground(emberButtonBg(a));
+        b.setTextColor(DARK_ON_GOLD);
+        b.setElevation(dp(a, 6));
+        return b;
+    }
+
+    public static Button ghostButton(Activity a, String text, float sizeSp) {
+        Button b = button(a, text, sizeSp);
+        b.setBackground(ghostButtonBg(a));
+        b.setTextColor(GOLD_LIGHT);
+        return b;
+    }
+
+    public static TextView label(Activity a, String text, float sizeSp, int color) {
+        TextView t = new TextView(a);
+        t.setText(text);
+        t.setTextSize(sizeSp);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        return t;
+    }
+
+    public static View goldRule(Activity a) {
+        View v = new View(a);
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.TRANSPARENT, GOLD, EMBER, GOLD, Color.TRANSPARENT});
+        v.setBackground(g);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(a, 180), dp(a, 2));
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        lp.setMargins(0, dp(a, 10), 0, dp(a, 2));
+        v.setLayoutParams(lp);
+        return v;
+    }
+
+    /** ScrollView + root kolom dengan latar arang gradien. */
+    public static LinearLayout root(Activity a, ScrollView[] scrollOut) {
+        ScrollView scroll = new ScrollView(a);
+        scroll.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{INK2, INK, Color.parseColor("#050508")}));
+        LinearLayout root = new LinearLayout(a);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(a, 20), dp(a, 34), dp(a, 20), dp(a, 30));
+        scroll.addView(root);
+        if (scrollOut != null && scrollOut.length > 0) scrollOut[0] = scroll;
+        return root;
+    }
+
+    /** Kepala premium: ◆, judul serif renggang, garis emas, subjudul renggang. */
+    public static void header(Activity a, LinearLayout root, String title, String subtitle) {
+        root.addView(label(a, "◆", 16, GOLD));
+        TextView t = label(a, title, 28, CREAM);
+        t.setTypeface(Typeface.create("serif", Typeface.BOLD));
+        t.setLetterSpacing(0.16f);
+        root.addView(t);
+        root.addView(goldRule(a));
+        TextView sub = label(a, subtitle, 12, MUTED);
+        sub.setLetterSpacing(0.2f);
+        sub.setPadding(0, dp(a, 8), 0, 0);
+        root.addView(sub);
+    }
+
+    public static LinearLayout card(Activity a) {
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(panel(a, CARD2, CARD, 24, GOLD_DEEP, 1));
+        card.setPadding(dp(a, 18), dp(a, 18), dp(a, 18), dp(a, 18));
+        card.setElevation(dp(a, 8));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(a, 16), 0, dp(a, 4));
+        card.setLayoutParams(lp);
+        return card;
+    }
+
+    public static LinearLayout row(Activity a) {
+        LinearLayout r = new LinearLayout(a);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        return r;
+    }
+
+    public static EditText input(Activity a, String hint) {
+        EditText e = new EditText(a);
+        e.setHint(hint);
+        e.setHintTextColor(MUTED);
+        e.setTextColor(CREAM);
+        e.setTextSize(16);
+        e.setBackground(panel(a, CARD2, CARD, 14, LINE, 1));
+        e.setPadding(dp(a, 14), dp(a, 14), dp(a, 14), dp(a, 14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(a, 6), 0, dp(a, 6));
+        e.setLayoutParams(lp);
+        return e;
+    }
+
+    public static void footer(Activity a, LinearLayout root, String note) {
+        if (note != null && !note.isEmpty()) {
+            TextView n = label(a, note, 11, MUTED);
+            n.setPadding(dp(a, 8), dp(a, 16), dp(a, 8), 0);
+            root.addView(n);
+        }
+        TextView sign = label(a, "◆", 12, GOLD_DEEP);
+        sign.setPadding(0, dp(a, 18), 0, 0);
+        root.addView(sign);
+    }
+}
