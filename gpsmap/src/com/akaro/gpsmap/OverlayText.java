@@ -90,9 +90,9 @@ public final class OverlayText {
                                     float sizePct, float centerXPct, float centerYPct) {
         float ratio = paketRatio > 0 ? paketRatio : 1f;
         float margin = canvasW * 0.025f;
-        float iw = clamp(sizePct, 15f, 70f) / 100f * canvasW;
+        float iw = clamp(sizePct, 15f, 85f) / 100f * canvasW;
         float ih = iw / ratio;
-        float maxH = photoH * 0.72f;
+        float maxH = photoH * 0.82f;
         if (ih > maxH) {
             ih = maxH;
             iw = ih * ratio;
@@ -115,4 +115,36 @@ public final class OverlayText {
         return -1;
     }
 
+    /**
+     * Matriks warna 4x5 harmonisasi sisipan ke latar: samakan rata-rata
+     * (kecerahan + suhu warna per kanal), simpangan (kontras), dan
+     * saturasi foto paket dengan foto lokasi di sekitarnya.
+     * bg/fg = {rataR,rataG,rataB,sdR,sdG,sdB,rataSaturasi}.
+     * strength 0 = identitas, 1 = penyesuaian penuh (tetap dibatasi
+     * supaya warna paket tidak rusak).
+     */
+    public static float[] harmonizeMatrix(float[] bg, float[] fg, float strength) {
+        float k = clamp(strength, 0f, 1f);
+        float satRatio = clamp(bg[6] / Math.max(fg[6], 0.05f), 0.7f, 1.4f);
+        float sat = 1f + (satRatio - 1f) * k * 0.85f;
+        float[][] s = {
+                {0.213f + 0.787f * sat, 0.715f - 0.715f * sat, 0.072f - 0.072f * sat},
+                {0.213f - 0.213f * sat, 0.715f + 0.285f * sat, 0.072f - 0.072f * sat},
+                {0.213f - 0.213f * sat, 0.715f - 0.715f * sat, 0.072f + 0.928f * sat}};
+        float[] m = new float[20];
+        for (int i = 0; i < 3; i++) {
+            float contrast = clamp(bg[3 + i] / Math.max(fg[3 + i], 8f), 0.8f, 1.25f);
+            float gain = 1f + (contrast - 1f) * k * 0.9f;
+            float satMean = s[i][0] * fg[0] + s[i][1] * fg[1] + s[i][2] * fg[2];
+            float target = fg[i] + (bg[i] - fg[i]) * k * 0.92f;
+            float offset = clamp(target - gain * satMean, -55f, 55f);
+            m[i * 5] = gain * s[i][0];
+            m[i * 5 + 1] = gain * s[i][1];
+            m[i * 5 + 2] = gain * s[i][2];
+            m[i * 5 + 3] = 0f;
+            m[i * 5 + 4] = offset;
+        }
+        m[18] = 1f;
+        return m;
+    }
 }

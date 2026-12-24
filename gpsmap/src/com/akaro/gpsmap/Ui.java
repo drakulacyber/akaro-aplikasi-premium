@@ -2,6 +2,7 @@ package com.akaro.gpsmap;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -11,14 +12,25 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.Switch;
 import android.widget.TextView;
 
-/** Gaya premium bersama: hitam arang, emas sampanye, oranye bara, judul serif renggang, tanda ◆. */
+/**
+ * Gaya v1.5.0 gabungan dua referensi Pinterest: Dark Luxury hitam-emas
+ * (identitas brand, hairline emas, serif renggang) + Dark Neumorphic
+ * soft UI (kartu arang #1B1E29 di atas #10121A, sudut besar, bayangan
+ * lembut, kontrol violet #8B5CF6, status GPS cyan #22D3EE).
+ */
 public final class Ui {
-    public static final int INK = Color.parseColor("#0B0B10");
-    public static final int INK2 = Color.parseColor("#17141F");
-    public static final int CARD = Color.parseColor("#1C1826");
-    public static final int CARD2 = Color.parseColor("#241E33");
+    public static final int INK = Color.parseColor("#10121A");
+    public static final int INK2 = Color.parseColor("#14161F");
+    public static final int CARD = Color.parseColor("#1B1E29");
+    public static final int CARD2 = Color.parseColor("#232636");
+    public static final int VIOLET = Color.parseColor("#8B5CF6");
+    public static final int VIOLET_LIGHT = Color.parseColor("#A78BFA");
+    public static final int VIOLET_DEEP = Color.parseColor("#6D28D9");
+    public static final int CYAN = Color.parseColor("#22D3EE");
     public static final int GOLD = Color.parseColor("#D4AF37");
     public static final int GOLD_LIGHT = Color.parseColor("#F3D27A");
     public static final int GOLD_DEEP = Color.parseColor("#9A7B24");
@@ -58,7 +70,41 @@ public final class Ui {
     }
 
     public static GradientDrawable ghostButtonBg(Context c) {
-        return panel(c, CARD2, CARD, 16, LINE, 1);
+        return panel(c, CARD2, CARD, 18, LINE, 1);
+    }
+
+    /** Tombol violet neumorphic (Kamera) dengan glow lembut via elevasi. */
+    public static GradientDrawable violetButtonBg(Context c) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{VIOLET_LIGHT, VIOLET, VIOLET_DEEP});
+        g.setCornerRadius(dp(c, 18));
+        g.setStroke(dp(c, 1), VIOLET_LIGHT);
+        return g;
+    }
+
+    public static Button violetButton(Activity a, String text, float sizeSp) {
+        Button b = button(a, text, sizeSp);
+        b.setBackground(violetButtonBg(a));
+        b.setTextColor(Color.WHITE);
+        b.setElevation(dp(a, 7));
+        return b;
+    }
+
+    /** Slider neumorphic: jalur tenggelam, isian + thumb violet menyala. */
+    public static void styleSeekBar(SeekBar seek) {
+        seek.setProgressTintList(ColorStateList.valueOf(VIOLET));
+        seek.setProgressBackgroundTintList(
+                ColorStateList.valueOf(Color.parseColor("#2A2E42")));
+        seek.setThumbTintList(ColorStateList.valueOf(VIOLET_LIGHT));
+    }
+
+    /** Sakelar: aktif violet menyala, mati arang lembut. */
+    public static void styleSwitch(Switch sw) {
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        sw.setThumbTintList(new ColorStateList(states,
+                new int[]{Color.WHITE, Color.parseColor("#9AA0B5")}));
+        sw.setTrackTintList(new ColorStateList(states,
+                new int[]{VIOLET, Color.parseColor("#2A2E42")}));
     }
 
     public static Button button(Activity a, String text, float sizeSp) {
@@ -149,12 +195,13 @@ public final class Ui {
     public static LinearLayout card(Activity a) {
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(panel(a, CARD2, CARD, 24, GOLD_DEEP, 1));
-        card.setPadding(dp(a, 18), dp(a, 18), dp(a, 18), dp(a, 18));
-        card.setElevation(dp(a, 8));
+        // Neumorphic: kartu arang lembut, sudut besar, hairline emas tipis.
+        card.setBackground(panel(a, CARD2, CARD, 24, Color.argb(90, 212, 175, 55), 1));
+        card.setPadding(dp(a, 16), dp(a, 14), dp(a, 16), dp(a, 14));
+        card.setElevation(dp(a, 10));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, dp(a, 16), 0, dp(a, 4));
+        lp.setMargins(dp(a, 4), dp(a, 6), dp(a, 4), dp(a, 2));
         card.setLayoutParams(lp);
         return card;
     }
