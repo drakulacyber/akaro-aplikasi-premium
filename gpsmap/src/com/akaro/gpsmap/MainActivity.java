@@ -71,7 +71,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * GPS Map Akaro v1.5.2 — foto bukti paket kurir, lokasi opsional.
+ * GPS Map Akaro v1.5.3 — foto bukti paket kurir, lokasi opsional.
  *
  * Lokasi NONAKTIF secara bawaan: membuka aplikasi tidak meminta izin
  * dan tidak mencari GPS. Sakelar "Aktifkan Lokasi" menyalakannya hanya
@@ -211,7 +211,7 @@ public class MainActivity extends Activity implements LocationListener {
         appTitle.setTypeface(Typeface.create("serif", Typeface.BOLD));
         appTitle.setLetterSpacing(0.12f);
         titleCol.addView(appTitle);
-        TextView appVer = Ui.label(this, "v1.5.2 · AKARO CYBER", 9, Ui.MUTED);
+        TextView appVer = Ui.label(this, "v1.5.3 · AKARO CYBER", 9, Ui.MUTED);
         appVer.setGravity(Gravity.START);
         titleCol.addView(appVer);
         topBar.addView(titleCol);
@@ -380,7 +380,6 @@ public class MainActivity extends Activity implements LocationListener {
                 R.drawable.ic_image));
         slotRow.addView(slotPanel(SLOT_PAKET, "Foto Paket", "Menyatu alami",
                 R.drawable.ic_cube));
-        fotoCard.addView(slotRow);
         LinearLayout fotoActRow = Ui.row(this);
         Button tukar = smallButton(Ui.ghostButton(this, "Tukar Posisi", 12));
         compoundIcon(tukar, R.drawable.ic_swap, Ui.GOLD, 15);
@@ -390,7 +389,10 @@ public class MainActivity extends Activity implements LocationListener {
         hapusSemua.setOnClickListener(v -> hapusSemuaFoto());
         fotoActRow.addView(tukar);
         fotoActRow.addView(hapusSemua);
+        // Tukar/Hapus di atas kartu supaya selalu terlihat, tidak
+        // terpotong Simpan di bawah panel gulir.
         fotoCard.addView(fotoActRow);
+        fotoCard.addView(slotRow);
         LinearLayout aturCard = Ui.card(this);
         aturCard.addView(panelTitle(R.drawable.ic_tune, "Atur Paket"));
         TextView layoutNote = Ui.label(this, "Susunan gabungan 2 foto:", 12, Ui.MUTED);
@@ -570,7 +572,7 @@ public class MainActivity extends Activity implements LocationListener {
         LinearLayout updateCard = Ui.card(this);
         updateCard.addView(panelTitle(R.drawable.ic_refresh, "Update"));
         TextView updNote = Ui.label(this,
-                "Periksa versi terbaru GPS Map Akaro v1.5.2. Update dipasang menimpa, "
+                "Periksa versi terbaru GPS Map Akaro v1.5.3. Update dipasang menimpa, "
                         + "data lama tetap terjaga, jangan uninstall. Lokasi nonaktif "
                         + "secara bawaan; overlay jujur: GPS asli ditandai akurasinya, "
                         + "edit manual ditandai jelas, jam tidak bisa diubah.",
@@ -595,7 +597,7 @@ public class MainActivity extends Activity implements LocationListener {
         panelScroll.setScrollbarFadingEnabled(false);
         LinearLayout panelHost = new LinearLayout(this);
         panelHost.setOrientation(LinearLayout.VERTICAL);
-        panelHost.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 16));
+        panelHost.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 28));
         for (LinearLayout panel : featurePanels) panelHost.addView(panel);
         panelScroll.addView(panelHost);
         outer.addView(panelScroll, new LinearLayout.LayoutParams(
@@ -837,7 +839,7 @@ public class MainActivity extends Activity implements LocationListener {
         panel.setBackground(Ui.panel(this, Ui.CARD2, Ui.CARD, 22,
                 android.graphics.Color.argb(90, 212, 175, 55), 1));
         panel.setElevation(Ui.dp(this, 9));
-        panel.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 10));
+        panel.setPadding(Ui.dp(this, 10), Ui.dp(this, 4), Ui.dp(this, 10), Ui.dp(this, 6));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         lp.setMargins(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
@@ -848,7 +850,7 @@ public class MainActivity extends Activity implements LocationListener {
         ImageView icon = new ImageView(this);
         icon.setImageResource(iconRes);
         FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(
-                Ui.dp(this, 27), Ui.dp(this, 27), Gravity.CENTER);
+                Ui.dp(this, 22), Ui.dp(this, 22), Gravity.CENTER);
         headRow.addView(icon, iconLp);
         Button hapus = Ui.ghostButton(this, "\u2715", 11);
         hapus.setContentDescription("Hapus " + title);
@@ -860,7 +862,7 @@ public class MainActivity extends Activity implements LocationListener {
         hapus.setOnClickListener(v -> hapusFoto(slot));
         headRow.addView(hapus);
         panel.addView(headRow, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 44)));
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 36)));
         TextView t = Ui.label(this, title, 14, Ui.CREAM);
         t.setTypeface(Typeface.create("serif", Typeface.BOLD));
         t.setIncludeFontPadding(false);
@@ -1531,7 +1533,7 @@ public class MainActivity extends Activity implements LocationListener {
 
     /**
      * Tinggi bingkai pratinjau (px) mengikuti rasio hasil: selebar layar
-     * dikali rasio tinggi/lebar bitmap, dibatasi 200dp..50% tinggi layar
+     * dikali rasio tinggi/lebar bitmap, dibatasi 200dp..62% tinggi layar
      * supaya panel + Simpan + nav tetap muat. Rasio 0 = placeholder.
      */
     private int previewHeightDp(float aspect) {
@@ -1539,7 +1541,7 @@ public class MainActivity extends Activity implements LocationListener {
         float widthDp = getResources().getDisplayMetrics().widthPixels / density - 32f;
         float heightDp = getResources().getDisplayMetrics().heightPixels / density;
         float target = aspect > 0 ? widthDp * aspect : 300f;
-        float capped = Math.max(200f, Math.min(target, heightDp * 0.50f));
+        float capped = Math.max(200f, Math.min(target, heightDp * 0.62f));
         return Ui.dp(this, Math.round(capped));
     }
 
@@ -1569,6 +1571,16 @@ public class MainActivity extends Activity implements LocationListener {
         float dispW = previewBitmapW * scale, dispH = previewBitmapH * scale;
         float offX = (vw - dispW) / 2f;
         float offY = vh - dispH; // jangkar bawah: overlay selalu terlihat
+        // Jangkar otomatis ke sisipan: bila tepi atas foto paket terpotong
+        // crop, geser tampilan ke atas secukupnya supaya sisipan utuh
+        // terlihat (panel overlay boleh bergeser turun sebagian).
+        if (lastInsetNorm != null && dispH > vh) {
+            float insetTop = lastInsetNorm[1] * dispH;
+            if (insetTop + offY < vh * 0.06f) {
+                offY = Math.max(vh - dispH,
+                        Math.min(0f, vh * 0.06f - insetTop));
+            }
+        }
         if (offY > 0) offY = 0f;
         previewScale = scale;
         previewOffX = offX;
@@ -1616,7 +1628,7 @@ public class MainActivity extends Activity implements LocationListener {
         int stackTopH = 0;
         if (both && layoutMode == 0) {
             // Menyatu: hasil mengikuti rasio asli foto lokasi yang diupload.
-            photoH = Math.round(Math.min(w * 2.2f,
+            photoH = Math.round(Math.min(w * 1.55f,
                     (float) w * photos[SLOT_LOKASI].getHeight()
                             / photos[SLOT_LOKASI].getWidth()));
         } else if (both && layoutMode == 2) {
@@ -1630,7 +1642,7 @@ public class MainActivity extends Activity implements LocationListener {
             float hp = (w / 2f) * photos[SLOT_PAKET].getHeight() / photos[SLOT_PAKET].getWidth();
             photoH = Math.round(OverlayText.clamp((hl + hp) / 2f, w * 0.45f, w * 0.95f));
         } else {
-            photoH = Math.round(Math.min(w * 2.2f,
+            photoH = Math.round(Math.min(w * 1.55f,
                     (float) w * single.getHeight() / single.getWidth()));
         }
 
@@ -1656,8 +1668,8 @@ public class MainActivity extends Activity implements LocationListener {
 
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        float pad = 4.5f * u;
-        float f = u * fontScale; // satuan font yang bisa diatur kecil-besar
+        float pad = 3.4f * u;
+        float f = u * fontScale * 0.62f; // overlay ringkas: foto tetap dominan
         float innerW = w - pad * 2;
         paint.setTextSize(3.9f * f);
         List<String> alamatLines = alamat.isEmpty() ? new ArrayList<>()
@@ -1691,8 +1703,8 @@ public class MainActivity extends Activity implements LocationListener {
         }
         if (both && layoutMode == 0) {
             // Foto lokasi utuh sesuai aslinya, foto paket menyatu di atasnya.
-            // Foto ultra-panjang (rasio > 2,2) dipotong tengah, tidak digepengkan.
-            if ((float) photos[SLOT_LOKASI].getHeight() / photos[SLOT_LOKASI].getWidth() > 2.2f) {
+            // Foto ultra-panjang (rasio > 1,55) dipotong tengah, tidak digepengkan.
+            if ((float) photos[SLOT_LOKASI].getHeight() / photos[SLOT_LOKASI].getWidth() > 1.55f) {
                 drawCover(c, photos[SLOT_LOKASI], new RectF(0, 0, w, photoH), photoPaint);
             } else {
                 c.drawBitmap(photos[SLOT_LOKASI], null, new RectF(0, 0, w, photoH), photoPaint);
@@ -1783,7 +1795,7 @@ public class MainActivity extends Activity implements LocationListener {
             drawTag(c, "FOTO LOKASI", 3.2f * u, 3.2f * u, f);
             drawTag(c, "FOTO PAKET", half + 3.2f * u, 3.2f * u, f);
         } else {
-            if ((float) single.getHeight() / single.getWidth() > 2.2f) {
+            if ((float) single.getHeight() / single.getWidth() > 1.55f) {
                 drawCover(c, single, new RectF(0, 0, w, photoH), photoPaint);
             } else {
                 c.drawBitmap(single, null, new RectF(0, 0, w, photoH), photoPaint);
@@ -1870,20 +1882,20 @@ public class MainActivity extends Activity implements LocationListener {
         y += 1.7f * f;
         String badge = OverlayText.badgeFor(locationEnabled, edited, gpsAccuracy);
         paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        paint.setTextSize(2.15f * f);
+        paint.setTextSize(Math.max(2.15f * f, 1.75f * u));
         paint.setLetterSpacing(0.06f);
-        float badgeW = paint.measureText(badge) + 4.6f * f;
-        RectF pill = new RectF(pad, y, pad + badgeW, y + 3.7f * f);
+        float badgeW = paint.measureText(badge) + 3.6f * u;
+        RectF pill = new RectF(pad, y, pad + badgeW, y + 3.1f * u);
         Paint pillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         pillPaint.setColor(!locationEnabled ? Color.argb(110, 74, 68, 88)
                 : edited ? Color.argb(115, 122, 52, 14)
                 : Color.argb(115, 16, 74, 44));
-        c.drawRoundRect(pill, 1.85f * f, 1.85f * f, pillPaint);
+        c.drawRoundRect(pill, 1.55f * u, 1.55f * u, pillPaint);
         paint.setColor(!locationEnabled ? Color.parseColor("#CFC8DE")
                 : edited ? Color.parseColor("#FFC79A")
                 : Color.parseColor("#A9E8C4"));
-        c.drawCircle(pill.left + 1.9f * f, pill.centerY(), 0.62f * f, paint);
-        c.drawText(badge, pill.left + 3.1f * f, pill.centerY() + 0.76f * f, paint);
+        c.drawCircle(pill.left + 1.5f * u, pill.centerY(), 0.5f * u, paint);
+        c.drawText(badge, pill.left + 2.4f * u, pill.centerY() + paint.getTextSize() * 0.36f, paint);
         paint.setLetterSpacing(0f);
         paint.setTypeface(Typeface.create("serif", Typeface.BOLD));
         paint.setTextSize(2.7f * f);
