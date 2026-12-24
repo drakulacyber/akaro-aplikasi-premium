@@ -62,7 +62,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * GPS Map Akaro v1.2.0 — foto bukti paket kurir dengan overlay lokasi.
+ * GPS Map Akaro v1.2.1 — foto bukti paket kurir dengan overlay lokasi.
  *
  * Hasil disesuaikan dengan foto yang diupload: foto lokasi jadi latar utuh
  * sesuai rasio aslinya (tidak dipotong), foto paket menyatu di atasnya
@@ -654,8 +654,9 @@ public class MainActivity extends Activity implements LocationListener {
 
     /** Geser/cubit foto paket langsung pada pratinjau hasil (mode menyatu). */
     private boolean onPreviewTouch(android.view.View v, MotionEvent e) {
+        float[] insetNorm = lastInsetNorm;
         if (layoutMode != 0 || photos[SLOT_LOKASI] == null || photos[SLOT_PAKET] == null
-                || lastInsetNorm == null || lastRenderW <= 0 || lastRenderH <= 0) {
+                || insetNorm == null || lastRenderW <= 0 || lastRenderH <= 0) {
             return false;
         }
         scaleDetector.onTouchEvent(e);
@@ -670,13 +671,13 @@ public class MainActivity extends Activity implements LocationListener {
         float offX = (v.getWidth() - dispW) / 2f, offY = (v.getHeight() - dispH) / 2f;
         float nx = (e.getX() - offX) / dispW;
         float ny = (e.getY() - offY) / dispH;
-        float cx = (lastInsetNorm[0] + lastInsetNorm[2]) / 2f;
-        float cy = (lastInsetNorm[1] + lastInsetNorm[3]) / 2f;
+        float cx = (insetNorm[0] + insetNorm[2]) / 2f;
+        float cy = (insetNorm[1] + insetNorm[3]) / 2f;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 float padN = 0.04f;
-                if (nx >= lastInsetNorm[0] - padN && nx <= lastInsetNorm[2] + padN
-                        && ny >= lastInsetNorm[1] - padN && ny <= lastInsetNorm[3] + padN) {
+                if (nx >= insetNorm[0] - padN && nx <= insetNorm[2] + padN
+                        && ny >= insetNorm[1] - padN && ny <= insetNorm[3] + padN) {
                     draggingPaket = true;
                     dragOffX = cx - nx;
                     dragOffY = cy - ny;
@@ -687,7 +688,7 @@ public class MainActivity extends Activity implements LocationListener {
             case MotionEvent.ACTION_MOVE:
                 if (!draggingPaket) return false;
                 // nx,ny relatif seluruh hasil; ubah ke % area foto saja.
-                float photoFrac = lastInsetNorm[4];
+                float photoFrac = insetNorm[4];
                 paketX = OverlayText.clamp((nx + dragOffX) * 100f, 0f, 100f);
                 paketY = OverlayText.clamp((ny + dragOffY) / photoFrac * 100f, 0f, 100f);
                 syncPaketControls();
@@ -1149,18 +1150,28 @@ public class MainActivity extends Activity implements LocationListener {
 
         // Foto-foto
         Paint photoPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        lastRenderW = w;
-        lastRenderH = h;
-        lastInsetNorm = null;
+        boolean forPreview = targetW <= 1000;
+        if (forPreview) {
+            lastRenderW = w;
+            lastRenderH = h;
+            lastInsetNorm = null;
+        }
         if (both && layoutMode == 0) {
             // Foto lokasi utuh sesuai aslinya, foto paket menyatu di atasnya.
-            c.drawBitmap(photos[SLOT_LOKASI], null, new RectF(0, 0, w, photoH), photoPaint);
+            // Foto ultra-panjang (rasio > 2,2) dipotong tengah, tidak digepengkan.
+            if ((float) photos[SLOT_LOKASI].getHeight() / photos[SLOT_LOKASI].getWidth() > 2.2f) {
+                drawCover(c, photos[SLOT_LOKASI], new RectF(0, 0, w, photoH), photoPaint);
+            } else {
+                c.drawBitmap(photos[SLOT_LOKASI], null, new RectF(0, 0, w, photoH), photoPaint);
+            }
             float ratio = (float) photos[SLOT_PAKET].getWidth()
                     / photos[SLOT_PAKET].getHeight();
             float[] r = OverlayText.insetRect(w, photoH, ratio, paketSize, paketX, paketY);
             RectF inset = new RectF(r[0], r[1], r[0] + r[2], r[1] + r[3]);
-            lastInsetNorm = new float[]{inset.left / w, inset.top / h,
-                    inset.right / w, inset.bottom / h, (float) photoH / h};
+            if (forPreview) {
+                lastInsetNorm = new float[]{inset.left / w, inset.top / h,
+                        inset.right / w, inset.bottom / h, (float) photoH / h};
+            }
             float radius = 3.2f * u;
             Paint shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
             shadow.setColor(Color.argb(150, 0, 0, 0));
@@ -1197,7 +1208,11 @@ public class MainActivity extends Activity implements LocationListener {
             drawTag(c, "FOTO LOKASI", 3.2f * u, 3.2f * u, f);
             drawTag(c, "FOTO PAKET", half + 3.2f * u, 3.2f * u, f);
         } else {
-            c.drawBitmap(single, null, new RectF(0, 0, w, photoH), photoPaint);
+            if ((float) single.getHeight() / single.getWidth() > 2.2f) {
+                drawCover(c, single, new RectF(0, 0, w, photoH), photoPaint);
+            } else {
+                c.drawBitmap(single, null, new RectF(0, 0, w, photoH), photoPaint);
+            }
             drawTag(c, photos[SLOT_PAKET] != null ? "FOTO PAKET" : "FOTO LOKASI",
                     3.2f * u, 3.2f * u, f);
         }
