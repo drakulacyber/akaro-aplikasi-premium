@@ -1,0 +1,14 @@
+*.keystore
+*.jks
+release-keystore-info.md
+*.apk
+*.apk.idsig
+*.aab
+manual-build/
+**/manual-build/
+*.class
+*.dex
+classes.jar
+compiled.zip
+.env
+.env.*

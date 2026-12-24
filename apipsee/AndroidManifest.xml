@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.akaro.apipsee">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <queries>
+        <package android:name="com.ngewed.clone" />
+        <package android:name="com.akaro.deck" />
+        <package android:name="com.akaro.timer" />
+        <package android:name="com.akaro.catatanduit" />
+        <package android:name="com.akaro.belajaringgris" />
+        <package android:name="com.muse.commandcenter" />
+        <package android:name="com.muse.launcher" />
+        <package android:name="com.akaro.musangapi" />
+        <package android:name="id.banana.hubjarvis" />
+        <package android:name="com.akaro.lens" />
+        <package android:name="com.akaro.agc" />
+        <package android:name="com.akaro.apipsee" />
+    </queries>
+    <application
+        android:label="ApipSee Akaro"
+        android:icon="@drawable/ic_launcher"
+        android:theme="@style/AppTheme"
+        android:allowBackup="false">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name=".update.UpdateFileProvider"
+            android:authorities="com.akaro.apipsee.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>
