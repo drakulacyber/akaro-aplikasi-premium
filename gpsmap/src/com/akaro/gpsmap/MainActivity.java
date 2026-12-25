@@ -71,7 +71,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * GPS Map Akaro v1.6.0 — foto bukti paket kurir, lokasi opsional.
+ * GPS Map Akaro v1.6.1 — foto bukti paket kurir, lokasi opsional.
  *
  * Lokasi NONAKTIF secara bawaan: membuka aplikasi tidak meminta izin
  * dan tidak mencari GPS. Sakelar "Aktifkan Lokasi" menyalakannya hanya
@@ -176,6 +176,8 @@ public class MainActivity extends Activity implements LocationListener {
     private String mapTileKey = "";
     private Bitmap cutMask;
     private String cutMaskKey = "";
+    private Bitmap fallbackMask;
+    private String fallbackMaskKey = "";
     private double gpsAltitude = Double.NaN;
     private float gpsBearing = -1f;
     private double lastGeocodeLat = 999, lastGeocodeLng = 999;
@@ -237,7 +239,7 @@ public class MainActivity extends Activity implements LocationListener {
         appTitle.setTypeface(Typeface.create("serif", Typeface.BOLD));
         appTitle.setLetterSpacing(0.12f);
         titleCol.addView(appTitle);
-        TextView appVer = Ui.label(this, "v1.6.0 · AKARO CYBER", 9, Ui.MUTED);
+        TextView appVer = Ui.label(this, "v1.6.1 · AKARO CYBER", 9, Ui.MUTED);
         appVer.setGravity(Gravity.START);
         titleCol.addView(appVer);
         topBar.addView(titleCol);
@@ -583,8 +585,9 @@ public class MainActivity extends Activity implements LocationListener {
         TextView cutNote = Ui.label(this,
                 "Foto paket dipotong mengikuti bentuk paket dan tangan, tepi "
                         + "dihaluskan, bayangan dan warna diselaraskan dengan foto "
-                        + "lokasi. Bila latar foto paket rumit, turunkan kekuatan "
-                        + "potong; bila sisa latar masih terlihat, naikkan.",
+                        + "lokasi. Bila potongan tidak yakin (latar mirip paket), "
+                        + "otomatis memakai feather membulat halus supaya tidak "
+                        + "rusak. Bila latar rumit, turunkan kekuatan potong.",
                 11, Ui.MUTED);
         cutNote.setGravity(Gravity.START);
         cutNote.setPadding(0, Ui.dp(this, 4), 0, 0);
@@ -694,7 +697,7 @@ public class MainActivity extends Activity implements LocationListener {
         LinearLayout updateCard = Ui.card(this);
         updateCard.addView(panelTitle(R.drawable.ic_refresh, "Update"));
         TextView updNote = Ui.label(this,
-                "Periksa versi terbaru GPS Map Akaro v1.6.0. Update dipasang menimpa, "
+                "Periksa versi terbaru GPS Map Akaro v1.6.1. Update dipasang menimpa, "
                         + "data lama tetap terjaga, jangan uninstall. Lokasi nonaktif "
                         + "secara bawaan; overlay jujur: GPS asli ditandai akurasinya, "
                         + "edit manual ditandai jelas, jam tidak bisa diubah.",
@@ -961,7 +964,7 @@ public class MainActivity extends Activity implements LocationListener {
         panel.setBackground(Ui.panel(this, Ui.CARD2, Ui.CARD, 22,
                 android.graphics.Color.argb(90, 212, 175, 55), 1));
         panel.setElevation(Ui.dp(this, 9));
-        panel.setPadding(Ui.dp(this, 10), Ui.dp(this, 4), Ui.dp(this, 10), Ui.dp(this, 6));
+        panel.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         lp.setMargins(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
@@ -983,21 +986,33 @@ public class MainActivity extends Activity implements LocationListener {
         hapus.setSingleLine(true);
         hapus.setOnClickListener(v -> hapusFoto(slot));
         headRow.addView(hapus);
+        // Kepala cukup tinggi untuk tombol hapus 44dp; tiap label punya
+        // tinggi minimum + font padding penuh supaya judul/keterangan/
+        // status tidak pernah bertumpuk (perbaikan v1.6.1).
         panel.addView(headRow, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 36)));
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 44)));
         TextView t = Ui.label(this, title, 14, Ui.CREAM);
         t.setTypeface(Typeface.create("serif", Typeface.BOLD));
-        t.setIncludeFontPadding(false);
-        t.setPadding(0, Ui.dp(this, 2), 0, 0);
-        panel.addView(t);
-        TextView sub = Ui.label(this, subtitle, 10, Ui.MUTED);
-        sub.setIncludeFontPadding(false);
-        panel.addView(sub);
-        TextView status = Ui.label(this, "Belum ada foto", 10, Ui.MUTED);
-        status.setIncludeFontPadding(false);
+        t.setSingleLine(true);
+        t.setMinHeight(Ui.dp(this, 22));
+        t.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 1));
+        panel.addView(t, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        TextView sub = Ui.label(this, subtitle, 11, Ui.MUTED);
+        sub.setSingleLine(true);
+        sub.setMinHeight(Ui.dp(this, 18));
+        sub.setPadding(0, Ui.dp(this, 1), 0, Ui.dp(this, 1));
+        panel.addView(sub, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        TextView status = Ui.label(this, "Belum ada foto", 11, Ui.MUTED);
         status.setSingleLine(true);
-        status.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 3));
-        panel.addView(status);
+        status.setMinHeight(Ui.dp(this, 18));
+        status.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 5));
+        panel.addView(status, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
         slotStatus[slot] = status;
 
         LinearLayout btnRow = Ui.row(this);
@@ -1404,7 +1419,7 @@ public class MainActivity extends Activity implements LocationListener {
                                 .openConnection();
                 conn.setConnectTimeout(6000);
                 conn.setReadTimeout(6000);
-                conn.setRequestProperty("User-Agent", "GPSMapAkaro/1.6.0 (Android)");
+                conn.setRequestProperty("User-Agent", "GPSMapAkaro/1.6.1 (Android)");
                 try (InputStream in = conn.getInputStream()) {
                     Bitmap bmp = BitmapFactory.decodeStream(in);
                     if (bmp != null) {
@@ -1571,24 +1586,25 @@ public class MainActivity extends Activity implements LocationListener {
                 return;
             }
             try {
-                int rot = exifRotation(new FileInputStream(f));
+                int orient = exifOrientation(new FileInputStream(f));
                 Bitmap bmp = decodeSampled(new FileInputStream(f));
                 if (bmp == null) { toast("Foto kamera tidak dapat dibaca."); return; }
-                setPhoto(slot, rotate(bmp, rot), System.currentTimeMillis(),
-                        "kamera · waktu perangkat");
+                setPhoto(slot, applyExifOrientation(bmp, orient),
+                        System.currentTimeMillis(), "kamera · waktu perangkat");
             } catch (Exception e) {
                 toast("Gagal membaca foto kamera: " + e.getMessage());
             }
         } else if (data != null && data.getData() != null) {
             Uri uri = data.getData();
             try {
-                int rot = 0;
+                int orient = ExifInterface.ORIENTATION_NORMAL;
                 long exifMillis = 0;
                 try (InputStream in = getContentResolver().openInputStream(uri)) {
                     if (in != null) {
                         ExifInterface exif = new ExifInterface(in);
-                        rot = rotationOf(exif.getAttributeInt(
-                                ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL));
+                        orient = exif.getAttributeInt(
+                                ExifInterface.TAG_ORIENTATION,
+                                ExifInterface.ORIENTATION_NORMAL);
                         String dt = exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL);
                         if (dt == null) dt = exif.getAttribute(ExifInterface.TAG_DATETIME);
                         if (dt != null) {
@@ -1605,9 +1621,11 @@ public class MainActivity extends Activity implements LocationListener {
                 }
                 if (bmp == null) { toast("Foto galeri tidak dapat dibaca."); return; }
                 if (exifMillis > 0) {
-                    setPhoto(slot, rotate(bmp, rot), exifMillis, "galeri · waktu EXIF foto");
+                    setPhoto(slot, applyExifOrientation(bmp, orient), exifMillis,
+                            "galeri · waktu EXIF foto");
                 } else {
-                    setPhoto(slot, rotate(bmp, rot), System.currentTimeMillis(),
+                    setPhoto(slot, applyExifOrientation(bmp, orient),
+                            System.currentTimeMillis(),
                             "galeri · waktu simpan");
                 }
             } catch (Exception e) {
@@ -1616,24 +1634,59 @@ public class MainActivity extends Activity implements LocationListener {
         }
     }
 
-    private int exifRotation(InputStream in) {
+    private int exifOrientation(InputStream in) {
         try {
             ExifInterface exif = new ExifInterface(in);
-            return rotationOf(exif.getAttributeInt(
-                    ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL));
+            return exif.getAttributeInt(ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL);
         } catch (Exception e) {
-            return 0;
+            return ExifInterface.ORIENTATION_NORMAL;
         } finally {
             try { in.close(); } catch (Exception ignored) { }
         }
     }
 
-    private int rotationOf(int orientation) {
+    /**
+     * Tegakkan foto sesuai EXIF orientation penuh 1..8 (termasuk flip dan
+     * transpose kamera depan), supaya foto galeri/kamera yang tersimpan
+     * miring tampil tegak. v1.6.0 hanya menangani rotasi 90/180/270.
+     */
+    private Bitmap applyExifOrientation(Bitmap bmp, int orientation) {
+        Matrix m = new Matrix();
         switch (orientation) {
-            case ExifInterface.ORIENTATION_ROTATE_90: return 90;
-            case ExifInterface.ORIENTATION_ROTATE_180: return 180;
-            case ExifInterface.ORIENTATION_ROTATE_270: return 270;
-            default: return 0;
+            case ExifInterface.ORIENTATION_FLIP_HORIZONTAL:
+                m.postScale(-1f, 1f);
+                break;
+            case ExifInterface.ORIENTATION_ROTATE_180:
+                m.postRotate(180f);
+                break;
+            case ExifInterface.ORIENTATION_FLIP_VERTICAL:
+                m.postScale(1f, -1f);
+                break;
+            case ExifInterface.ORIENTATION_TRANSPOSE:
+                m.postRotate(90f);
+                m.postScale(-1f, 1f);
+                break;
+            case ExifInterface.ORIENTATION_ROTATE_90:
+                m.postRotate(90f);
+                break;
+            case ExifInterface.ORIENTATION_TRANSVERSE:
+                m.postRotate(270f);
+                m.postScale(-1f, 1f);
+                break;
+            case ExifInterface.ORIENTATION_ROTATE_270:
+                m.postRotate(270f);
+                break;
+            default:
+                return bmp;
+        }
+        try {
+            Bitmap out = Bitmap.createBitmap(bmp, 0, 0,
+                    bmp.getWidth(), bmp.getHeight(), m, true);
+            if (out != bmp) bmp.recycle();
+            return out;
+        } catch (Exception e) {
+            return bmp;
         }
     }
 
@@ -1655,15 +1708,6 @@ public class MainActivity extends Activity implements LocationListener {
         int n;
         while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
         return out.toByteArray();
-    }
-
-    private Bitmap rotate(Bitmap bmp, int degrees) {
-        if (degrees == 0) return bmp;
-        Matrix m = new Matrix();
-        m.postRotate(degrees);
-        Bitmap out = Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
-        if (out != bmp) bmp.recycle();
-        return out;
     }
 
     // ---------- Hasil gabungan + overlay ----------
@@ -1959,21 +2003,16 @@ public class MainActivity extends Activity implements LocationListener {
                     | Paint.FILTER_BITMAP_FLAG);
             shadowPaint.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(
                     new float[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                            0, 0, 0, 0, 0, 0, 0, 0, 0.32f, 0})));
+                            0, 0, 0, 0, 0, 0, 0, 0, 0.24f, 0})));
             shadowPaint.setMaskFilter(new BlurMaskFilter(
-                    feather * 0.9f, BlurMaskFilter.Blur.NORMAL));
+                    feather * 0.7f, BlurMaskFilter.Blur.NORMAL));
             RectF shadowRect = new RectF(inset.left + feather * 0.35f,
                     inset.top + feather * 0.55f, inset.right + feather * 0.35f,
                     inset.bottom + feather * 0.55f);
-            if (mask != null) {
-                c.drawBitmap(mask, null, shadowRect, shadowPaint);
-            } else {
-                Paint softShadow = new Paint(Paint.ANTI_ALIAS_FLAG);
-                softShadow.setColor(Color.argb(34, 0, 0, 0));
-                softShadow.setMaskFilter(new BlurMaskFilter(
-                        feather * 1.25f, BlurMaskFilter.Blur.NORMAL));
-                c.drawRoundRect(shadowRect, radius, radius, softShadow);
-            }
+            // Mask segmentasi yakin, atau fallback feather membulat halus
+            // bila tidak yakin / potong dimatikan (tanpa kotak hantu).
+            Bitmap useMask = mask != null ? mask : fallbackMask(inset);
+            c.drawBitmap(useMask, null, shadowRect, shadowPaint);
             Paint layerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             layerPaint.setAlpha(Math.round(paketOpacity * 255f / 100f));
             int layer = c.saveLayer(inset.left - feather * 1.6f,
@@ -1983,18 +2022,12 @@ public class MainActivity extends Activity implements LocationListener {
             Paint featherMask = new Paint(Paint.ANTI_ALIAS_FLAG
                     | Paint.FILTER_BITMAP_FLAG);
             featherMask.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-            if (mask != null) {
-                featherMask.setMaskFilter(new BlurMaskFilter(
-                        Math.max(1.2f * u, feather * 0.28f),
-                        BlurMaskFilter.Blur.NORMAL));
-                c.drawBitmap(mask, null, inset, featherMask);
-            } else {
-                featherMask.setMaskFilter(new BlurMaskFilter(feather,
-                        BlurMaskFilter.Blur.NORMAL));
-                c.drawRoundRect(new RectF(inset.left + feather * 0.45f,
-                        inset.top + feather * 0.45f, inset.right - feather * 0.45f,
-                        inset.bottom - feather * 0.45f), radius, radius, featherMask);
-            }
+            // Alpha mask sudah lembut dari segmentasi/fallback; blur sangat
+            // tipis saja untuk anti-alias tepi.
+            featherMask.setMaskFilter(new BlurMaskFilter(
+                    Math.max(0.6f * u, feather * 0.08f),
+                    BlurMaskFilter.Blur.NORMAL));
+            c.drawBitmap(useMask, null, inset, featherMask);
             c.restoreToCount(layer);
             c.restoreToCount(save);
         } else if (both && layoutMode == 2) {
@@ -2368,143 +2401,457 @@ public class MainActivity extends Activity implements LocationListener {
     }
 
     /**
-     * Mask potong objek paket+tangan: flood-fill latar dari tepi foto
-     * (palet warna tepi + kemiripan tetangga), area tengah dilindungi,
-     * hanya komponen terbesar yang dipertahankan, tepi dierosi tipis.
+     * Mask potong objek paket+tangan v1.6.1 (diuji di luar APK, lihat
+     * uji-v1.6.1/uji_segmentasi.py). Perbaikan dari v1.6.0 yang
+     * menghasilkan kotak hantu + paket tergerogoti:
+     * - palet tepi rapat (dedupe 28, maks 64) supaya warna ubin/tembok
+     *   benar-benar terwakili, bukan tertelan warna mirip;
+     * - flood latar di citra blur boleh menyeberangi penghalang tipis
+     *   (garis nat ubin/outline, maks 8px) tetapi tidak menembus band
+     *   kardus tebal menuju label putih;
+     * - lubang interior hanya diisi bila dikelilingi komponen utama dan
+     *   jauh dari latar luar (label di dalam kardus), petak ubin yang
+     *   tertutup garis nat tidak ikut terisi;
+     * - celah sempit berwarna jenuh (jalur lakban) diisi, celah lantai
+     *   antarjari tidak;
+     * - komponen cukup besar dipertahankan semua (paket + tangan
+     *   terpisah utuh), komponen yang hampir seluruhnya berwarna latar
+     *   dibuang; tanpa erosi agresif, alpha dilembutkan + fringe dibuang;
+     * - gerbang kepercayaan: hasil fragmentaris / hampir semua foto /
+     *   menempel tepi -> null, pemanggil memakai fallback feather
+     *   membulat sangat halus, bukan potongan rusak.
      * Hasil mask alpha putih = objek, transparan = latar terbuang.
      */
     private Bitmap cutoutMask(Bitmap paket, RectF inset) {
-        String key = photoMillis[SLOT_PAKET] + "|" + Math.round(cutStrength)
+        String key = "v161|" + photoMillis[SLOT_PAKET] + "|" + Math.round(cutStrength)
                 + "|" + Math.round(inset.width() / Math.max(1f, inset.height()) * 20f)
                 + "|" + paket.getWidth() + "x" + paket.getHeight();
-        if (cutMask != null && key.equals(cutMaskKey)) return cutMask;
+        if (key.equals(cutMaskKey)) return cutMask; // termasuk null = fallback
+        Bitmap result = null;
         try {
             Rect src = coverSrcRect(paket, inset.width(), inset.height());
             Bitmap crop = Bitmap.createBitmap(paket, src.left, src.top,
                     src.width(), src.height());
-            int mw = 560;
+            int mw = 640;
             int mh = Math.max(1, Math.round(mw * (float) crop.getHeight() / crop.getWidth()));
             Bitmap small = Bitmap.createScaledBitmap(crop, mw, mh, true);
             if (crop != paket) crop.recycle();
-            int[] px = new int[mw * mh];
+            int n = mw * mh;
+            int[] px = new int[n];
             small.getPixels(px, 0, mw, 0, 0, mw, mh);
             small.recycle();
-            // Palet warna tepi.
+            int[] blurred = boxBlurRgb(px, mw, mh, 2, 2);
+            // Palet warna tepi rapat.
             List<int[]> pal = new ArrayList<>();
-            for (int i = 0; i < mw; i += 4) {
-                addPalette(pal, px[i]);
-                addPalette(pal, px[(mh - 1) * mw + i]);
+            for (int i = 0; i < mw; i += 2) {
+                addPalette(pal, blurred[i]);
+                addPalette(pal, blurred[(mh - 1) * mw + i]);
             }
-            for (int j = 0; j < mh; j += 4) {
-                addPalette(pal, px[j * mw]);
-                addPalette(pal, px[j * mw + mw - 1]);
+            for (int j = 0; j < mh; j += 2) {
+                addPalette(pal, blurred[j * mw]);
+                addPalette(pal, blurred[j * mw + mw - 1]);
             }
-            int td = Math.round(cutStrength);
-            int tn = Math.round(cutStrength * 0.75f);
-            boolean[] bg = new boolean[mw * mh];
-            int[] queue = new int[mw * mh];
-            int qh = 0, qt = 0;
+            // Slider 35..85 -> ambang jarak palet 30..78 (60 -> 54).
+            float td = 30f + (cutStrength - 35f) * (48f / 50f);
+            boolean[] candidate = new boolean[n];
+            for (int i = 0; i < n; i++) candidate[i] = paletteDist(blurred[i], pal) < td;
+            // Flood latar menyeberangi penghalang tipis maks 8px.
+            final int BRIDGE = 8;
+            boolean[] bg = new boolean[n];
+            int[] run = new int[n];
+            java.util.Arrays.fill(run, 999);
+            @SuppressWarnings("unchecked")
+            java.util.ArrayDeque<Integer>[] buckets = new java.util.ArrayDeque[BRIDGE + 2];
+            for (int i = 0; i < buckets.length; i++) buckets[i] = new java.util.ArrayDeque<>();
             for (int i = 0; i < mw; i++) {
-                qt = seedBg(px, pal, td, bg, queue, qt, i);
-                qt = seedBg(px, pal, td, bg, queue, qt, (mh - 1) * mw + i);
+                seedBridge(candidate, run, buckets, i);
+                seedBridge(candidate, run, buckets, (mh - 1) * mw + i);
             }
             for (int j = 0; j < mh; j++) {
-                qt = seedBg(px, pal, td, bg, queue, qt, j * mw);
-                qt = seedBg(px, pal, td, bg, queue, qt, j * mw + mw - 1);
+                seedBridge(candidate, run, buckets, j * mw);
+                seedBridge(candidate, run, buckets, j * mw + mw - 1);
             }
-            while (qh < qt) {
-                int cur = queue[qh++];
-                int cx = cur % mw, cy = cur / mw;
-                int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-                for (int[] d : dirs) {
-                    int nx = cx + d[0], ny = cy + d[1];
-                    if (nx < 0 || ny < 0 || nx >= mw || ny >= mh) continue;
-                    int ni = ny * mw + nx;
-                    if (bg[ni]) continue;
-                    double ex = (nx - mw * 0.52) / (mw * 0.34);
-                    double ey = (ny - mh * 0.55) / (mh * 0.42);
-                    int lim = (ex * ex + ey * ey < 1.0) ? Math.round(td * 0.45f) : td;
-                    if (paletteDist(px[ni], pal) < lim
-                            && colorDist(px[ni], px[cur]) < tn) {
-                        bg[ni] = true;
-                        queue[qt++] = ni;
-                    }
-                }
-            }
-            // Komponen foreground terbesar saja.
-            int[] label = new int[mw * mh];
-            int bestLabel = 0, bestCount = 0, curLabel = 0;
-            for (int i = 0; i < mw * mh; i++) {
-                if (bg[i] || label[i] != 0) continue;
-                curLabel++;
-                int count = 0;
-                qh = 0; qt = 0;
-                queue[qt++] = i;
-                label[i] = curLabel;
-                while (qh < qt) {
-                    int cur = queue[qh++];
-                    count++;
+            int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (int r = 0; r <= BRIDGE; r++) {
+                while (!buckets[r].isEmpty()) {
+                    int cur = buckets[r].poll();
+                    if (run[cur] != r || bg[cur]) continue;
+                    bg[cur] = true;
                     int cx = cur % mw, cy = cur / mw;
-                    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
                     for (int[] d : dirs) {
                         int nx = cx + d[0], ny = cy + d[1];
                         if (nx < 0 || ny < 0 || nx >= mw || ny >= mh) continue;
                         int ni = ny * mw + nx;
-                        if (!bg[ni] && label[ni] == 0) {
-                            label[ni] = curLabel;
-                            queue[qt++] = ni;
+                        if (bg[ni]) continue;
+                        int nr = candidate[ni] ? 0 : r + 1;
+                        if (nr <= BRIDGE && nr < run[ni]) {
+                            run[ni] = nr;
+                            buckets[nr].add(ni);
                         }
                     }
                 }
-                if (count > bestCount) { bestCount = count; bestLabel = curLabel; }
             }
-            boolean[] keep = new boolean[mw * mh];
-            for (int i = 0; i < mw * mh; i++) keep[i] = label[i] == bestLabel;
-            // Erosi 2px membuang fringe warna latar di tepi objek.
-            for (int e = 0; e < 2; e++) {
-                boolean[] k2 = keep.clone();
-                for (int j = 0; j < mh; j++) {
-                    for (int i = 0; i < mw; i++) {
-                        if (!keep[j * mw + i]) continue;
-                        if ((i > 0 && !keep[j * mw + i - 1])
-                                || (i < mw - 1 && !keep[j * mw + i + 1])
-                                || (j > 0 && !keep[(j - 1) * mw + i])
-                                || (j < mh - 1 && !keep[(j + 1) * mw + i])) {
-                            k2[j * mw + i] = false;
-                        }
+            boolean[] keep = new boolean[n];
+            for (int i = 0; i < n; i++) keep[i] = !bg[i];
+            // Komponen utama untuk menilai lubang.
+            int[] lab0 = new int[n];
+            int[] cnt0 = labelComponents(keep, mw, mh, lab0);
+            int mainLabel = argMaxCount(cnt0);
+            // Latar luar (tanpa bridge) + jarak tembus keep darinya.
+            boolean[] notKeep = new boolean[n];
+            for (int i = 0; i < n; i++) notKeep[i] = !keep[i];
+            boolean[] outside = floodFromBorder(notKeep, mw, mh);
+            int[] distOut = new int[n];
+            java.util.Arrays.fill(distOut, 9999);
+            int[] queue = new int[n];
+            int qh = 0, qt = 0;
+            for (int i = 0; i < n; i++) {
+                if (outside[i]) { distOut[i] = 0; queue[qt++] = i; }
+            }
+            while (qh < qt) {
+                int cur = queue[qh++];
+                if (distOut[cur] >= 40) continue;
+                int cx = cur % mw, cy = cur / mw;
+                for (int[] d : dirs) {
+                    int nx = cx + d[0], ny = cy + d[1];
+                    if (nx < 0 || ny < 0 || nx >= mw || ny >= mh) continue;
+                    int ni = ny * mw + nx;
+                    if (distOut[ni] > distOut[cur] + 1) {
+                        distOut[ni] = distOut[cur] + 1;
+                        queue[qt++] = ni;
                     }
                 }
-                keep = k2;
             }
-            int[] alphaPx = new int[mw * mh];
-            for (int i = 0; i < mw * mh; i++) {
-                alphaPx[i] = keep[i] ? 0xFFFFFFFF : 0x00000000;
+            boolean[] holes = new boolean[n];
+            for (int i = 0; i < n; i++) holes[i] = !keep[i] && !outside[i];
+            int[] hlab = new int[n];
+            int[] hcnt = labelComponents(holes, mw, mh, hlab);
+            for (int hid = 1; hid < hcnt.length; hid++) {
+                if (hcnt[hid] >= n * 0.30) continue;
+                int neighMain = 0, neighOther = 0, minDist = 9999;
+                for (int i = 0; i < n; i++) {
+                    if (hlab[i] != hid) continue;
+                    int cx = i % mw, cy = i / mw;
+                    for (int[] d : dirs) {
+                        int nx = cx + d[0], ny = cy + d[1];
+                        if (nx < 0 || ny < 0 || nx >= mw || ny >= mh) continue;
+                        int ni = ny * mw + nx;
+                        if (!keep[ni]) continue;
+                        if (lab0[ni] == mainLabel) neighMain++; else neighOther++;
+                        if (distOut[ni] < minDist) minDist = distOut[ni];
+                    }
+                }
+                if (neighMain >= neighOther && minDist > 12) {
+                    for (int i = 0; i < n; i++) if (hlab[i] == hid) keep[i] = true;
+                }
             }
-            Bitmap mask = Bitmap.createBitmap(alphaPx, mw, mh, Bitmap.Config.ARGB_8888);
-            if (cutMask != null) cutMask.recycle();
-            cutMask = mask;
-            cutMaskKey = key;
-            return mask;
+            // Celah sempit berwarna jenuh (lakban) di antara keep diisi.
+            float[] sat = new float[n];
+            for (int i = 0; i < n; i++) {
+                int r = Color.red(blurred[i]), g = Color.green(blurred[i]),
+                        b = Color.blue(blurred[i]);
+                int mx = Math.max(r, Math.max(g, b));
+                int mn = Math.min(r, Math.min(g, b));
+                sat[i] = mx == 0 ? 0f : (float) (mx - mn) / mx;
+            }
+            int maxGap = Math.round(mw * 0.08f);
+            for (int y = 0; y < mh; y++) {
+                int prev = -1;
+                for (int x = 0; x < mw; x++) {
+                    if (!keep[y * mw + x]) continue;
+                    if (prev >= 0) {
+                        int gap = x - prev - 1;
+                        if (gap > 0 && gap <= maxGap) {
+                            float s = 0;
+                            for (int gx = prev + 1; gx < x; gx++) s += sat[y * mw + gx];
+                            if (s / gap > 0.25f) {
+                                for (int gx = prev + 1; gx < x; gx++) keep[y * mw + gx] = true;
+                            }
+                        }
+                    }
+                    prev = x;
+                }
+            }
+            for (int x = 0; x < mw; x++) {
+                int prev = -1;
+                for (int y = 0; y < mh; y++) {
+                    if (!keep[y * mw + x]) continue;
+                    if (prev >= 0) {
+                        int gap = y - prev - 1;
+                        if (gap > 0 && gap <= maxGap) {
+                            float s = 0;
+                            for (int gy = prev + 1; gy < y; gy++) s += sat[gy * mw + x];
+                            if (s / gap > 0.25f) {
+                                for (int gy = prev + 1; gy < y; gy++) keep[gy * mw + x] = true;
+                            }
+                        }
+                    }
+                    prev = y;
+                }
+            }
+            // Closing lalu opening 1px: sambung fragmen, buang garis nat sisa.
+            keep = erodeMask(dilateMask(keep, mw, mh), mw, mh);
+            keep = dilateMask(erodeMask(keep, mw, mh), mw, mh);
+            // Komponen: simpan yang cukup besar, buang yang berwarna latar.
+            int[] label = new int[n];
+            int[] counts = labelComponents(keep, mw, mh, label);
+            int largestLabel = argMaxCount(counts);
+            int largest = largestLabel > 0 ? counts[largestLabel] : 0;
+            double thresh = Math.max(n * 0.004, largest * 0.03);
+            boolean[] keepFinal = new boolean[n];
+            for (int id = 1; id < counts.length; id++) {
+                if (counts[id] < thresh) continue;
+                if (id != largestLabel) {
+                    int cand = 0;
+                    for (int i = 0; i < n; i++) {
+                        if (label[i] == id && candidate[i]) cand++;
+                    }
+                    if (counts[id] > 0 && (double) cand / counts[id] > 0.85) continue;
+                }
+                for (int i = 0; i < n; i++) if (label[i] == id) keepFinal[i] = true;
+            }
+            keep = keepFinal;
+            int keepCount = 0;
+            for (boolean k : keep) if (k) keepCount++;
+            float keepFrac = (float) keepCount / n;
+            float largestFrac = keepCount == 0 ? 0f : (float) largest / keepCount;
+            int borderTouchCount = 0;
+            for (int i = 0; i < mw; i++) {
+                if (keep[i]) borderTouchCount++;
+                if (keep[(mh - 1) * mw + i]) borderTouchCount++;
+            }
+            for (int j = 0; j < mh; j++) {
+                if (keep[j * mw]) borderTouchCount++;
+                if (keep[j * mw + mw - 1]) borderTouchCount++;
+            }
+            float borderTouch = (float) borderTouchCount / (2 * mw + 2 * mh);
+            boolean confident = keepFrac >= 0.10f && keepFrac <= 0.78f
+                    && largestFrac >= 0.55f && borderTouch <= 0.55f;
+            if (confident) {
+                // Alpha lembut: blur mask 2x r=2, remap membuang fringe.
+                float[] a = new float[n];
+                for (int i = 0; i < n; i++) a[i] = keep[i] ? 255f : 0f;
+                a = boxBlurAlpha(a, mw, mh, 2, 2);
+                int[] alphaPx = new int[n];
+                for (int i = 0; i < n; i++) {
+                    float v = (a[i] / 255f - 0.18f) / 0.64f;
+                    v = Math.max(0f, Math.min(1f, v));
+                    alphaPx[i] = (Math.round(v * 255f) << 24) | 0x00FFFFFF;
+                }
+                result = Bitmap.createBitmap(alphaPx, mw, mh, Bitmap.Config.ARGB_8888);
+            }
         } catch (Exception e) {
-            return null;
+            result = null;
+        }
+        if (cutMask != null && cutMask != result) cutMask.recycle();
+        cutMask = result;
+        cutMaskKey = key;
+        return result;
+    }
+
+    private void seedBridge(boolean[] candidate, int[] run,
+                            java.util.ArrayDeque<Integer>[] buckets, int idx) {
+        int r = candidate[idx] ? 0 : 1;
+        if (r < run[idx]) {
+            run[idx] = r;
+            buckets[r].add(idx);
         }
     }
 
-    private int seedBg(int[] px, List<int[]> pal, int td, boolean[] bg,
-                       int[] queue, int qt, int idx) {
-        if (!bg[idx] && paletteDist(px[idx], pal) < td) {
-            bg[idx] = true;
-            queue[qt++] = idx;
+    /** Label komponen 4-arah; counts[0] tak dipakai, label 0 = bukan mask. */
+    private int[] labelComponents(boolean[] mask, int mw, int mh, int[] label) {
+        int n = mw * mh;
+        int[] queue = new int[n];
+        List<Integer> counts = new ArrayList<>();
+        counts.add(0);
+        int cur = 0;
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int i = 0; i < n; i++) {
+            if (!mask[i] || label[i] != 0) continue;
+            cur++;
+            int count = 0, qh = 0, qt = 0;
+            queue[qt++] = i;
+            label[i] = cur;
+            while (qh < qt) {
+                int c = queue[qh++];
+                count++;
+                int cx = c % mw, cy = c / mw;
+                for (int[] d : dirs) {
+                    int nx = cx + d[0], ny = cy + d[1];
+                    if (nx < 0 || ny < 0 || nx >= mw || ny >= mh) continue;
+                    int ni = ny * mw + nx;
+                    if (mask[ni] && label[ni] == 0) {
+                        label[ni] = cur;
+                        queue[qt++] = ni;
+                    }
+                }
+            }
+            counts.add(count);
         }
-        return qt;
+        int[] out = new int[counts.size()];
+        for (int i = 0; i < counts.size(); i++) out[i] = counts.get(i);
+        return out;
+    }
+
+    private int argMaxCount(int[] counts) {
+        int best = 0;
+        for (int i = 1; i < counts.length; i++) {
+            if (counts[i] > counts[best]) best = i;
+        }
+        return best;
+    }
+
+    private boolean[] floodFromBorder(boolean[] allowed, int mw, int mh) {
+        int n = mw * mh;
+        boolean[] out = new boolean[n];
+        int[] queue = new int[n];
+        int qh = 0, qt = 0;
+        for (int i = 0; i < mw; i++) {
+            if (allowed[i] && !out[i]) { out[i] = true; queue[qt++] = i; }
+            int b = (mh - 1) * mw + i;
+            if (allowed[b] && !out[b]) { out[b] = true; queue[qt++] = b; }
+        }
+        for (int j = 0; j < mh; j++) {
+            int l = j * mw, r = j * mw + mw - 1;
+            if (allowed[l] && !out[l]) { out[l] = true; queue[qt++] = l; }
+            if (allowed[r] && !out[r]) { out[r] = true; queue[qt++] = r; }
+        }
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (qh < qt) {
+            int c = queue[qh++];
+            int cx = c % mw, cy = c / mw;
+            for (int[] d : dirs) {
+                int nx = cx + d[0], ny = cy + d[1];
+                if (nx < 0 || ny < 0 || nx >= mw || ny >= mh) continue;
+                int ni = ny * mw + nx;
+                if (allowed[ni] && !out[ni]) {
+                    out[ni] = true;
+                    queue[qt++] = ni;
+                }
+            }
+        }
+        return out;
+    }
+
+    private boolean[] erodeMask(boolean[] m, int mw, int mh) {
+        boolean[] out = new boolean[mw * mh];
+        for (int y = 0; y < mh; y++) {
+            for (int x = 0; x < mw; x++) {
+                int i = y * mw + x;
+                out[i] = m[i]
+                        && x > 0 && m[i - 1] && x < mw - 1 && m[i + 1]
+                        && y > 0 && m[i - mw] && y < mh - 1 && m[i + mw];
+            }
+        }
+        return out;
+    }
+
+    private boolean[] dilateMask(boolean[] m, int mw, int mh) {
+        boolean[] out = new boolean[mw * mh];
+        for (int y = 0; y < mh; y++) {
+            for (int x = 0; x < mw; x++) {
+                int i = y * mw + x;
+                out[i] = m[i]
+                        || (x > 0 && m[i - 1]) || (x < mw - 1 && m[i + 1])
+                        || (y > 0 && m[i - mw]) || (y < mh - 1 && m[i + mw]);
+            }
+        }
+        return out;
+    }
+
+    /** Box blur RGB terpisah per kanal, tepi clamp. */
+    private int[] boxBlurRgb(int[] px, int mw, int mh, int r, int passes) {
+        int n = mw * mh;
+        float[][] ch = new float[3][n];
+        for (int i = 0; i < n; i++) {
+            ch[0][i] = Color.red(px[i]);
+            ch[1][i] = Color.green(px[i]);
+            ch[2][i] = Color.blue(px[i]);
+        }
+        for (int c = 0; c < 3; c++) ch[c] = boxBlurAlpha(ch[c], mw, mh, r, passes);
+        int[] out = new int[n];
+        for (int i = 0; i < n; i++) {
+            out[i] = Color.rgb(clamp255(ch[0][i]), clamp255(ch[1][i]), clamp255(ch[2][i]));
+        }
+        return out;
+    }
+
+    private int clamp255(float v) {
+        return Math.max(0, Math.min(255, Math.round(v)));
+    }
+
+    private float[] boxBlurAlpha(float[] a, int mw, int mh, int r, int passes) {
+        float[] cur = a;
+        int win = 2 * r + 1;
+        for (int p = 0; p < passes; p++) {
+            float[] tmp = new float[mw * mh];
+            for (int y = 0; y < mh; y++) {
+                float sum = 0;
+                for (int x = -r; x <= r; x++) {
+                    sum += cur[y * mw + Math.max(0, Math.min(mw - 1, x))];
+                }
+                for (int x = 0; x < mw; x++) {
+                    tmp[y * mw + x] = sum / win;
+                    int sub = Math.max(0, Math.min(mw - 1, x - r));
+                    int add = Math.max(0, Math.min(mw - 1, x + r + 1));
+                    sum += cur[y * mw + add] - cur[y * mw + sub];
+                }
+            }
+            float[] out = new float[mw * mh];
+            for (int x = 0; x < mw; x++) {
+                float sum = 0;
+                for (int y = -r; y <= r; y++) {
+                    sum += tmp[Math.max(0, Math.min(mh - 1, y)) * mw + x];
+                }
+                for (int y = 0; y < mh; y++) {
+                    out[y * mw + x] = sum / win;
+                    int sub = Math.max(0, Math.min(mh - 1, y - r));
+                    int add = Math.max(0, Math.min(mh - 1, y + r + 1));
+                    sum += tmp[add * mw + x] - tmp[sub * mw + x];
+                }
+            }
+            cur = out;
+        }
+        return cur;
+    }
+
+    /**
+     * Mask fallback aman: ramp alpha smoothstep lebar dari tepi membulat,
+     * tanpa sisa kotak hantu, dipakai bila segmentasi tidak yakin atau
+     * potong dimatikan.
+     */
+    private Bitmap fallbackMask(RectF inset) {
+        int mw = 480;
+        int mh = Math.max(1, Math.round(mw * inset.height() / Math.max(1f, inset.width())));
+        String key = mw + "x" + mh;
+        if (fallbackMask != null && key.equals(fallbackMaskKey)) return fallbackMask;
+        float r = Math.min(mw, mh) * 0.22f;
+        float feather = Math.min(mw, mh) * 0.30f;
+        int[] alphaPx = new int[mw * mh];
+        for (int y = 0; y < mh; y++) {
+            for (int x = 0; x < mw; x++) {
+                float cx = Math.max(r, Math.min(mw - 1 - r, x));
+                float cy = Math.max(r, Math.min(mh - 1 - r, y));
+                float dx = x - cx, dy = y - cy;
+                float dEdge = r - (float) Math.sqrt(dx * dx + dy * dy);
+                float t = Math.max(0f, Math.min(1f, dEdge / feather));
+                float a = t * t * (3f - 2f * t);
+                alphaPx[y * mw + x] = (Math.round(a * 255f) << 24) | 0x00FFFFFF;
+            }
+        }
+        Bitmap mask = Bitmap.createBitmap(alphaPx, mw, mh, Bitmap.Config.ARGB_8888);
+        if (fallbackMask != null) fallbackMask.recycle();
+        fallbackMask = mask;
+        fallbackMaskKey = key;
+        return mask;
     }
 
     private void addPalette(List<int[]> pal, int color) {
         int r = Color.red(color), g = Color.green(color), b = Color.blue(color);
         for (int[] c : pal) {
-            if (Math.abs(c[0] - r) + Math.abs(c[1] - g) + Math.abs(c[2] - b) <= 70) return;
+            if (Math.abs(c[0] - r) + Math.abs(c[1] - g) + Math.abs(c[2] - b) <= 28) return;
         }
-        if (pal.size() < 40) pal.add(new int[]{r, g, b});
+        if (pal.size() < 64) pal.add(new int[]{r, g, b});
     }
 
     private int paletteDist(int color, List<int[]> pal) {
@@ -2515,12 +2862,6 @@ public class MainActivity extends Activity implements LocationListener {
             if (d < best) best = d;
         }
         return best;
-    }
-
-    private int colorDist(int a, int b) {
-        return Math.abs(Color.red(a) - Color.red(b))
-                + Math.abs(Color.green(a) - Color.green(b))
-                + Math.abs(Color.blue(a) - Color.blue(b));
     }
 
     /**
@@ -2836,7 +3177,7 @@ public class MainActivity extends Activity implements LocationListener {
             ex.setAttribute(ExifInterface.TAG_DATETIME, now);
             ex.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, now);
             ex.setAttribute(ExifInterface.TAG_DATETIME_DIGITIZED, now);
-            ex.setAttribute(ExifInterface.TAG_SOFTWARE, "GPS Map Akaro v1.6.0");
+            ex.setAttribute(ExifInterface.TAG_SOFTWARE, "GPS Map Akaro v1.6.1");
             if (desc != null && !desc.isEmpty()) {
                 ex.setAttribute(ExifInterface.TAG_IMAGE_DESCRIPTION,
                         desc.length() > 200 ? desc.substring(0, 200) : desc);
