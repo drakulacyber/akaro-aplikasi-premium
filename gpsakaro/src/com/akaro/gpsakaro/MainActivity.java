@@ -192,7 +192,7 @@ public class MainActivity extends Activity {
         public boolean isNative() { return true; }
 
         @JavascriptInterface
-        public String appVersion() { return "1.0.0"; }
+        public String appVersion() { return "1.0.1"; }
 
         @JavascriptInterface
         public void checkUpdate() {
