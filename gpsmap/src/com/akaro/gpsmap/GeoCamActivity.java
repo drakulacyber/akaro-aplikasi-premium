@@ -329,10 +329,10 @@ public class GeoCamActivity extends Activity {
         bar.setBackgroundColor(Ui.INK2);
 
         Button back = Ui.ghostButton(this, "‹ Kembali", 14);
-        back.setMinHeight(Ui.dp(this, 44));
+        back.setMinHeight(Ui.dp(this, 56));
         back.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), 0);
         back.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48)));
+                LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 60)));
         back.setContentDescription("Kembali tanpa mengambil foto");
         back.setOnClickListener(v -> cancelAndFinish());
         bar.addView(back);
@@ -445,11 +445,11 @@ public class GeoCamActivity extends Activity {
         zoomSeek = new SeekBar(this);
         zoomSeek.setMax(100);
         zoomSeek.setProgress(0);
-        zoomSeek.setMinHeight(Ui.dp(this, 44));
+        zoomSeek.setMinHeight(Ui.dp(this, 56));
         Ui.styleSeekBar(zoomSeek);
         zoomSeek.setContentDescription("Geser untuk zoom digital");
         LinearLayout.LayoutParams seekLp = new LinearLayout.LayoutParams(0,
-                Ui.dp(this, 44), 1f);
+                Ui.dp(this, 56), 1f);
         seekLp.setMargins(Ui.dp(this, 10), 0, Ui.dp(this, 10), 0);
         zoomSeek.setLayoutParams(seekLp);
         zoomSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -492,9 +492,9 @@ public class GeoCamActivity extends Activity {
         b.setBackground(Ui.panel(this,
                 Color.argb(200, 30, 33, 43), Color.argb(200, 24, 26, 32),
                 18, Ui.LINE, 1));
-        b.setMinHeight(Ui.dp(this, 44));
+        b.setMinHeight(Ui.dp(this, 56));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                Ui.dp(this, 48), 1f);
+                Ui.dp(this, 60), 1f);
         lp.setMargins(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
         b.setLayoutParams(lp);
         return b;
@@ -521,9 +521,9 @@ public class GeoCamActivity extends Activity {
         for (int i = 0; i < ratioLabels.length; i++) {
             final int index = i;
             Button b = Ui.ghostButton(this, ratioLabels[i], 14);
-            b.setMinHeight(Ui.dp(this, 44));
+            b.setMinHeight(Ui.dp(this, 56));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                    Ui.dp(this, 48), 1f);
+                    Ui.dp(this, 60), 1f);
             lp.setMargins(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
             b.setLayoutParams(lp);
             b.setContentDescription("Rasio foto " + ratioLabels[i]);
@@ -548,9 +548,9 @@ public class GeoCamActivity extends Activity {
         shutterRow.setLayoutParams(shutterRowLp);
 
         Button cancel = Ui.ghostButton(this, "Batal", 14);
-        cancel.setMinHeight(Ui.dp(this, 44));
+        cancel.setMinHeight(Ui.dp(this, 56));
         FrameLayout.LayoutParams cancelLp = new FrameLayout.LayoutParams(
-                Ui.dp(this, 96), Ui.dp(this, 48),
+                Ui.dp(this, 96), Ui.dp(this, 60),
                 Gravity.LEFT | Gravity.CENTER_VERTICAL);
         cancel.setLayoutParams(cancelLp);
         cancel.setContentDescription("Batal mengambil foto");
@@ -570,8 +570,8 @@ public class GeoCamActivity extends Activity {
         shutterBg.setStroke(Ui.dp(this, 3), Ui.CREAM);
         shutterButton.setBackground(shutterBg);
         shutterButton.setElevation(Ui.dp(this, 8));
-        shutterButton.setMinHeight(Ui.dp(this, 44));
-        shutterButton.setMinWidth(Ui.dp(this, 44));
+        shutterButton.setMinHeight(Ui.dp(this, 56));
+        shutterButton.setMinWidth(Ui.dp(this, 56));
         shutterButton.setContentDescription("Ambil foto");
         FrameLayout.LayoutParams shutterLp = new FrameLayout.LayoutParams(
                 Ui.dp(this, 78), Ui.dp(this, 78), Gravity.CENTER);
@@ -613,7 +613,7 @@ public class GeoCamActivity extends Activity {
         card.addView(permissionText);
 
         Button retry = Ui.goldButton(this, "Minta Izin Lagi", 15);
-        retry.setMinHeight(Ui.dp(this, 44));
+        retry.setMinHeight(Ui.dp(this, 56));
         retry.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 56)));
         retry.setOnClickListener(v -> {
@@ -624,7 +624,7 @@ public class GeoCamActivity extends Activity {
         card.addView(retry);
 
         permissionSettingsButton = Ui.ghostButton(this, "Buka Pengaturan", 15);
-        permissionSettingsButton.setMinHeight(Ui.dp(this, 44));
+        permissionSettingsButton.setMinHeight(Ui.dp(this, 56));
         LinearLayout.LayoutParams settingsLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 56));
         settingsLp.setMargins(0, Ui.dp(this, 8), 0, 0);
@@ -645,7 +645,7 @@ public class GeoCamActivity extends Activity {
         card.addView(permissionSettingsButton);
 
         Button back = Ui.ghostButton(this, "Kembali", 15);
-        back.setMinHeight(Ui.dp(this, 44));
+        back.setMinHeight(Ui.dp(this, 56));
         LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 56));
         backLp.setMargins(0, Ui.dp(this, 8), 0, 0);

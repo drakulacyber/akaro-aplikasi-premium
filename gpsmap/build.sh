@@ -2,7 +2,7 @@
 set -euo pipefail
 APP=~/workspace/apk-gpsmap-akaro
 WORK=$APP/manual-build
-APK_NAME=gpsmap-akaro-1.6.3.apk
+APK_NAME=gpsmap-akaro-1.6.4.apk
 ANDROID_JAR=~/Android/Sdk/platforms/android-34/android.jar
 BT=~/Android/Sdk/build-tools/36.1.0
 export JAVA_HOME=~/jdk17; export PATH=~/jdk17/bin:$PATH
@@ -18,7 +18,7 @@ rm -rf "$WORK"; mkdir -p "$WORK/classes" "$WORK/dex" "$WORK/gen"
 "$BT/aapt2" compile --dir "$APP/res" -o "$WORK/compiled.zip"
 "$BT/aapt2" link -o "$WORK/base.apk" -I "$ANDROID_JAR" --manifest "$APP/AndroidManifest.xml" \
   --java "$WORK/gen" -R "$WORK/compiled.zip" --auto-add-overlay \
-  --min-sdk-version 24 --target-sdk-version 34 --version-code 17 --version-name 1.6.3
+  --min-sdk-version 24 --target-sdk-version 34 --version-code 18 --version-name 1.6.4
 javac -encoding UTF-8 -cp "$ANDROID_JAR" -d "$WORK/classes" \
   $(find "$WORK/gen" -name "*.java") $(find "$APP/src" -name "*.java")
 echo "classes: $(find "$WORK/classes" -name '*.class' | wc -l)"

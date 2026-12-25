@@ -93,7 +93,17 @@ public final class Ui {
     /** Slider neumorphic: jalur tenggelam, isian + thumb violet menyala. */
     public static void styleSeekBar(SeekBar seek) {
         seek.setProgressTintList(ColorStateList.valueOf(GOLD));
-        seek.setMinimumHeight(dp(seek.getContext(), 44));
+        // v1.6.4: slider jauh lebih tebal + thumb besar, mudah digeser.
+        seek.setMinimumHeight(dp(seek.getContext(), 64));
+        GradientDrawable thumb = new GradientDrawable();
+        thumb.setShape(GradientDrawable.OVAL);
+        thumb.setColor(GOLD_LIGHT);
+        thumb.setStroke(dp(seek.getContext(), 3), GOLD_DEEP);
+        int ts = dp(seek.getContext(), 34);
+        thumb.setSize(ts, ts);
+        seek.setThumb(thumb);
+        seek.setPadding(dp(seek.getContext(), 18), dp(seek.getContext(), 14),
+                dp(seek.getContext(), 18), dp(seek.getContext(), 14));
         seek.setProgressBackgroundTintList(
                 ColorStateList.valueOf(Color.parseColor("#2A2E42")));
         seek.setThumbTintList(ColorStateList.valueOf(GOLD_LIGHT));
@@ -111,12 +121,13 @@ public final class Ui {
     public static Button button(Activity a, String text, float sizeSp) {
         Button b = new Button(a);
         b.setText(text);
-        b.setTextSize(sizeSp);
+        b.setTextSize(sizeSp + 3f); // v1.6.4 teks tombol lebih besar
+        b.setMinHeight(dp(a, 64));
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setAllCaps(false);
         b.setLetterSpacing(0.04f);
         b.setStateListAnimator(null);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(a, 56), 1f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(a, 64), 1f);
         lp.setMargins(dp(a, 5), dp(a, 5), dp(a, 5), dp(a, 5));
         b.setLayoutParams(lp);
         return b;
@@ -148,7 +159,8 @@ public final class Ui {
     public static TextView label(Activity a, String text, float sizeSp, int color) {
         TextView t = new TextView(a);
         t.setText(text);
-        t.setTextSize(sizeSp);
+        // v1.6.4: semua label diperbesar agar mudah dibaca.
+        t.setTextSize(sizeSp <= 11 ? sizeSp + 3f : sizeSp <= 14 ? sizeSp + 2.5f : sizeSp + 2f);
         t.setTextColor(color);
         t.setGravity(Gravity.CENTER);
         return t;
@@ -181,13 +193,13 @@ public final class Ui {
 
     /** Kepala premium: ◆, judul serif renggang, garis emas, subjudul renggang. */
     public static void header(Activity a, LinearLayout root, String title, String subtitle) {
-        root.addView(label(a, "◆", 16, GOLD));
-        TextView t = label(a, title, 28, CREAM);
+        root.addView(label(a, "◆", 20, GOLD));
+        TextView t = label(a, title, 32, CREAM);
         t.setTypeface(Typeface.create("serif", Typeface.BOLD));
         t.setLetterSpacing(0.16f);
         root.addView(t);
         root.addView(goldRule(a));
-        TextView sub = label(a, subtitle, 12, MUTED);
+        TextView sub = label(a, subtitle, 14, MUTED);
         sub.setLetterSpacing(0.2f);
         sub.setPadding(0, dp(a, 8), 0, 0);
         root.addView(sub);
@@ -198,7 +210,7 @@ public final class Ui {
         card.setOrientation(LinearLayout.VERTICAL);
         // Neumorphic: kartu arang lembut, sudut besar, hairline emas tipis.
         card.setBackground(panel(a, CARD2, CARD, 24, Color.argb(90, 212, 175, 55), 1));
-        card.setPadding(dp(a, 14), dp(a, 14), dp(a, 14), dp(a, 14));
+        card.setPadding(dp(a, 18), dp(a, 18), dp(a, 18), dp(a, 18));
         card.setElevation(dp(a, 6));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -218,9 +230,10 @@ public final class Ui {
         e.setHint(hint);
         e.setHintTextColor(MUTED);
         e.setTextColor(CREAM);
-        e.setTextSize(16);
+        e.setTextSize(19);
+        e.setMinHeight(dp(a, 64));
         e.setBackground(panel(a, CARD2, CARD, 14, LINE, 1));
-        e.setPadding(dp(a, 14), dp(a, 14), dp(a, 14), dp(a, 14));
+        e.setPadding(dp(a, 16), dp(a, 16), dp(a, 16), dp(a, 16));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, dp(a, 6), 0, dp(a, 6));
