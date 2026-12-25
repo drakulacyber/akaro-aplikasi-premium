@@ -33,7 +33,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * GPS ACD v1.0 — GPS Camera Akaro Cyber.
+ * GPS ACD v1.1 — GPS Camera Akaro Cyber.
  * WebView memuat gps-acd.html dari assets lewat origin HTTPS lokal
  * (https://gpsacd.local/) agar getUserMedia + geolocation berjalan
  * di konteks aman. Bridge native: simpan foto ke galeri
@@ -67,7 +67,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " GPSACD/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " GPSACD/1.1");
 
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
@@ -120,8 +120,12 @@ public class MainActivity extends Activity {
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.setType("image/*");
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
+                if (params != null
+                        && params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                }
                 try {
-                    startActivityForResult(Intent.createChooser(intent, "Pilih logo instansi"), REQ_FILE);
+                    startActivityForResult(Intent.createChooser(intent, "Pilih foto GPS ACD"), REQ_FILE);
                     return true;
                 } catch (Exception e) {
                     fileCallback = null;
@@ -163,8 +167,16 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_FILE && fileCallback != null) {
             Uri[] result = null;
-            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
-                result = new Uri[]{data.getData()};
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null && data.getClipData().getItemCount() > 0) {
+                    int n = data.getClipData().getItemCount();
+                    result = new Uri[n];
+                    for (int i = 0; i < n; i++) {
+                        result[i] = data.getClipData().getItemAt(i).getUri();
+                    }
+                } else if (data.getData() != null) {
+                    result = new Uri[]{data.getData()};
+                }
             }
             fileCallback.onReceiveValue(result);
             fileCallback = null;
@@ -192,7 +204,7 @@ public class MainActivity extends Activity {
         public boolean isNative() { return true; }
 
         @JavascriptInterface
-        public String appVersion() { return "1.0.0"; }
+        public String appVersion() { return "1.1.0"; }
 
         @JavascriptInterface
         public void checkUpdate() {
@@ -269,9 +281,84 @@ public class MainActivity extends Activity {
             }
         }
 
+
+        /** Simpan file ekspor (CSV/KML/PDF) ke Download/GPSACD. */
+        @JavascriptInterface
+        public String saveFile(String base64, String name, String mime) {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                String safe = safeName(name);
+                String type = (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Downloads.DISPLAY_NAME, safe);
+                    cv.put(MediaStore.Downloads.MIME_TYPE, type);
+                    cv.put(MediaStore.Downloads.RELATIVE_PATH,
+                            Environment.DIRECTORY_DOWNLOADS + "/GPSACD");
+                    cv.put(MediaStore.Downloads.IS_PENDING, 1);
+                    Uri uri = getContentResolver().insert(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (uri == null) return "ERR:MediaStore menolak";
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        if (out == null) return "ERR:stream kosong";
+                        out.write(bytes);
+                    }
+                    cv.clear();
+                    cv.put(MediaStore.Downloads.IS_PENDING, 0);
+                    getContentResolver().update(uri, cv, null, null);
+                    return "OK:Download/GPSACD/" + safe;
+                } else {
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(
+                            Environment.DIRECTORY_DOWNLOADS), "GPSACD");
+                    if (!dir.exists() && !dir.mkdirs()) return "ERR:folder gagal dibuat";
+                    File f = new File(dir, safe);
+                    try (FileOutputStream out = new FileOutputStream(f)) { out.write(bytes); }
+                    return "OK:" + f.getAbsolutePath();
+                }
+            } catch (Exception e) {
+                return "ERR:" + e.getMessage();
+            }
+        }
+
+        /** Bagikan file ekspor (CSV/KML/PDF) lewat share sheet Android. */
+        @JavascriptInterface
+        public String shareFile(final String base64, final String name, final String mime) {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                String safe = safeName(name);
+                File dir = new File(getCacheDir(), "shared");
+                if (!dir.exists() && !dir.mkdirs()) return "ERR:folder cache gagal";
+                File f = new File(dir, safe);
+                try (FileOutputStream out = new FileOutputStream(f)) { out.write(bytes); }
+                final Uri uri = Uri.parse("content://com.akaro.gpsacd.fileprovider/shared/" + safe);
+                final String type = (mime == null || mime.isEmpty())
+                        ? "application/octet-stream" : mime;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        Intent send = new Intent(Intent.ACTION_SEND);
+                        send.setType(type);
+                        send.putExtra(Intent.EXTRA_STREAM, uri);
+                        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        try {
+                            startActivity(Intent.createChooser(send, "Bagikan file GPS ACD"));
+                        } catch (Exception e) {
+                            Toast.makeText(MainActivity.this,
+                                    "Tidak ada aplikasi untuk membagikan file ini",
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
+                return "OK:shared/" + safe;
+            } catch (Exception e) {
+                return "ERR:" + e.getMessage();
+            }
+        }
+
         private String safeName(String name) {
             String n = name == null ? "GPSACD.jpg" : name.replaceAll("[^A-Za-z0-9._-]", "_");
-            if (!n.toLowerCase().endsWith(".jpg")) n += ".jpg";
+            String low = n.toLowerCase();
+            if (!(low.endsWith(".jpg") || low.endsWith(".png") || low.endsWith(".csv")
+                    || low.endsWith(".kml") || low.endsWith(".pdf"))) n += ".jpg";
             return n;
         }
     }

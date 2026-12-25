@@ -35,7 +35,10 @@ public class FileServeProvider extends ContentProvider {
         String name = seg.get(1);
         if (name.contains("/") || name.contains("..")) return null;
         boolean ok = ("updates".equals(dir) && name.endsWith(".apk"))
-                || (("photos".equals(dir) || "shared".equals(dir) || "session".equals(dir)) && name.endsWith(".jpg"));
+                || (("photos".equals(dir) || "session".equals(dir)) && name.endsWith(".jpg"))
+                || ("shared".equals(dir) && (name.endsWith(".jpg") || name.endsWith(".png")
+                        || name.endsWith(".csv") || name.endsWith(".kml")
+                        || name.endsWith(".pdf")));
         if (!ok) return null;
         File d = new File(getContext().getCacheDir(), dir);
         if (!d.exists()) d.mkdirs();
@@ -46,6 +49,10 @@ public class FileServeProvider extends ContentProvider {
         String name = uri == null ? "" : String.valueOf(uri.getLastPathSegment());
         if (name.endsWith(".apk")) return "application/vnd.android.package-archive";
         if (name.endsWith(".jpg")) return "image/jpeg";
+        if (name.endsWith(".png")) return "image/png";
+        if (name.endsWith(".csv")) return "text/csv";
+        if (name.endsWith(".kml")) return "application/vnd.google-earth.kml+xml";
+        if (name.endsWith(".pdf")) return "application/pdf";
         return "application/octet-stream";
     }
     @Override public Cursor query(Uri uri, String[] p, String s, String[] a, String o) { return null; }

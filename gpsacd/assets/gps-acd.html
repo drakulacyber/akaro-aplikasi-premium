@@ -7,9 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>GPS ACD v1.0.0 — AKARO CYBER Courier GPS Documentation</title>
+<title>GPS ACD v1.1.0 — AKARO CYBER Courier GPS Documentation</title>
 <style>
-/* GPS ACD v1.0.0 — UI mengikuti blueprint 4 layar (Dark Premium Black-Gold-Violet-Cyan), CSS sendiri offline */
+/* GPS ACD v1.1.0 — blueprint final + riset GitHub (QR/Plus Code/cuaca/hash/TTD/scan/ekspor) + Pinterest (kartu tugas/bottom sheet/grid), CSS sendiri offline */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#0a0a0f;color:#f5f1e6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100%;overscroll-behavior:none}
 button{font-family:inherit;cursor:pointer;color:inherit}
@@ -344,6 +344,39 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
 .mapStudio button{flex:none;min-height:56px;padding:0 20px;border:none;border-radius:14px;background:linear-gradient(180deg,#14b8a6,#0e9f6e);color:#fff;font-size:16px;font-weight:800}
 .recItem{background:#0a2242;color:#e6f4ff;border:1.5px solid #22d3ee2e}
 .recItem .meta{color:#9fc6e8}
+
+/* ===== v1.1.0 Pinterest: kartu tugas, chip status, CTA pill, grid riwayat, bottom sheet ===== */
+.ctaPill{border-radius:999px!important;background:linear-gradient(180deg,#ffb37a,#ff7a1a)!important;color:#fff!important;box-shadow:0 10px 26px rgba(255,122,26,.4);min-height:68px;font-size:20px}
+.taskCard{display:flex;gap:13px;width:100%;text-align:left;background:#f7fafc;color:#0b3b39;border:none;border-radius:22px;padding:13px;margin-bottom:12px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.taskCard img{width:70px;height:70px;border-radius:16px;object-fit:cover;flex:none;background:#dbe7ef}
+.taskCard .rt2{flex:1;min-width:0}
+.taskCard b{font-size:18px}
+.taskCard .meta{font-size:13.5px;color:#42657a;margin-top:3px;line-height:1.45;word-break:break-word}
+.statusChip{display:inline-block;font-size:12.5px;font-weight:900;border-radius:999px;padding:4px 12px;margin:5px 5px 0 0;color:#07182e}
+.histGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.histCard{border:none;border-radius:18px;overflow:hidden;background:#0a2242;color:#e6f4ff;text-align:left;padding:0;border:1.5px solid #22d3ee2e}
+.histCard img{width:100%;aspect-ratio:4/3.4;object-fit:cover;display:block;background:#123}
+.histCard .hcBody{padding:10px 12px 12px}
+.histCard b{font-size:16.5px}
+.histCard .meta{font-size:12.5px;color:#9fc6e8;margin-top:3px;line-height:1.45;word-break:break-word}
+.exportGrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:6px}
+.exportGrid .bigBtn{min-height:60px;font-size:16.5px}
+.detailSheet{background:#0a2242;border-radius:22px;padding:16px;margin-top:-26px;position:relative;border:1.5px solid #22d3ee44}
+#detailMap{width:100%;height:210px;border-radius:18px;display:block;background:#123}
+.timeline{margin:10px 0}
+.tlItem{display:flex;gap:12px;padding:7px 0;align-items:flex-start}
+.tlDot{width:16px;height:16px;border-radius:50%;flex:none;margin-top:3px;border:2.5px solid #ffffff88}
+.tlItem .meta{font-size:13.5px;color:#9fc6e8}
+#sigCanvas{width:100%;height:170px;background:#fff;border-radius:16px;border:2px dashed #0e9f6e;touch-action:none;display:block}
+#scanVideo{width:100%;aspect-ratio:4/3;object-fit:cover;background:#000;border-radius:18px;border:2px solid #22d3ee55}
+#resStatusRow{display:flex;gap:8px;flex-wrap:wrap}
+#resStatusRow button{flex:1;min-width:70px;min-height:54px;border-radius:999px;border:2px solid #22d3ee44;background:#0a2242;color:#e6f4ff;font-size:15px;font-weight:800}
+.tplGrid{grid-template-columns:repeat(2,1fr)}
+.tplScene{height:104px}
+#ovQr{width:74px;height:74px;border-radius:10px;flex:none;align-self:center;background:#fff;border:1px solid #0b3b3933}
+#ovPlus{font-weight:800}
+#ovWeather{font-weight:700}
+.sigImg{max-width:260px;width:100%;background:#fff;border-radius:12px;display:block;margin-top:8px}
 </style>
 </head>
 <body>
@@ -366,7 +399,7 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
   <p class="sub" style="margin:0 2px 6px">Siap dokumentasikan pengiriman hari ini.</p>
   <div class="secLab">ID PAKET AKTIF</div>
   <div class="pkgBar"><input type="text" id="pkgInput" placeholder="cth: AC-00001 / nomor resi" autocomplete="off">
-  <button id="btnPkgAuto">Buat Otomatis</button></div>
+  <button id="btnPkgAuto">Otomatis</button><button id="btnScanDash" style="background:#0e9f6e">📷 Scan Resi</button></div>
   <label class="lab">CATATAN PETUGAS</label>
   <input type="text" id="dashNote" placeholder="cth: Paket diterima satpam / titip tetangga">
   <div class="secLab">MODE DOKUMENTASI</div>
@@ -384,15 +417,20 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
    <button class="dashBtn" data-go2="scrMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><b>GPS Map</b><span>Titik dokumentasi di peta</span></button>
    <button class="dashBtn" data-go2="scrHist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b>Riwayat</b><span>Cari, filter &amp; ekspor bukti</span></button>
    <button class="dashBtn" data-go2="scrStudio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l6-5 4 3 3-2 5 4"/><circle cx="9" cy="9" r="1.8"/></svg><b>Ruang Background</b><span>Background sendiri + paket</span></button>
-   <button class="dashBtn" data-go2="scrTpl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><b>Template Stempel</b><span>Watermark &amp; elemen foto</span></button>
+   <button class="dashBtn" data-go2="scrTpl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><b>Template Stempel</b><span>8 gaya watermark &amp; elemen foto</span></button>
+   <button class="dashBtn" id="btnVerify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><b>Verifikasi Foto</b><span>Cek hash SHA-256 foto bukti</span></button>
+   <button class="dashBtn" id="btnBatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/></svg><b>Batch Stempel</b><span>Watermark banyak foto impor</span></button>
   </div>
-  <button class="bigBtn" id="btnMulaiFoto" style="background:linear-gradient(180deg,#22d3ee,#0891b2);color:#04222a;margin-top:4px">📷 MULAI FOTO →</button>
+  <button class="bigBtn ctaPill" id="btnMulaiFoto" style="margin-top:6px">📷 MULAI FOTO →</button>
   <div class="secLab">RINGKASAN</div>
   <div class="statRow">
    <div class="statBox"><b id="statRec">0</b><span>Record</span></div>
    <div class="statBox"><b id="statToday">0</b><span>Hari ini</span></div>
    <div class="statBox"><b id="statPkg">0</b><span>Paket</span></div>
   </div>
+  <div class="secLab">TUGAS / PAKET TERAKHIR</div>
+  <div id="dashTasks"></div>
+  <div class="empty" id="dashTasksEmpty" style="padding:18px">Belum ada tugas. Foto paket pertama lewat MULAI FOTO.</div>
   <p class="sub" style="margin-top:14px">Semua record tersimpan offline di HP ini. Ekspor/bagikan bukti dari menu Riwayat. Update aplikasi otomatis via Vercel (menu Install &amp; Update).</p>
  </div>
 </section>
@@ -414,6 +452,7 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
   <p class="sub" style="margin-top:12px">Mode Gabungan: dua foto (paket lalu lokasi) masuk satu record pengiriman yang sama.</p>
   <button class="bigBtn btnGold" id="btnDataCam" style="margin-top:8px">MULAI FOTO</button>
   <button class="bigBtn btnDark" id="btnDataImport" style="margin-top:11px">IMPOR DARI GALERI</button>
+  <div class="btnRow" style="margin-top:11px"><button class="bigBtn btnCyan" id="btnScanData">📷 Scan Resi</button><button class="bigBtn btnDark" id="btnBatchData">Batch Stempel</button></div>
   <div class="secLab">PAKET TERAKHIR</div>
   <div id="pkgList"></div>
   <div class="empty" id="pkgEmpty">Belum ada paket tercatat.</div>
@@ -432,8 +471,23 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
   <div class="filterRow" id="histSrcRow">
    <button class="chip on" data-v="">Semua</button><button class="chip" data-v="CAMERA">Kamera</button>
    <button class="chip" data-v="GALLERY">Galeri (Impor)</button></div>
+  <div class="secLab">FILTER STATUS</div>
+  <div class="filterRow" id="histStatusRow">
+   <button class="chip on" data-v="">Semua</button><button class="chip" data-v="diambil">Diambil</button>
+   <button class="chip" data-v="diantar">Diantar</button><button class="chip" data-v="terkirim">Terkirim</button>
+   <button class="chip" data-v="gagal">Gagal</button></div>
   <label class="lab">TANGGAL</label>
   <input type="date" id="histDate">
+  <div class="secLab">EKSPOR LAPORAN</div>
+  <div class="exportGrid">
+   <button class="bigBtn btnCyan" id="btnExpCsv">⬇ CSV Riwayat</button>
+   <button class="bigBtn btnDark" id="btnExpKml">⬇ KML Titik</button>
+   <button class="bigBtn btnGold" id="btnExpPdf">⬇ PDF Harian</button>
+   <button class="bigBtn btnViolet" id="btnExpCollage">Kolase Foto</button>
+  </div>
+  <div class="filterRow" id="histViewRow">
+   <button class="chip on" data-v="list">☰ Daftar Kartu</button>
+   <button class="chip" data-v="grid">▦ Grid Foto</button></div>
   <div class="secLab" id="histCount">RECORD</div>
   <div id="histList"></div>
   <button class="bigBtn btnCyan" id="btnHistAll" style="margin-top:6px">Lihat Semua Riwayat →</button>
@@ -478,6 +532,8 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
       <span id="ovAddr">Menunggu GPS…</span>
       <span id="ovCoord">Koordinat: menunggu GPS…</span>
       <span id="ovCoordDms"></span>
+      <span id="ovPlus"></span>
+      <span id="ovWeather"></span>
       <span id="ovTime">—</span>
       <span id="ovNote"></span>
       <span id="ovMetaRow">
@@ -486,6 +542,7 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
         <span id="ovCompass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z" fill="currentColor" stroke="none"/></svg><span id="ovCompassTxt">Kompas —</span></span>
       </span>
     </span>
+    <canvas id="ovQr" width="192" height="192" title="QR lokasi Google Maps"></canvas>
     <img id="ovLogo" alt="logo">
   </button>
   <div id="camModeTabs"><button data-cmode="paket">Paket</button><button data-cmode="lokasi">Lokasi</button><button data-cmode="gabungan">Gabungan</button></div>
@@ -509,9 +566,14 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
   <div class="scroll">
     <div class="secLab">PILIH TEMPLATE</div>
     <div class="tplGrid" id="tplRow">
-      <button class="tplCard chip" data-v="pro"><span class="tplScene"><span class="tplMock"><span class="mm"></span>Jl. Raya Pupuan No. 88<br><b>-8.4257°, 115.0854°</b><br>23 Des 2024 • WITA</span></span><span class="tplName">Pro</span></button>
-      <button class="tplCard chip" data-v="minimalis"><span class="tplScene"><span class="tplMock"><b>-8.4257°, 115.0854°</b><br>23 Des 2024 • WITA</span></span><span class="tplName">Minimalis</span></button>
-      <button class="tplCard chip" data-v="compact"><span class="tplScene"><span class="tplMock"><span class="mm"></span><b>-8.4257°</b><br>115.0854°</span></span><span class="tplName">Compact</span></button>
+      <button class="tplCard chip" data-v="pro"><span class="tplScene"><span class="tplMock" style="background:rgba(255,255,255,.95);color:#0b3b39;border-color:#0e9f6e"><span class="mm"></span>Jl. Ahmad Yani 235<br><b>-8.1123, 115.0884</b><br>Plus Code 6P3Q…</span></span><span class="tplName">Klasik Putih</span></button>
+      <button class="tplCard chip" data-v="navy"><span class="tplScene"><span class="tplMock" style="background:rgba(7,24,46,.95);color:#fff;border-color:#22d3ee"><span class="mm"></span>AKARO CYBER<br><b>-8.1123, 115.0884</b><br>QR lokasi</span></span><span class="tplName">Navy Cyber</span></button>
+      <button class="tplCard chip" data-v="minimalis"><span class="tplScene"><span class="tplMock" style="background:rgba(10,10,15,.9);color:#fff"><b>-8.1123, 115.0884</b><br>25 Des 2026 • WITA</span></span><span class="tplName">Minimalis</span></button>
+      <button class="tplCard chip" data-v="petabesar"><span class="tplScene"><span class="tplMock" style="background:rgba(255,255,255,.95);color:#0b3b39;border-color:#0e9f6e"><span class="mm" style="width:44px;height:44px"></span><b>Singaraja, Bali</b><br>-8.1123, 115.0884</span></span><span class="tplName">Peta Besar</span></button>
+      <button class="tplCard chip" data-v="pod"><span class="tplScene"><span class="tplMock" style="background:#fff7ed;color:#431407;border-color:#ff7a1a"><span class="mm"></span><b>AC-00001 • TERKIRIM</b><br>Singaraja, Bali</span></span><span class="tplName">POD Kurir</span></button>
+      <button class="tplCard chip" data-v="compact"><span class="tplScene"><span class="tplMock" style="background:rgba(7,24,46,.95);color:#fff;border-color:#facc15"><span class="mm"></span><b>-8.1123</b><br>115.0884</span></span><span class="tplName">Compact</span></button>
+      <button class="tplCard chip" data-v="polaroid"><span class="tplScene"><span class="tplMock" style="background:#fff;color:#111827;border:4px solid #fff"><b>AC-00001</b><br>Singaraja • 14:35 WITA</span></span><span class="tplName">Polaroid</span></button>
+      <button class="tplCard chip" data-v="lime"><span class="tplScene"><span class="tplMock" style="background:rgba(26,46,5,.95);color:#ecfccb;border-color:#a3e635"><span class="mm"></span><b>-8.1123, 115.0884</b><br>TERKIRIM ✓</span></span><span class="tplName">Lime Gelap</span></button>
     </div>
     <div class="secLab">POSISI OVERLAY</div>
     <div class="seg" id="posRow"><button class="chip" data-v="top">Atas</button><button class="chip" data-v="bottom">Bawah</button></div>
@@ -529,6 +591,7 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
         </span>
       </div>
       <div class="adjRow"><span class="alab">Transparansi Background</span><input type="range" id="cardAlpha" min="20" max="100" step="5"><span class="aval" id="cardAlphaVal"></span></div>
+      <div class="adjRow"><span class="alab">Skala Stempel</span><input type="range" id="stampScale" min="50" max="150" step="5"><span class="aval" id="stampScaleVal"></span></div>
     </div>
     <button class="bigBtn btnGold" id="btnApplyTpl">TERAPKAN TEMPLATE</button>
     <button class="ghostBtn" id="btnResetTpl">RESET KE DEFAULT</button>
@@ -714,12 +777,27 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
       <div style="height:12px"></div>
       <button class="bigBtn btnViolet" id="btnCheckUpdate">Cek Update Aplikasi</button>
     </div>
-    <div class="card"><h3>TENTANG</h3><p class="sub">GPS ACD v1.0.0 — GPS Camera Akaro Cyber. Foto disimpan dengan overlay geotag + EXIF GPS asli (WGS-84) yang diverifikasi sebelum simpan. Pengaturan tersimpan di perangkat (localStorage), terjaga saat update menimpa.</p>
-      <div class="kv"><span>Versi</span><b>1.0.0</b></div>
+    <div class="card"><h3>TENTANG</h3><p class="sub">GPS ACD v1.1.0 — GPS Camera Akaro Cyber. Foto disimpan dengan overlay geotag + EXIF GPS asli (WGS-84) yang diverifikasi sebelum simpan. Pengaturan tersimpan di perangkat (localStorage), terjaga saat update menimpa.</p>
+      <div class="kv"><span>Versi</span><b>1.1.0</b></div>
       <div class="kv"><span>Mode jalan</span><b id="runMode">Browser</b></div>
       <div class="kv"><span>Foto sesi ini</span><b id="sessCount">0</b></div>
     </div>
   </div>
+</section>
+
+<!-- ============ SCAN RESI ============ -->
+<section class="screen" id="scrScan">
+ <div class="panelHead"><button class="backBtn" id="btnScanBack"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f1e6" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Scan Barcode / QR Resi</h2><span class="headSpacer"></span></div>
+ <div class="scroll">
+  <video id="scanVideo" playsinline autoplay muted></video>
+  <p class="sub" id="scanStatus" style="margin-top:12px">Menyiapkan kamera scan…</p>
+  <label class="lab">INPUT MANUAL NOMOR RESI (fallback)</label>
+  <div class="pkgBar"><input type="text" id="scanManual" placeholder="Ketik / tempel nomor resi" autocomplete="off">
+  <button id="btnScanManual">Pakai</button></div>
+  <button class="bigBtn btnDark" id="btnScanLabel" style="margin-top:12px">Foto Label Resi (fallback)</button>
+  <input type="file" id="labelFile" accept="image/*" capture="environment" hidden>
+  <p class="sub" style="margin-top:12px">Scan otomatis memakai BarcodeDetector bila WebView/HP mendukung; bila tidak, input manual dan foto label tetap jalan. Hasil scan langsung jadi ID Paket aktif.</p>
+ </div>
 </section>
 </main>
 </div>
@@ -738,6 +816,9 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
    <div class="resRow"><span>GPS:</span><b id="resGps">—</b></div>
    <div class="resRow"><span>LOCATION:</span><b id="resLoc">—</b></div>
    <div class="resRow"><span>SOURCE:</span><b id="resSrc">—</b></div>
+   <div class="resRow"><span>PLUS CODE:</span><b id="resPlus">—</b></div>
+   <div class="resRow"><span>CUACA:</span><b id="resWeather">—</b></div>
+   <div class="resRow"><span>VERIFIKASI:</span><b id="resVerify">—</b></div>
   </div>
   <div id="resExifBar">🛡 EXIF GPS TERVERIFIKASI<div>Koordinat asli • Tidak dapat diubah</div></div>
   <div class="btnRow" style="margin-top:14px">
@@ -745,11 +826,25 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
    <button class="bigBtn btnDark" id="btnResShare">Bagikan</button>
    <button class="bigBtn btnDark" id="btnResExport">Ekspor</button>
   </div>
+  <div class="card" style="margin-top:14px"><h3>BUKTI SERAH TERIMA (POD)</h3>
+   <div class="secLab" style="margin-top:4px">STATUS PENGIRIMAN</div>
+   <div id="resStatusRow">
+    <button data-st="diambil">Diambil</button><button data-st="diantar">Diantar</button>
+    <button data-st="terkirim">Terkirim</button><button data-st="gagal">Gagal</button></div>
+   <label class="lab">NAMA PENERIMA</label>
+   <input type="text" id="resRecipient" placeholder="cth: Budi (satpam / keluarga penerima)">
+   <label class="lab">TANDA TANGAN PENERIMA (gambar dengan jari)</label>
+   <canvas id="sigCanvas" width="720" height="340"></canvas>
+   <div class="rowLine"><span class="rlab">Sertakan tanda tangan saat ekspor/kolase</span><label class="switch"><input type="checkbox" id="resIncludeSig" checked><i></i></label></div>
+   <div class="btnRow"><button class="bigBtn btnDark" id="btnSigClear">Hapus TTD</button>
+   <button class="bigBtn btnGold" id="btnSavePod">Simpan Penerima &amp; TTD</button></div></div>
   <p class="sub" style="margin-top:12px">Foto asli tersimpan terpisah. Watermark hanya lapisan tampilan, bukan pengganti data EXIF.</p>
   <button class="bigBtn btnGold" id="btnResAgain">FOTO LAGI</button>
   <button class="ghostBtn" id="btnResDash">Ke Dashboard</button>
  </div>
 </section>
+<input type="file" id="batchFile" accept="image/*" multiple hidden>
+<input type="file" id="verifyFile" accept="image/*" hidden>
 <nav id="bottomNav">
  <button data-nav="scrDash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/></svg>Beranda</button>
  <button data-nav="scrCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="3.6"/><path d="M4 8h3l2-3h6l2 3h3v11H4z"/></svg>Foto</button>
@@ -3248,8 +3343,9 @@ SOFTWARE.
 const $=id=>document.getElementById(id);
 const NATIVE=!!(window.AndroidBridge&&window.AndroidBridge.isNative&&window.AndroidBridge.isNative());
 /* ---------- pengaturan ---------- */
-const DEF={tpl:"pro",pos:"bottom",txtSize:100,txtColor:"#f5f1e6",cardAlpha:82,
+const DEF={tpl:"pod",pos:"bottom",txtSize:100,txtColor:"#f5f1e6",cardAlpha:82,
  showMap:true,showAddr:true,showCoord:true,showCoordDD:true,showCoordDMS:false,showTime:true,showAlt:true,showAcc:true,showCompass:true,showNote:true,showLogo:true,
+ showQR:true,showPlus:true,showWeather:true,showVerify:true,stampScale:110,
  coordFmt:"dd",tz:"auto",mapStyle:"osm",addrAuto:true,addrManual:"",note:"",logo:"",
  res:"1080",quality:0.95,sound:true,grid:false,compassOn:true,saveMode:"auto",ratio:"4:3"};
 let S={...DEF};
@@ -3299,7 +3395,7 @@ $("btnMenu").onclick=()=>{
  +item("scrMap",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>',"GPS Map","Titik dokumentasi di peta")
  +item("scrData",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/></svg>',"Data Paket","ID paket & mode dokumentasi")
  +
-  item("scrTpl",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',"Template Overlay","Pro / Minimalis / Compact, elemen & penyesuaian")
+  item("scrTpl",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',"Template Overlay","8 gaya stempel, QR/Plus Code/cuaca, skala & elemen")
  +item("scrCamSet",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="3.6"/><path d="M4 8h3l2-3h6l2 3h3v11H4z"/></svg>',"Pengaturan Kamera","Resolusi, kualitas JPG, zoom, rasio, mode simpan")
  +item("scrGal",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg>',"Galeri","Foto sesi + status EXIF GPS terverifikasi")
  +item("scrStudio",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l6-5 4 3 3-2 5 4"/><circle cx="9" cy="9" r="1.8"/></svg>',"Ruang Background","Background sendiri + taruh foto paket")
@@ -3348,23 +3444,33 @@ function overlayLines(){
  if(S.showAddr)lines.push({t:(S.addrAuto?(address||"Mencari alamat…"):S.addrManual)||"—",bold:true,kind:"addr"});
  if(S.showCoordDD)lines.push({t:coordDD(),kind:"coord"});
  if(S.showCoordDMS&&fix)lines.push({t:coordDMS(),kind:"coordDms"});
+ if(S.showPlus&&fix)lines.push({t:"Plus Code: "+acdPlusCode(fix.lat,fix.lon),kind:"plus"});
+ if(S.showWeather&&acdWeather)lines.push({t:acdWeatherText(),kind:"weather"});
  if(S.showTime)lines.push({t:fmtDateTime(new Date()),kind:"time"});
  const meta2=[];
  if(S.showAlt)meta2.push("Alt "+(fix&&fix.alt!=null?Math.round(fix.alt)+" m":"—"));
  if(S.showAcc)meta2.push("Akurasi "+(fix?"±"+Math.round(fix.acc)+" m":"—"));
  if(S.showCompass)meta2.push(heading!=null?compassText():"Kompas —");
- if(meta2.length&&S.tpl==="pro")lines.push({t:meta2.join("   "),kind:"meta"});
+ if(meta2.length&&S.tpl!=="minimalis"&&S.tpl!=="compact")lines.push({t:meta2.join("   "),kind:"meta"});
  if(S.showNote&&S.note)lines.push({t:S.note,italic:true,kind:"note"});
+ if(S.showVerify&&acdPendingVerifyCode)lines.push({t:"VERIFIKASI: "+acdPendingVerifyCode,kind:"verify"});
  return lines;
 }
 function applyOverlayStyle(){
  const ov=$("overlay");
  ov.className=(S.pos==="top"?"posTop":"posBottom")+" tpl-"+S.tpl;
- ov.style.background="rgba(10,10,15,"+(S.cardAlpha/100)+")";
- ov.style.color=S.txtColor;
- const base=S.tpl==="compact"?13.5:15.5;
+ const tst=acdTplStyle();
+ ov.style.background="rgba("+tst.bg+","+(S.cardAlpha/100)+")";
+ ov.style.color=tst.fg;ov.style.borderColor=tst.accent;
+ const base=(S.tpl==="compact"?13.5:15.5)*(S.stampScale||100)/100;
  ov.style.fontSize=(base*S.txtSize/100)+"px";
- $("ovMap").style.display=S.showMap&&S.tpl!=="minimalis"?"block":"none";
+ const ovMapEl=$("ovMap");
+ ovMapEl.style.display=S.showMap&&tst.map?"block":"none";
+ const mapPx=Math.round(tst.map*(S.stampScale||100)/100);
+ ovMapEl.style.width=mapPx+"px";ovMapEl.style.height=mapPx+"px";
+ const qrEl=$("ovQr");
+ qrEl.style.display=S.showQR&&fix?"block":"none";
+ if(S.showQR&&fix)acdDrawQr(qrEl.getContext("2d"),acdMapsUrl(fix.lat,fix.lon),0,0,qrEl.width);
  const logo=$("ovLogo");
  if(S.logo&&S.showLogo){logo.src=S.logo;logo.style.display="block";}else logo.style.display="none";
  refreshOverlayText();
@@ -3377,6 +3483,10 @@ function refreshOverlayText(){
  $("ovCoord").style.display=S.showCoordDD?"block":"none";
  $("ovCoordDms").textContent=coordDMS();
  $("ovCoordDms").style.display=S.showCoordDMS&&fix?"block":"none";
+ $("ovPlus").textContent=fix?"Plus Code: "+acdPlusCode(fix.lat,fix.lon):"";
+ $("ovPlus").style.display=S.showPlus&&fix?"block":"none";
+ $("ovWeather").textContent=acdWeatherText();
+ $("ovWeather").style.display=S.showWeather&&acdWeather?"block":"none";
  $("ovTime").textContent=fmtDateTime(new Date());
  $("ovTime").style.display=S.showTime?"block":"none";
  $("ovNote").textContent=S.note||"";
@@ -3387,7 +3497,7 @@ function refreshOverlayText(){
  $("ovAccTxt").textContent="Akurasi "+(fix?"±"+Math.round(fix.acc)+" m":"—");
  $("ovCompass").style.display=S.showCompass?"flex":"none";
  $("ovCompassTxt").textContent=heading!=null?compassText():"Kompas —";
- $("ovMetaRow").style.display=(S.tpl==="pro"&&(S.showAlt||S.showAcc||S.showCompass))?"flex":"none";
+ $("ovMetaRow").style.display=(S.tpl!=="minimalis"&&S.tpl!=="compact"&&(S.showAlt||S.showAcc||S.showCompass))?"flex":"none";
 }
 setInterval(()=>{if(S.showTime)refreshOverlayText();},1000);
 /* ---------- peta mini ---------- */
@@ -3542,6 +3652,7 @@ function onFix(pos){
  refreshOverlayText();drawOverlayMap();updateStatus();
  const moved=lastGeo.t?haversine(lastGeo.lat,lastGeo.lon,fix.lat,fix.lon):1e9;
  if(S.addrAuto&&(moved>30||Date.now()-lastGeo.t>60000))reverseGeocode();
+ acdMaybeWeather();
 }
 function haversine(a,b,c,d){const R=6371000,r=Math.PI/180;const x=(c-a)*r,y=(d-b)*r;const h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 function onGpsErr(err){
@@ -3607,8 +3718,8 @@ function degToDmsRational(v){
 function pad(n){return String(n).padStart(2,"0");}
 function exifDate(d){return d.getFullYear()+":"+pad(d.getMonth()+1)+":"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());}
 function buildExif(now){
- const desc=((S.addrAuto?address:S.addrManual)||"")+" | "+coordText()+" | GPS ACD v1.0.0 Akaro Cyber";
- const zeroth={};zeroth[piexif.ImageIFD.Software]="GPS ACD v1.0.0 Akaro Cyber";
+ const desc=((S.addrAuto?address:S.addrManual)||"")+" | "+coordText()+" | GPS ACD v1.1.0 Akaro Cyber";
+ const zeroth={};zeroth[piexif.ImageIFD.Software]="GPS ACD v1.1.0 Akaro Cyber";
  zeroth[piexif.ImageIFD.ImageDescription]=desc;
  zeroth[piexif.ImageIFD.DateTime]=exifDate(now);
  const exif={};exif[piexif.ExifIFD.DateTimeOriginal]=exifDate(now);
@@ -3661,25 +3772,29 @@ function wrapText(ctx,text,maxW){
 function drawOverlayOnCanvas(ctx,W,H,baseW){
  const scale=W/(baseW||$("viewWrap").clientWidth||W);
  const pad=10*scale,cardPad=12*scale;
+ const tst=acdTplStyle(),stampScale=(S.stampScale||100)/100;
  const lines=overlayLines();
- const base=(S.tpl==="compact"?13.5:15)*S.txtSize/100*scale;
- const mapSize=S.showMap&&S.tpl!=="minimalis"?(S.tpl==="compact"?64:96)*scale:0;
+ const base=(S.tpl==="compact"?13.5:15)*S.txtSize/100*scale*stampScale;
+ const mapSize=S.showMap&&tst.map?tst.map*scale*stampScale:0;
+ const qrSize=S.showQR&&fix?74*scale*stampScale:0;
  const logoSize=S.logo&&S.showLogo?52*scale:0;
- const textW=W-pad*2-cardPad*2-(mapSize?mapSize+10*scale:0)-(logoSize?logoSize+10*scale:0);
+ const rightSize=Math.max(qrSize,logoSize);
+ const textW=W-pad*2-cardPad*2-(mapSize?mapSize+10*scale:0)-(rightSize?rightSize+10*scale:0);
  ctx.textBaseline="top";
  let totalH=0;const rendered=[];
  lines.forEach((l,i)=>{
-  const fs=l.kind==="addr"?base*1.08:l.kind==="coord"?base*1.3:l.kind==="coordDms"?base*1.0:base*0.94;
+  const fs=l.kind==="addr"?base*1.08:l.kind==="coord"?base*1.3:l.kind==="coordDms"?base*1.0:
+   l.kind==="verify"?base*0.8:base*0.94;
   ctx.font=(l.bold?"800 ":"600 ")+fs+"px system-ui,sans-serif";
   const ls=wrapText(ctx,l.t,textW);
   rendered.push({ls,fs,italic:l.italic,kind:l.kind});
   totalH+=ls.length*fs*1.3;
  });
- const cardH=Math.max(totalH,mapSize,logoSize)+cardPad*2;
+ const cardH=Math.max(totalH,mapSize,qrSize,logoSize)+cardPad*2;
  const cardY=S.pos==="top"?128*scale:H-pad-cardH;
  ctx.save();
- ctx.fillStyle="rgba(10,10,15,"+(S.cardAlpha/100)+")";
- ctx.strokeStyle="rgba(212,175,55,.55)";ctx.lineWidth=Math.max(1.5,scale);
+ ctx.fillStyle="rgba("+tst.bg+","+(S.cardAlpha/100)+")";
+ ctx.strokeStyle=tst.accent;ctx.lineWidth=Math.max(1.5,scale*1.4);
  roundRect(ctx,pad,cardY,W-pad*2,cardH,14*scale);ctx.fill();ctx.stroke();
  let tx=pad+cardPad;
  if(mapSize){
@@ -3690,13 +3805,16 @@ function drawOverlayOnCanvas(ctx,W,H,baseW){
  let ty=cardY+cardPad;
  ctx.textAlign="left";
  rendered.forEach(r=>{
-  ctx.fillStyle=(r.kind==="coord"||r.kind==="coordDms")?"#00e5ff":S.txtColor;
+  ctx.fillStyle=(r.kind==="coord"||r.kind==="coordDms"||r.kind==="plus")?tst.accent:tst.fg;
   ctx.font=(r.italic?"italic ":"")+(r.kind==="addr"||r.kind==="coord"?"800 ":"600 ")+r.fs+"px system-ui,sans-serif";
   r.ls.forEach(line=>{ctx.fillText(line,tx,ty);ty+=r.fs*1.3;});
  });
+ const rx=W-pad-cardPad-rightSize;
+ if(qrSize)acdDrawQr(ctx,acdMapsUrl(fix.lat,fix.lon),rx,cardY+cardPad,qrSize);
  if(logoSize&&S.logo&&S.showLogo){
   const img=new Image();img.src=S.logo;
-  if(img.complete&&img.naturalWidth)ctx.drawImage(img,W-pad-cardPad-logoSize,cardY+cardPad,logoSize,logoSize);
+  if(img.complete&&img.naturalWidth)
+   ctx.drawImage(img,rx,cardY+cardPad+(qrSize?qrSize+8*scale:0),logoSize,logoSize);
  }
  ctx.restore();
 }
@@ -3728,6 +3846,8 @@ async function capture(){
  const ctx=canvas.getContext("2d");
  ctx.drawImage(v,sx,sy,cropW,cropH,0,0,canvas.width,canvas.height);
  let origDataUrl=null;try{origDataUrl=canvas.toDataURL("image/jpeg",S.quality);}catch(e){}
+ const hashOrig=origDataUrl?acdSha256DataUrl(origDataUrl):"";
+ acdPendingVerifyCode=acdVerifyCode(hashOrig);
  try{drawOverlayOnCanvas(ctx,canvas.width,canvas.height);}
  catch(e){/* peta tainted dsb: gambar ulang tanpa peta */
   ctx.drawImage(v,sx,sy,cropW,cropH,0,0,canvas.width,canvas.height);
@@ -3745,13 +3865,16 @@ async function capture(){
   exifOk=verifyExif(dataUrl);
  }catch(e){exifOk={ok:false,msg:"EXIF gagal ditanam: "+e.message};}
  const size=Math.round((dataUrl.length-dataUrl.indexOf(",")-1)*3/4);
+ const hashFinal=acdSha256DataUrl(dataUrl);
  const item={dataUrl,name,w:canvas.width,h:canvas.height,size,exifOk:exifOk.ok,exifMsg:exifOk.msg,
   lat:fix?fix.lat:null,lon:fix?fix.lon:null,alt:fix?fix.alt:null,acc:fix?fix.acc:null,
   addr:(S.addrAuto?address:S.addrManual)||"",time:now,
-  pkgId:acdPkgId(),mode:acdMode,source:"CAMERA",note:S.note||"",origDataUrl};
+  pkgId:acdPkgId(),mode:acdMode,source:"CAMERA",note:S.note||"",origDataUrl,
+  hash:hashFinal,hashOrig,verifyCode:acdPendingVerifyCode,
+  plusCode:fix?acdPlusCode(fix.lat,fix.lon):"",weather:acdWeatherText()};
  galSel=0;
  session.unshift(item);renderGallery();updateStatus();
- acdOnPhoto(item);
+ acdLastRecord=await acdOnPhoto(item);
  if(S.saveMode==="preview")previewItem(item,true);
  else if(S.saveMode==="share"){await shareItem(item);toast(exifOk.msg);}
  else{await saveItem(item);
@@ -3886,7 +4009,8 @@ const TGL_ICONS={
  showNote:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
  showLogo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>'};
 const TOGGLES=[["showMap","Mini-Map"],["showAddr","Alamat"],["showCoordDD","Koordinat DD"],["showCoordDMS","Koordinat DMS"],
- ["showTime","Tanggal & Waktu"],["showAlt","Altitude"],["showAcc","Akurasi"],["showCompass","Kompas"],
+ ["showPlus","Plus Code"],["showWeather","Cuaca (Open-Meteo)"],["showQR","QR Code Lokasi"],
+ ["showVerify","Kode Verifikasi Hash"],["showTime","Tanggal & Waktu"],["showAlt","Altitude"],["showAcc","Akurasi"],["showCompass","Kompas"],
  ["showNote","Catatan Petugas"],["showLogo","Logo Instansi"]];
 function buildToggles(){
  const box=$("toggleList");box.innerHTML="";
@@ -3912,6 +4036,7 @@ function syncSettingsUI(){
  $("ratioVal").textContent=S.ratio;
  $("txtSize").value=S.txtSize;$("txtSizeVal").textContent=S.txtSize+"%";
  $("cardAlpha").value=S.cardAlpha;$("cardAlphaVal").textContent=S.cardAlpha+"%";
+ $("stampScale").value=S.stampScale||100;$("stampScaleVal").textContent=(S.stampScale||100)+"%";
  TOGGLES.forEach(([k])=>{const el=$("tgl_"+k);if(el)el.checked=!!S[k];});
  $("addrAuto").checked=S.addrAuto;$("addrEdit").value=S.addrManual;$("noteEdit").value=S.note;
  $("sndTgl").checked=S.sound;$("gridTgl").checked=S.grid;$("compTgl").checked=S.compassOn;
@@ -3947,7 +4072,7 @@ $("logoFile").addEventListener("change",e=>{
 });
 $("btnApplyTpl").onclick=()=>{saveS();syncSettingsUI();showScr("scrCam");toast("Template diterapkan ✓");};
 $("btnResetTpl").onclick=()=>{
- ["tpl","pos","txtSize","txtColor","cardAlpha","showMap","showAddr","showCoordDD","showCoordDMS","showTime","showAlt","showAcc","showCompass","showNote","showLogo"]
+ ["tpl","pos","txtSize","txtColor","cardAlpha","stampScale","showMap","showAddr","showCoordDD","showCoordDMS","showPlus","showWeather","showQR","showVerify","showTime","showAlt","showAcc","showCompass","showNote","showLogo"]
   .forEach(k=>S[k]=DEF[k]);
  saveS();syncSettingsUI();drawOverlayMap();toast("Template direset ke default");
 };
@@ -4157,7 +4282,7 @@ async function exportStudio(share){
  /* Hasil editan gabungan: hanya Software/tanggal/deskripsi, TANPA EXIF GPS asli. */
  try{
   const zeroth={},exif={};
-  zeroth[piexif.ImageIFD.Software]="GPS ACD v1.0.0 Akaro Cyber";
+  zeroth[piexif.ImageIFD.Software]="GPS ACD v1.1.0 Akaro Cyber";
   zeroth[piexif.ImageIFD.ImageDescription]="Ruang Background (editan gabungan) | "+(S.addrAuto?address:S.addrManual);
   zeroth[piexif.ImageIFD.DateTime]=exifDate(now);
   exif[piexif.ExifIFD.DateTimeOriginal]=exifDate(now);
@@ -4219,27 +4344,37 @@ async function acdOnPhoto(item){
  const thumb=await acdThumb(item.dataUrl);
  const photo={name:item.name,thumb,source:item.source||"CAMERA",exifOk:!!item.exifOk,
   lat:item.lat,lon:item.lon,acc:item.acc!=null?item.acc:null,
-  time:(item.time instanceof Date?item.time:new Date(item.time)).toISOString(),addr:item.addr||""};
+  time:(item.time instanceof Date?item.time:new Date(item.time)).toISOString(),addr:item.addr||"",
+  hash:item.hash||"",hashOrig:item.hashOrig||"",verifyCode:item.verifyCode||"",
+  plusCode:item.plusCode||(item.lat!=null?acdPlusCode(item.lat,item.lon):""),
+  weather:item.weather||""};
+ const initStatus=(item.mode||acdMode)==="lokasi"?"diantar":"terkirim";
+ const newRecFields=()=>({status:initStatus,recipient:"",signature:"",failReason:"",
+  includeSig:true,statusHistory:[{status:initStatus,time:photo.time,note:"record dibuat"}]});
  if(acdMode==="gabungan"&&!acdPending){
   acdPending={id:"R"+Date.now(),pkgId:acdPkgId(),mode:"gabungan",source:photo.source,
    time:photo.time,lat:photo.lat,lon:photo.lon,acc:photo.acc,addr:photo.addr,
-   note:S.note||"",photos:[photo],exported:false,edits:["foto 1 (paket) "+photo.source]};
+   note:S.note||"",photos:[photo],exported:false,edits:["foto 1 (paket) "+photo.source],
+   ...newRecFields()};
   acdRecords.unshift(acdPending);acdSaveRecords();acdSyncDash();
   toast("Foto 1 tersimpan — sekarang foto lokasi (foto ke-2)");
-  return;
+  return acdPending;
  }
  if(acdMode==="gabungan"&&acdPending){
   acdPending.photos.push(photo);
   acdPending.edits.push("foto 2 (lokasi) "+photo.source);
   if(acdPending.lat==null&&photo.lat!=null){acdPending.lat=photo.lat;acdPending.lon=photo.lon;acdPending.addr=photo.addr;}
-  acdPending=null;acdSaveRecords();acdSyncDash();
+  const doneRec=acdPending;acdPending=null;acdSaveRecords();acdSyncDash();
   toast("Record gabungan lengkap: 2 foto dalam 1 catatan ✓");
-  return;
+  return doneRec;
  }
- acdRecords.unshift({id:"R"+Date.now(),pkgId:item.pkgId||acdPkgId(),mode:item.mode||acdMode,
+ const rec={id:"R"+Date.now(),pkgId:item.pkgId||acdPkgId(),mode:item.mode||acdMode,
   source:photo.source,time:photo.time,lat:photo.lat,lon:photo.lon,acc:photo.acc,
-  addr:photo.addr,note:item.note||S.note||"",photos:[photo],exported:false,edits:[]});
+  addr:photo.addr,note:item.note||S.note||"",photos:[photo],exported:false,edits:[],
+  ...newRecFields()};
+ acdRecords.unshift(rec);
  acdSaveRecords();acdSyncDash();
+ return rec;
 }
 function acdSyncDash(){
  const q=gpsQuality();
@@ -4250,6 +4385,22 @@ function acdSyncDash(){
  $("statRec").textContent=acdRecords.length;
  $("statToday").textContent=acdRecords.filter(r=>new Date(r.time).toDateString()===today).length;
  $("statPkg").textContent=new Set(acdRecords.map(r=>r.pkgId)).size;
+ const tbox=$("dashTasks");
+ if(tbox){
+  tbox.innerHTML="";
+  $("dashTasksEmpty").style.display=acdRecords.length?"none":"block";
+  acdRecords.slice(0,5).forEach(r=>{
+   const b=document.createElement("button");b.className="taskCard";
+   b.innerHTML=(r.photos[0]&&r.photos[0].thumb?'<img alt="" src="'+r.photos[0].thumb+'">':'<img alt="">')
+    +'<div class="rt2"><b>📦 '+r.pkgId+'</b>'
+    +'<div class="meta">'+fmtDateTime(new Date(r.time))
+    +(r.addr?"<br>"+r.addr:"")+(r.recipient?"<br>Penerima: "+r.recipient:"")+'</div>'
+    +'<span class="statusChip" style="background:'+acdStatusColor(r.status)+'">'+acdStatusLabel(r.status)+'</span>'
+    +'<span class="badge mode">'+acdModeLabel(r.mode)+'</span></div>';
+   b.onclick=()=>acdDetail(r);
+   tbox.appendChild(b);
+  });
+ }
  acdSyncModeUI();
 }
 function acdRenderData(){
@@ -4269,6 +4420,7 @@ function acdFilterRecords(){
  const q=($("histSearch").value||"").toLowerCase(),d=$("histDate").value;
  return acdRecords.filter(r=>{
   if(histMode&&r.mode!==histMode)return false;
+  if(histStatus&&r.status!==histStatus)return false;
   if(histSrc&&!r.photos.some(ph=>ph.source===histSrc))return false;
   if(d&&r.time.slice(0,10)!==d)return false;
   if(q&&!(r.pkgId+" "+(r.addr||"")+" "+(r.note||"")).toLowerCase().includes(q))return false;
@@ -4279,19 +4431,29 @@ function acdRenderHist(){
  const list=acdFilterRecords(),box=$("histList");box.innerHTML="";
  $("histCount").textContent="RECORD ("+list.length+" dari "+acdRecords.length+")";
  $("histEmpty").style.display=list.length?"none":"block";
+ document.querySelectorAll("#histViewRow .chip").forEach(x=>x.classList.toggle("on",x.dataset.v===histView));
+ box.className=histView==="grid"?"histGrid":"";
  list.forEach(r=>{
-  const b=document.createElement("button");b.className="recItem";
   const srcs=[...new Set(r.photos.map(ph=>ph.source))];
-  b.innerHTML=(r.photos[0]&&r.photos[0].thumb?'<img alt="" src="'+r.photos[0].thumb+'">':'<img alt="">')
-   +'<div class="rt2"><b>📦 '+r.pkgId+'</b>'
-   +'<div class="meta">'+fmtDateTime(new Date(r.time))+'<br>'
-   +(r.lat!=null?r.lat.toFixed(6)+", "+r.lon.toFixed(6):"Tanpa koordinat GPS")
-   +(r.addr?"<br>"+r.addr:"")+(r.note?"<br>📝 "+r.note:"")+'</div>'
+  const badges='<span class="statusChip" style="background:'+acdStatusColor(r.status)+'">'+acdStatusLabel(r.status)+'</span>'
    +'<span class="badge mode">'+acdModeLabel(r.mode)+'</span>'
-   +srcs.map(s=>'<span class="badge '+(s==="CAMERA"?"cam":"gal")+'">'+(s==="CAMERA"?"KAMERA":"GALERI • IMPOR")+'</span>').join("")
+   +srcs.map(x=>'<span class="badge '+(x==="CAMERA"?"cam":"gal")+'">'+(x==="CAMERA"?"KAMERA":"GALERI • IMPOR")+'</span>').join("")
    +(r.photos.length>1?'<span class="badge mode">'+r.photos.length+' foto</span>':"")
-   +(r.exported?'<span class="badge cam">sudah diekspor</span>':"")
-   +'</div>';
+   +(r.exported?'<span class="badge cam">sudah diekspor</span>':"");
+  const meta=fmtDateTime(new Date(r.time))+"<br>"
+   +(r.lat!=null?r.lat.toFixed(6)+", "+r.lon.toFixed(6)+" • "+acdPlusCode(r.lat,r.lon):"Tanpa koordinat GPS")
+   +(r.addr?"<br>"+r.addr:"")+(r.recipient?"<br>Penerima: "+r.recipient:"")
+   +(r.note?"<br>📝 "+r.note:"");
+  const b=document.createElement("button");
+  if(histView==="grid"){
+   b.className="histCard";
+   b.innerHTML=(r.photos[0]&&r.photos[0].thumb?'<img alt="" src="'+r.photos[0].thumb+'">':'<img alt="">')
+    +'<div class="hcBody"><b>📦 '+r.pkgId+'</b><div class="meta">'+meta+'</div>'+badges+'</div>';
+  }else{
+   b.className="recItem";
+   b.innerHTML=(r.photos[0]&&r.photos[0].thumb?'<img alt="" src="'+r.photos[0].thumb+'">':'<img alt="">')
+    +'<div class="rt2"><b>📦 '+r.pkgId+'</b><div class="meta">'+meta+'</div>'+badges+'</div>';
+  }
   b.onclick=()=>acdDetail(r);
   box.appendChild(b);
  });
@@ -4303,6 +4465,12 @@ function acdSummary(r){
   "AKURASI: "+(r.acc!=null?"±"+Math.round(r.acc)+" m":"—"),
   "LOCATION: "+(r.addr||"—"),
   "SOURCE: "+[...new Set(r.photos.map(ph=>ph.source))].join(" + "),
+  "STATUS: "+acdStatusLabel(r.status)+(r.failReason?" ("+r.failReason+")":""),
+  r.recipient?"PENERIMA: "+r.recipient:"",
+  r.lat!=null?"PLUS CODE: "+acdPlusCode(r.lat,r.lon):"",
+  r.photos[0]&&r.photos[0].weather?"CUACA: "+r.photos[0].weather:"",
+  r.photos[0]&&r.photos[0].verifyCode?"KODE VERIFIKASI: "+r.photos[0].verifyCode:"",
+  r.photos[0]&&r.photos[0].hash?"SHA-256 FOTO: "+r.photos[0].hash:"",
   "FOTO: "+r.photos.map(ph=>ph.name).join(", "),
   r.note?"CATATAN: "+r.note:"",
   r.edits&&r.edits.length?"RIWAYAT EDIT: "+r.edits.join("; "):""].filter(Boolean).join("\n");
@@ -4310,8 +4478,19 @@ function acdSummary(r){
 function acdDetail(r){
  const photos=r.photos.map(ph=>ph.thumb?'<img alt="" src="'+ph.thumb+'">':"").join("");
  modal("Record "+r.pkgId,
-  '<div class="detailPhotos">'+photos+'</div><pre style="white-space:pre-wrap;font-family:inherit;font-size:15.5px;line-height:1.6;margin:0">'+acdSummary(r)+'</pre>',
+  (r.lat!=null?'<canvas id="detailMap" width="720" height="420"></canvas>':"")
+  +'<div class="detailSheet">'
+  +'<span class="statusChip" style="background:'+acdStatusColor(r.status)+'">'+acdStatusLabel(r.status)+'</span>'
+  +'<span class="badge mode">'+acdModeLabel(r.mode)+'</span>'
+  +'<div class="detailPhotos">'+photos+'</div>'
+  +'<pre style="white-space:pre-wrap;font-family:inherit;font-size:15.5px;line-height:1.6;margin:0">'+acdSummary(r)+'</pre>'
+  +(r.signature?'<div class="secLab">TANDA TANGAN PENERIMA</div><img class="sigImg" alt="Tanda tangan" src="'+r.signature+'">':"")
+  +'<div class="secLab">TIMELINE STATUS</div>'+acdTimelineHtml(r)
+  +'<div class="secLab">UBAH STATUS</div><div id="resStatusRow">'
+  +ACD_STATUSES.map(st=>'<button data-dst="'+st+'"'+(st===r.status?' style="background:'+acdStatusColor(st)+';color:#07182e"':"")+'>'+acdStatusLabel(st)+'</button>').join("")
+  +'</div></div>',
   [{label:"Ekspor / Bagikan",cls:"btnGold",fn:()=>acdExport(r)},
+   {label:"Kolase",cls:"btnViolet",fn:()=>acdExportCollage(r)},
    {label:"Salin Ringkasan",cls:"btnCyan",fn:async()=>{
      try{await navigator.clipboard.writeText(acdSummary(r));toast("Ringkasan disalin");}
      catch(e){toast("Salin gagal di browser ini");}}},
@@ -4320,6 +4499,19 @@ function acdDetail(r){
       [{label:"Ya, Hapus",cls:"btnGold",fn:()=>{acdRecords=acdRecords.filter(x=>x!==r);if(acdPending===r)acdPending=null;
         acdSaveRecords();acdRenderHist();acdSyncDash();toast("Record dihapus");}},{label:"Batal"}]);}},
    {label:"Tutup"}]);
+ if(r.lat!=null){const dm=$("detailMap");if(dm)drawMap(dm.getContext("2d"),dm.width,dm.height,r.lat,r.lon);}
+ document.querySelectorAll("[data-dst]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.dst==="gagal"){
+   modal("Alasan gagal kirim",
+    '<input type="text" id="failReasonInput" placeholder="cth: penerima tidak di tempat">',
+    [{label:"Simpan Gagal",cls:"btnRed",fn:()=>{
+      r.failReason=($("failReasonInput").value||"").trim();
+      acdSetStatus(r,"gagal",r.failReason);acdDetail(r);}},
+     {label:"Batal"}]);
+   return;
+  }
+  acdSetStatus(r,b.dataset.dst);acdDetail(r);
+ });
 }
 async function acdExport(r){
  r.exported=true;r.edits.push("diekspor "+fmtDateTime(new Date()));acdSaveRecords();acdRenderHist();
@@ -4345,11 +4537,14 @@ function acdExifGps(dataUrl){
   return{lat,lon,when,obj};
  }catch(e){return{lat:null,lon:null,when:null,obj:null};}
 }
-async function acdImportFile(file){
+async function acdImportFile(file,opts){
+ opts=opts||{};
  if(!file)return;
  const dataUrl=await new Promise((res,rej)=>{const fr=new FileReader();
   fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(file);});
  const meta=acdExifGps(dataUrl);
+ const hashOrig=acdSha256DataUrl(dataUrl);
+ acdPendingVerifyCode=acdVerifyCode(hashOrig);
  const when=meta.when||new Date(file.lastModified||Date.now());
  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=dataUrl;});
  const maxSide=1920,sc=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
@@ -4363,6 +4558,8 @@ async function acdImportFile(file){
   "DATE/TIME FOTO: "+fmtDateTime(when)+(meta.when?" (metadata EXIF)":" (waktu file)"),
   meta.lat!=null?"GPS (metadata): "+meta.lat.toFixed(6)+", "+meta.lon.toFixed(6):"GPS: TIDAK TERSEDIA DI METADATA FOTO",
   meta.lat!=null?"LOCATION: alamat tidak dibaca dari metadata":"LOCATION: TIDAK TERSEDIA — bukan lokasi saat ini"];
+ if(meta.lat!=null&&S.showPlus)lines.push("Plus Code (metadata): "+acdPlusCode(meta.lat,meta.lon));
+ if(S.showVerify&&acdPendingVerifyCode)lines.push("VERIFIKASI: "+acdPendingVerifyCode);
  if(S.note)lines.push("CATATAN: "+S.note);
  ctx.font="700 "+base+"px system-ui,sans-serif";
  const wrapped=[];lines.forEach(l=>wrapText(ctx,l,W-56).forEach(x=>wrapped.push(x)));
@@ -4375,7 +4572,7 @@ async function acdImportFile(file){
  let out=canvas.toDataURL("image/jpeg",S.quality);
  /* pertahankan EXIF asli (termasuk GPS metadata) pada versi watermark */
  if(meta.obj){try{const o=meta.obj;o["0th"]=o["0th"]||{};
-   o["0th"][piexif.ImageIFD.Software]="GPS ACD v1.0.0 Akaro Cyber (impor galeri)";
+   o["0th"][piexif.ImageIFD.Software]="GPS ACD v1.1.0 Akaro Cyber (impor galeri)";
    o["0th"][piexif.ImageIFD.ImageDescription]="IMPOR GALERI | PACKAGE ID: "+acdPkgId()+" | "+(meta.lat!=null?meta.lat.toFixed(6)+", "+meta.lon.toFixed(6):"tanpa GPS metadata");
    out=piexif.insert(piexif.dump(o),out);}catch(e){}}
  const stamp=when.getFullYear()+pad(when.getMonth()+1)+pad(when.getDate())+"_"+pad(when.getHours())+pad(when.getMinutes())+pad(when.getSeconds());
@@ -4385,15 +4582,19 @@ async function acdImportFile(file){
   exifOk:meta.lat!=null,exifMsg:meta.lat!=null?"EXIF GPS metadata asli dipertahankan":"Tanpa GPS di metadata (impor)",
   lat:meta.lat,lon:meta.lon,alt:null,acc:null,
   addr:meta.lat!=null?"Alamat tidak dibaca dari metadata foto":"Lokasi tidak tersedia di metadata",
-  time:when,pkgId:acdPkgId(),mode:acdMode,source:"GALLERY",note:S.note||"",origDataUrl:/^data:image\/jpeg/.test(dataUrl)?dataUrl:null};
+  time:when,pkgId:acdPkgId(),mode:acdMode,source:"GALLERY",note:S.note||"",origDataUrl:/^data:image\/jpeg/.test(dataUrl)?dataUrl:null,
+  hash:acdSha256DataUrl(out),hashOrig,verifyCode:acdPendingVerifyCode,
+  plusCode:meta.lat!=null?acdPlusCode(meta.lat,meta.lon):"",weather:""};
  galSel=0;session.unshift(item);renderGallery();updateStatus();
- await acdOnPhoto(item);
+ acdLastRecord=await acdOnPhoto(item);
  await saveItem(item);
  /* asli disimpan terpisah apa adanya */
  const origName=name.replace(/_IMPOR\.jpg$/,"_ASLI.jpg");
  if(/^data:image\/jpeg/.test(dataUrl))await saveItem({dataUrl,name:origName});
- toast(meta.lat!=null?"Impor tersimpan + asli • GPS metadata dipertahankan":"Impor tersimpan + asli • tanpa GPS metadata (tidak dikarang)");
- acdShowResult(item);
+ if(!opts.batch){
+  toast(meta.lat!=null?"Impor tersimpan + asli • GPS metadata dipertahankan":"Impor tersimpan + asli • tanpa GPS metadata (tidak dikarang)");
+  acdShowResult(item);
+ }
 }
 /* ---- peta besar titik dokumentasi ---- */
 function acdDrawBigMap(){
@@ -4469,6 +4670,19 @@ function acdShowResult(item){
  $("resGps").textContent=item.lat!=null?item.lat.toFixed(6)+", "+item.lon.toFixed(6):"TIDAK TERSEDIA";
  $("resLoc").textContent=item.addr||"—";
  $("resSrc").textContent=item.source==="GALLERY"?"GALLERY (IMPOR)":"CAMERA";
+ $("resPlus").textContent=item.plusCode||(item.lat!=null?acdPlusCode(item.lat,item.lon):"—");
+ $("resWeather").textContent=item.weather||"—";
+ $("resVerify").textContent=item.verifyCode||"—";
+ const rec=acdLastRecord||acdRecords[0];
+ acdSyncResStatus(rec);
+ $("resRecipient").value=rec?rec.recipient||"":"";
+ $("resIncludeSig").checked=rec?rec.includeSig!==false:true;
+ acdInitSignature();acdClearSignature();
+ if(rec&&rec.signature){
+  const si=new Image();si.onload=()=>{const c=$("sigCanvas");
+   c.getContext("2d").drawImage(si,0,0,c.width,c.height);sigHasInk=true;};
+  si.src=rec.signature;
+ }
  const bar=$("resExifBar");
  bar.className=ok?"":"no";
  bar.innerHTML=ok?"🛡 EXIF GPS TERVERIFIKASI<div>Koordinat asli • Tidak dapat diubah</div>"
@@ -4484,8 +4698,8 @@ $("btnResAgain").onclick=()=>showScr("scrCam");
 $("btnResDash").onclick=()=>showScr("scrDash");
 $("btnMulaiFoto").onclick=()=>showScr("scrCam");
 $("btnMapStudio").onclick=()=>showScr("scrStudio");
-$("btnHistAll").onclick=()=>{histMode="";histSrc="";$("histSearch").value="";$("histDate").value="";
- document.querySelectorAll("#histModeRow .chip,#histSrcRow .chip").forEach(x=>x.classList.toggle("on",x.dataset.v===""));
+$("btnHistAll").onclick=()=>{histMode="";histSrc="";histStatus="";$("histSearch").value="";$("histDate").value="";
+ document.querySelectorAll("#histModeRow .chip,#histSrcRow .chip,#histStatusRow .chip").forEach(x=>x.classList.toggle("on",x.dataset.v===""));
  acdRenderHist();toast("Menampilkan semua riwayat");};
 document.querySelectorAll("#camModeTabs button").forEach(b=>b.onclick=()=>{
  acdSetMode(b.dataset.cmode);toast("Mode dokumentasi: "+acdModeLabel(acdMode));});
@@ -4493,6 +4707,631 @@ const _acdSyncModeUI=acdSyncModeUI;
 acdSyncModeUI=function(){_acdSyncModeUI();
  document.querySelectorAll("#camModeTabs button").forEach(b=>b.classList.toggle("on",b.dataset.cmode===acdMode));};
 acdSyncModeUI();
+
+/*__PURE_START__*/
+/* ===== GPS ACD v1.1.0: fungsi murni kode sendiri (pola fitur dari riset repo,
+   ditulis ulang dari spesifikasi publik QR / Open Location Code / SHA-256) ===== */
+/* --- Plus Code (Open Location Code), 10 digit --- */
+function acdPlusCode(lat,lon){
+ if(lat==null||lon==null||!isFinite(lat)||!isFinite(lon))return"";
+ const A="23456789CFGHJMPQRVWX";
+ let la=Math.max(-90,Math.min(90,lat));if(la===90)la-=0.000125;
+ let lo=((lon+180)%360+360)%360-180;
+ let latVal=la+90,lonVal=lo+180,code="";
+ const res=[20,1,0.05,0.0025,0.000125];
+ for(let i=0;i<5;i++){
+  const ld=Math.min(19,Math.floor(latVal/res[i]+1e-9));latVal-=ld*res[i];
+  const od=Math.min(19,Math.floor(lonVal/res[i]+1e-9));lonVal-=od*res[i];
+  code+=A[ld]+A[od];
+  if(i===3)code+="+";
+ }
+ return code;
+}
+/* --- SHA-256 murni (FIPS 180-4) atas Uint8Array --- */
+function acdSha256Bytes(bytes){
+ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+ 0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+ 0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+ 0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+ 0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+ 0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+ 0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+ 0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ const rr=(x,n)=>((x>>>n)|(x<<(32-n)))>>>0;
+ const len=bytes.length,total=((len+9+63)>>6)<<6;
+ const msg=new Uint8Array(total);msg.set(bytes);msg[len]=0x80;
+ const dv=new DataView(msg.buffer);
+ dv.setUint32(total-4,(len*8)>>>0);dv.setUint32(total-8,Math.floor(len/0x20000000));
+ const w=new Uint32Array(64);
+ for(let off=0;off<total;off+=64){
+  for(let i=0;i<16;i++)w[i]=dv.getUint32(off+i*4);
+  for(let i=16;i<64;i++){
+   const s0=(rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3))>>>0;
+   const s1=(rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10))>>>0;
+   w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;
+  }
+  let[a,b,c,d,e,f,g,hh]=h;
+  for(let i=0;i<64;i++){
+   const S1=(rr(e,6)^rr(e,11)^rr(e,25))>>>0;
+   const ch=((e&f)^(~e&g))>>>0;
+   const t1=(hh+S1+ch+K[i]+w[i])>>>0;
+   const S0=(rr(a,2)^rr(a,13)^rr(a,22))>>>0;
+   const mj=((a&b)^(a&c)^(b&c))>>>0;
+   const t2=(S0+mj)>>>0;
+   hh=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+  }
+  h=[(h[0]+a)>>>0,(h[1]+b)>>>0,(h[2]+c)>>>0,(h[3]+d)>>>0,
+     (h[4]+e)>>>0,(h[5]+f)>>>0,(h[6]+g)>>>0,(h[7]+hh)>>>0];
+ }
+ return h.map(x=>x.toString(16).padStart(8,"0")).join("");
+}
+function acdBytesFromDataUrl(u){
+ const b64=String(u).split(",")[1]||"";
+ const bin=typeof atob==="function"?atob(b64):Buffer.from(b64,"base64").toString("binary");
+ const arr=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+ return arr;
+}
+function acdSha256DataUrl(u){try{return acdSha256Bytes(acdBytesFromDataUrl(u));}catch(e){return"";}}
+function acdVerifyCode(hash){return hash?hash.slice(0,8).toUpperCase():"";}
+function acdMapsUrl(lat,lon){return "https://maps.google.com/?q="+lat.toFixed(6)+","+lon.toFixed(6);}
+/* --- QR encoder byte-mode, EC level M, versi 1-6 (spesifikasi QR) --- */
+const ACD_QR_TABLE={ /* versi: [dataCodewords, ecPerBlock, jumlahBlok, pusatAlignment, remainderBits] */
+ 1:[16,10,1,[],0],2:[28,16,1,[6,18],7],3:[44,26,1,[6,22],7],
+ 4:[64,18,2,[6,26],7],5:[86,24,2,[6,30],7],6:[108,16,4,[6,34],7]};
+function acdQrMatrix(text){
+ const bytes=[];const enc=typeof TextEncoder!=="undefined"?new TextEncoder().encode(text):null;
+ if(enc)for(const b of enc)bytes.push(b);
+ else for(let i=0;i<text.length;i++)bytes.push(text.charCodeAt(i)&0xff);
+ let ver=0;
+ for(let v=1;v<=6;v++){if(bytes.length<=ACD_QR_TABLE[v][0]-2){ver=v;break;}}
+ if(!ver)return null;
+ const[dataCw,ecLen,nBlocks,align,remainder]=ACD_QR_TABLE[ver];
+ /* bitstream: mode byte 0100 + panjang 8 bit + data + terminator + padding */
+ const bits=[];
+ const push=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>i)&1);};
+ push(4,4);push(bytes.length,8);bytes.forEach(b=>push(b,8));
+ const cap=dataCw*8;
+ for(let i=0;i<4&&bits.length<cap;i++)bits.push(0);
+ while(bits.length%8)bits.push(0);
+ const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b);}
+ const pads=[0xec,0x11];let pi=0;
+ while(data.length<dataCw)data.push(pads[pi++%2]);
+ /* Galois field GF(256), polinomial primitif 0x11d */
+ const EXP=new Array(512),LOG=new Array(256);
+ let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d;}
+ for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+ const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+ /* generator Reed-Solomon */
+ let gen=[1];
+ for(let i=0;i<ecLen;i++){
+  const ng=new Array(gen.length+1).fill(0);
+  for(let j=0;j<gen.length;j++){ng[j]^=mul(gen[j],EXP[i]);ng[j+1]^=gen[j];}
+  gen=ng;
+ }
+ const eccOf=block=>{
+  const res=new Array(ecLen).fill(0);
+  for(const b of block){
+   const factor=b^res.shift();res.push(0);
+   for(let i=0;i<ecLen;i++)res[i]^=mul(gen[ecLen-1-i],factor);
+  }
+  return res;
+ };
+ /* blok + interleave */
+ const perBlock=dataCw/nBlocks,blocks=[],eccs=[];
+ for(let i=0;i<nBlocks;i++){const blk=data.slice(i*perBlock,(i+1)*perBlock);blocks.push(blk);eccs.push(eccOf(blk));}
+ const finalBits=[];
+ const pushByte=b=>{for(let i=7;i>=0;i--)finalBits.push((b>>i)&1);};
+ for(let i=0;i<perBlock;i++)for(let j=0;j<nBlocks;j++)pushByte(blocks[j][i]);
+ for(let i=0;i<ecLen;i++)for(let j=0;j<nBlocks;j++)pushByte(eccs[j][i]);
+ for(let i=0;i<remainder;i++)finalBits.push(0);
+ /* matriks */
+ const size=17+4*ver;
+ const m=Array.from({length:size},()=>new Array(size).fill(null));
+ const set=(r,c,v)=>{if(r>=0&&r<size&&c>=0&&c<size)m[r][c]=v;};
+ const finder=(r0,c0)=>{
+  for(let dr=-1;dr<=7;dr++)for(let dc=-1;dc<=7;dc++){
+   const r=r0+dr,c=c0+dc;if(r<0||r>=size||c<0||c>=size)continue;
+   const inner=dr>=0&&dr<=6&&dc>=0&&dc<=6;
+   const ring=inner&&(dr===0||dr===6||dc===0||dc===6);
+   const core=dr>=2&&dr<=4&&dc>=2&&dc<=4;
+   m[r][c]=(ring||core)?1:0;
+  }};
+ finder(0,0);finder(0,size-7);finder(size-7,0);
+ for(let i=8;i<size-8;i++){set(6,i,i%2===0?1:0);set(i,6,i%2===0?1:0);}
+ for(const r of align)for(const c of align){
+  if(m[r][c]!==null)continue;
+  for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)
+   set(r+dr,c+dc,(Math.max(Math.abs(dr),Math.abs(dc))!==1)?1:0);
+ }
+ /* area format info dicadangkan */
+ for(let i=0;i<9;i++){if(m[8][i]===null)m[8][i]=0;if(m[i][8]===null)m[i][8]=0;}
+ for(let i=0;i<8;i++){if(m[8][size-1-i]===null)m[8][size-1-i]=0;if(m[size-1-i][8]===null)m[size-1-i][8]=0;}
+ set(size-8,8,1); /* dark module */
+ /* penempatan data zigzag dari kanan bawah, mask 0: (r+c) genap dibalik */
+ let bitIdx=0,upward=true;
+ for(let col=size-1;col>0;col-=2){
+  if(col===6)col=5;
+  for(let i=0;i<size;i++){
+   const r=upward?size-1-i:i;
+   for(const c of[col,col-1]){
+    if(m[r][c]!==null)continue;
+    let bit=bitIdx<finalBits.length?finalBits[bitIdx++]:0;
+    if((r+c)%2===0)bit^=1;
+    m[r][c]=bit;
+   }
+  }
+  upward=!upward;
+ }
+ /* format info: EC M = 00, mask 0 -> BCH(15,5) generator 0x537, mask 0x5412 */
+ const fmtData=(0<<3)|0;
+ let rem=fmtData;
+ for(let i=0;i<10;i++)rem=(rem<<1)^(((rem>>9)&1)?0x537:0);
+ const fmt=((fmtData<<10)|(rem&0x3ff))^0x5412;
+ const fbit=i=>(fmt>>(14-i))&1;
+ for(let i=0;i<=5;i++)set(8,i,fbit(i));
+ set(8,7,fbit(6));set(8,8,fbit(7));set(7,8,fbit(8));
+ for(let i=9;i<15;i++)set(14-i,8,fbit(i));
+ for(let i=0;i<7;i++)set(size-1-i,8,fbit(i));
+ for(let i=7;i<15;i++)set(8,size-15+i,fbit(i));
+ set(size-8,8,1);
+ return{version:ver,size,modules:m,text};
+}
+function acdDrawQr(ctx,text,x,y,box,fg,bg){
+ const qr=acdQrMatrix(text);if(!qr)return false;
+ const quiet=2,cell=box/(qr.size+quiet*2);
+ ctx.fillStyle=bg||"#ffffff";ctx.fillRect(x,y,box,box);
+ ctx.fillStyle=fg||"#0b3b39";
+ for(let r=0;r<qr.size;r++)for(let c=0;c<qr.size;c++)
+  if(qr.modules[r][c])ctx.fillRect(x+(c+quiet)*cell,y+(r+quiet)*cell,Math.ceil(cell),Math.ceil(cell));
+ return true;
+}
+/* --- ekspor CSV / KML (murni dari record) --- */
+function acdCsvEsc(v){const s=String(v==null?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function acdStatusLabel(s){
+ return{diambil:"Diambil",diantar:"Diantar",terkirim:"Terkirim",gagal:"Gagal"}[s]||"Diantar";
+}
+function acdRecordsCsv(records){
+ const head=["package_id","mode","status","penerima","waktu_iso","latitude","longitude","plus_code",
+  "akurasi_m","alamat","sumber","foto","kode_verifikasi","sha256_foto","catatan","alasan_gagal"];
+ const rows=[head.join(",")];
+ (records||[]).forEach(r=>{
+  const ph=(r.photos&&r.photos[0])||{};
+  rows.push([r.pkgId,r.mode,acdStatusLabel(r.status),r.recipient||"",r.time,
+   r.lat!=null?r.lat:"",r.lon!=null?r.lon:"",
+   r.lat!=null?acdPlusCode(r.lat,r.lon):"",
+   r.acc!=null?Math.round(r.acc):"",r.addr||"",
+   [...new Set((r.photos||[]).map(p=>p.source))].join("+"),
+   (r.photos||[]).map(p=>p.name).join(";"),
+   ph.verifyCode||"",ph.hash||"",r.note||"",r.failReason||""].map(acdCsvEsc).join(","));
+ });
+ return rows.join("\r\n")+"\r\n";
+}
+function acdXmlEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+ .replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function acdRecordsKml(records){
+ const pts=(records||[]).filter(r=>r.lat!=null&&r.lon!=null);
+ const body=pts.map(r=>
+  "  <Placemark>\n   <name>"+acdXmlEsc(r.pkgId)+" — "+acdXmlEsc(acdStatusLabel(r.status))+"</name>\n"+
+  "   <description>"+acdXmlEsc((r.addr||"")+" | "+r.time+" | Plus Code "+acdPlusCode(r.lat,r.lon))+"</description>\n"+
+  "   <Point><coordinates>"+r.lon+","+r.lat+",0</coordinates></Point>\n  </Placemark>").join("\n");
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n'+
+  "<Document>\n <name>GPS ACD — Titik Pengiriman AKARO CYBER</name>\n"+body+"\n</Document>\n</kml>\n";
+}
+/* --- PDF sederhana 1 halaman berisi JPEG (DCTDecode), dibuat sendiri --- */
+function acdPdfFromJpeg(jpegBytes,w,h){
+ const enc=s=>{const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&0xff;return a;};
+ const pw=595,ph=842; /* A4 pt */
+ const scale=Math.min(pw/w,ph/h),iw=Math.round(w*scale),ih=Math.round(h*scale);
+ const ix=Math.round((pw-iw)/2),iy=Math.round((ph-ih)/2);
+ const content="q "+iw+" 0 0 "+ih+" "+ix+" "+iy+" cm /Im0 Do Q\n";
+ const objs=[];
+ objs[1]=enc("<< /Type /Catalog /Pages 2 0 R >>");
+ objs[2]=enc("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+ objs[3]=enc("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+
+   "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+ const imgHead=enc("<< /Type /XObject /Subtype /Image /Width "+w+" /Height "+h+
+   " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpegBytes.length+" >>\nstream\n");
+ const imgTail=enc("\nendstream");
+ const img=new Uint8Array(imgHead.length+jpegBytes.length+imgTail.length);
+ img.set(imgHead,0);img.set(jpegBytes,imgHead.length);img.set(imgTail,imgHead.length+jpegBytes.length);
+ objs[4]=img;
+ objs[5]=enc("<< /Length "+content.length+" >>\nstream\n"+content+"endstream");
+ let parts=[enc("%PDF-1.4\n")],len=parts[0].length;const offsets=[0];
+ for(let i=1;i<=5;i++){
+  offsets[i]=len;
+  const head=enc(i+" 0 obj\n"),tail=enc("\nendobj\n");
+  parts.push(head,objs[i],tail);len+=head.length+objs[i].length+tail.length;
+ }
+ const xrefAt=len;
+ let xref="xref\n0 6\n0000000000 65535 f \n";
+ for(let i=1;i<=5;i++)xref+=String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+ xref+="trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xrefAt+"\n%%EOF\n";
+ parts.push(enc(xref));
+ const total=parts.reduce((a,p)=>a+p.length,0);
+ const out=new Uint8Array(total);let o=0;
+ parts.forEach(p=>{out.set(p,o);o+=p.length;});
+ return out;
+}
+/*__PURE_END__*/
+
+/* ================= GPS ACD v1.1.0: QR/Plus Code/cuaca/hash/TTD/scan/ekspor/batch/status ================= */
+let acdWeather=null,acdWeatherAt=0,acdPendingVerifyCode="",acdLastRecord=null;
+let histView=localStorage.getItem("gpsacd_histview")||"list",histStatus="";
+const ACD_STATUSES=["diambil","diantar","terkirim","gagal"];
+function acdStatusColor(s){return{diambil:"#38bdf8",diantar:"#facc15",terkirim:"#a3e635",gagal:"#f87171"}[s]||"#facc15";}
+function acdMigrateRecords(){
+ acdRecords.forEach(r=>{
+  if(!r.status)r.status="diantar";
+  if(r.recipient==null)r.recipient="";
+  if(r.signature==null)r.signature="";
+  if(r.failReason==null)r.failReason="";
+  if(r.includeSig==null)r.includeSig=true;
+  if(!Array.isArray(r.statusHistory))r.statusHistory=[{status:r.status,time:r.time,note:"record dibuat"}];
+  (r.photos||[]).forEach(ph=>{
+   if(ph.hash==null)ph.hash="";if(ph.hashOrig==null)ph.hashOrig="";
+   if(ph.verifyCode==null)ph.verifyCode=acdVerifyCode(ph.hashOrig||ph.hash);
+   if(ph.plusCode==null)ph.plusCode=ph.lat!=null?acdPlusCode(ph.lat,ph.lon):"";
+   if(ph.weather==null)ph.weather="";
+  });
+ });
+}
+acdMigrateRecords();
+/* ---- cuaca Open-Meteo (gratis, tanpa key); gagal = sembunyi ---- */
+function acdWeatherLabel(code){
+ const map={0:"Cerah",1:"Cerah berawan",2:"Berawan sebagian",3:"Mendung",45:"Berkabut",48:"Berkabut",
+ 51:"Gerimis ringan",53:"Gerimis",55:"Gerimis lebat",61:"Hujan ringan",63:"Hujan",65:"Hujan lebat",
+ 66:"Hujan es ringan",67:"Hujan es",71:"Salju ringan",73:"Salju",75:"Salju lebat",77:"Butiran salju",
+ 80:"Hujan lokal ringan",81:"Hujan lokal",82:"Hujan lokal lebat",85:"Salju lokal",86:"Salju lokal lebat",
+ 95:"Badai petir",96:"Badai petir + es",99:"Badai petir + es lebat"};
+ return map[code]||"";
+}
+function acdWeatherText(){return acdWeather?("🌡 "+acdWeather.temp+"°C • "+acdWeather.cond):"";}
+async function acdFetchWeather(){
+ if(!fix||!S.showWeather)return;
+ const now=Date.now();
+ if(acdWeather&&now-acdWeatherAt<15*60*1000&&
+    haversine(acdWeather.lat,acdWeather.lon,fix.lat,fix.lon)<1000)return;
+ acdWeatherAt=now;
+ try{
+  const url="https://api.open-meteo.com/v1/forecast?latitude="+fix.lat.toFixed(4)+
+   "&longitude="+fix.lon.toFixed(4)+
+   "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto";
+  const r=await fetch(url);if(!r.ok)throw new Error("meteo "+r.status);
+  const j=await r.json(),c=j.current||{};
+  if(c.temperature_2m==null)throw new Error("cuaca kosong");
+  acdWeather={temp:Math.round(c.temperature_2m),cond:acdWeatherLabel(c.weather_code)||"—",
+   hum:c.relative_humidity_2m,wind:c.wind_speed_10m,lat:fix.lat,lon:fix.lon,t:now};
+  refreshOverlayText();
+ }catch(e){/* offline/gagal: cuaca disembunyikan, tidak dikarang */}
+}
+function acdMaybeWeather(){if(S.showWeather)acdFetchWeather();}
+/* ---- gaya template stempel (8 gaya) ---- */
+const ACD_TPL={
+ pro:{name:"Klasik Putih",bg:"255,255,255",fg:"#0b3b39",accent:"#0e9f6e",map:96},
+ navy:{name:"Navy Cyber",bg:"7,24,46",fg:"#ffffff",accent:"#22d3ee",map:96},
+ minimalis:{name:"Minimalis",bg:"10,10,15",fg:"#ffffff",accent:"#22d3ee",map:0},
+ petabesar:{name:"Peta Besar",bg:"255,255,255",fg:"#0b3b39",accent:"#0e9f6e",map:150},
+ pod:{name:"POD Kurir",bg:"255,247,237",fg:"#431407",accent:"#ff7a1a",map:96},
+ compact:{name:"Compact",bg:"7,24,46",fg:"#ffffff",accent:"#facc15",map:64},
+ polaroid:{name:"Polaroid",bg:"255,255,255",fg:"#111827",accent:"#ff7a1a",map:80},
+ lime:{name:"Lime Gelap",bg:"26,46,5",fg:"#ecfccb",accent:"#a3e635",map:96}};
+function acdTplStyle(){return ACD_TPL[S.tpl]||ACD_TPL.pro;}
+/* ---- unduh / bagikan file teks & PDF ---- */
+function acdBytesToB64(bytes){
+ let bin="";const CH=0x8000;
+ for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+ return btoa(bin);
+}
+async function acdSaveFile(name,bytes,mime){
+ if(NATIVE&&window.AndroidBridge.saveFile){
+  const res=window.AndroidBridge.saveFile(acdBytesToB64(bytes),name,mime);
+  if(String(res).startsWith("OK")){toast("Tersimpan: "+String(res).slice(3));return true;}
+  toast("Simpan file gagal: "+res);return false;
+ }
+ const blob=new Blob([bytes],{type:mime});
+ const file=new File([blob],name,{type:mime});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:name});return true;}
+  catch(e){if(e.name==="AbortError")return false;}
+ }
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);a.remove();
+ toast("Diunduh: "+name);return true;
+}
+function acdExportCsv(){
+ if(!acdRecords.length){toast("Belum ada record untuk diekspor");return;}
+ const list=acdFilterRecords();
+ const csv="\ufeff"+acdRecordsCsv(list.length?list:acdRecords);
+ acdSaveFile("gpsacd-riwayat-"+new Date().toISOString().slice(0,10)+".csv",
+  new TextEncoder().encode(csv),"text/csv");
+}
+function acdExportKml(){
+ const list=acdFilterRecords().filter(r=>r.lat!=null);
+ if(!list.length){toast("Tidak ada titik berkoordinat untuk KML");return;}
+ acdSaveFile("gpsacd-titik-pengiriman.kml",
+  new TextEncoder().encode(acdRecordsKml(list)),"application/vnd.google-earth.kml+xml");
+}
+function acdReportCanvas(records,title){
+ const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;
+ const x=c.getContext("2d");
+ x.fillStyle="#07182e";x.fillRect(0,0,W,H);
+ x.fillStyle="#22d3ee";x.font="900 54px system-ui";x.textAlign="left";
+ x.fillText("AKARO CYBER",60,90);
+ x.fillStyle="#ffffff";x.font="800 40px system-ui";x.fillText(title,60,150);
+ x.fillStyle="#9fc6e8";x.font="600 30px system-ui";
+ x.fillText(fmtDateTime(new Date())+" • "+records.length+" record",60,200);
+ let y=270;
+ const counts={};ACD_STATUSES.forEach(s=>counts[s]=records.filter(r=>r.status===s).length);
+ x.font="800 32px system-ui";
+ ACD_STATUSES.forEach(s=>{x.fillStyle=acdStatusColor(s);
+  x.fillText(acdStatusLabel(s)+": "+counts[s],60,y);y+=48;});
+ y+=16;
+ records.slice(0,14).forEach(r=>{
+  x.fillStyle="#0a2242";roundRect(x,50,y-38,W-100,104,18);x.fill();
+  x.fillStyle="#ffffff";x.font="800 34px system-ui";
+  x.fillText(r.pkgId+"  •  "+acdStatusLabel(r.status),76,y);
+  x.fillStyle="#9fc6e8";x.font="600 27px system-ui";
+  const line2=fmtDateTime(new Date(r.time))+(r.recipient?" • Penerima: "+r.recipient:"")+
+   (r.lat!=null?" • "+acdPlusCode(r.lat,r.lon):" • tanpa GPS");
+  x.fillText(line2.slice(0,72),76,y+40);
+  y+=122;
+ });
+ if(records.length>14){x.fillStyle="#9fc6e8";x.font="600 28px system-ui";
+  x.fillText("+ "+(records.length-14)+" record lain di CSV/KML",60,y+10);}
+ x.fillStyle="#64748b";x.font="600 25px system-ui";
+ x.fillText("GPS ACD v1.1.0 — laporan dibuat offline dari record di HP ini",60,H-50);
+ return c;
+}
+async function acdExportPdf(){
+ const today=new Date().toDateString();
+ const list=acdRecords.filter(r=>new Date(r.time).toDateString()===today);
+ const recs=list.length?list:acdFilterRecords();
+ if(!recs.length){toast("Belum ada record untuk laporan PDF");return;}
+ const c=acdReportCanvas(recs,list.length?"Laporan Pengiriman Hari Ini":"Laporan Pengiriman");
+ const jpg=c.toDataURL("image/jpeg",0.9);
+ const pdf=acdPdfFromJpeg(acdBytesFromDataUrl(jpg),c.width,c.height);
+ await acdSaveFile("gpsacd-laporan-"+new Date().toISOString().slice(0,10)+".pdf",pdf,"application/pdf");
+}
+async function acdExportCollage(record){
+ let photos=[];
+ if(record)photos=record.photos.filter(ph=>ph.thumb).map(ph=>({src:ph.thumb,label:record.pkgId}));
+ else photos=acdFilterRecords().slice(0,4).map(r=>({src:r.photos[0]&&r.photos[0].thumb,label:r.pkgId}))
+   .filter(p=>p.src);
+ if(photos.length<2&&session.length>=2)
+  photos=session.slice(0,4).map(it=>({src:it.dataUrl,label:it.pkgId||acdPkgId()}));
+ if(!photos.length){toast("Belum ada foto untuk kolase");return;}
+ photos=photos.slice(0,4);
+ const W=1200,cols=photos.length===1?1:2,rows=Math.ceil(photos.length/cols);
+ const cellH=760,H=rows*cellH+150;
+ const c=document.createElement("canvas");c.width=W;c.height=H;
+ const x=c.getContext("2d");
+ x.fillStyle="#07182e";x.fillRect(0,0,W,H);
+ x.fillStyle="#ffffff";x.font="900 46px system-ui";x.textAlign="left";
+ x.fillText("AKARO CYBER — Kolase Bukti",44,72);
+ x.fillStyle="#9fc6e8";x.font="600 30px system-ui";x.fillText(fmtDateTime(new Date()),44,118);
+ const imgs=await Promise.all(photos.map(p=>new Promise(res=>{
+  const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=p.src;})));
+ imgs.forEach((img,i)=>{
+  if(!img)return;
+  const cx=24+(i%cols)*(W/cols),cy=150+Math.floor(i/cols)*cellH;
+  const cw=W/cols-48,ch=cellH-70;
+  const sc=Math.max(cw/img.naturalWidth,ch/img.naturalHeight);
+  x.save();roundRect(x,cx,cy,cw,ch,18);x.clip();
+  x.drawImage(img,cx+(cw-img.naturalWidth*sc)/2,cy+(ch-img.naturalHeight*sc)/2,
+   img.naturalWidth*sc,img.naturalHeight*sc);x.restore();
+  x.fillStyle="#ffffff";x.font="800 32px system-ui";x.fillText(photos[i].label,cx+6,cy+ch+42);
+ });
+ if(record&&record.signature&&record.includeSig){
+  const sig=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=record.signature;});
+  if(sig){x.fillStyle="#ffffff";roundRect(x,W-430,H-190,386,150,16);x.fill();
+   x.drawImage(sig,W-414,H-182,354,110);
+   x.fillStyle="#0b3b39";x.font="700 26px system-ui";
+   x.fillText("Penerima: "+(record.recipient||"—"),W-414,H-48);}
+ }
+ const now=new Date();
+ const name="GPSACD_KOLASE_"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"_"+
+  pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+".jpg";
+ const item={dataUrl:c.toDataURL("image/jpeg",0.9),name};
+ await saveItem(item);toast("Kolase tersimpan "+name);
+}
+/* ---- status pengiriman + timeline ---- */
+function acdSetStatus(r,status,note){
+ if(!r||!ACD_STATUSES.includes(status))return;
+ r.status=status;
+ if(status!=="gagal")r.failReason="";
+ r.statusHistory=r.statusHistory||[];
+ r.statusHistory.push({status,time:new Date().toISOString(),note:note||""});
+ r.edits=r.edits||[];r.edits.push("status "+acdStatusLabel(status)+" "+fmtDateTime(new Date()));
+ acdSaveRecords();acdSyncDash();
+ if($("scrHist").classList.contains("on"))acdRenderHist();
+}
+function acdTimelineHtml(r){
+ const hist=(r.statusHistory&&r.statusHistory.length)?r.statusHistory:[{status:r.status,time:r.time,note:""}];
+ return '<div class="timeline">'+hist.map(h=>
+  '<div class="tlItem"><span class="tlDot" style="background:'+acdStatusColor(h.status)+'"></span>'+
+  '<div><b style="color:'+acdStatusColor(h.status)+'">'+acdStatusLabel(h.status)+'</b>'+
+  '<div class="meta">'+fmtDateTime(new Date(h.time))+(h.note?" • "+h.note:"")+'</div></div></div>').join("")+"</div>";
+}
+/* ---- tanda tangan penerima ---- */
+let sigDrawing=false,sigHasInk=false;
+function acdInitSignature(){
+ const c=$("sigCanvas");if(!c||c.dataset.ready)return;c.dataset.ready="1";
+ const ctx=c.getContext("2d");
+ ctx.fillStyle="#ffffff";ctx.fillRect(0,0,c.width,c.height);
+ ctx.strokeStyle="#0b3b39";ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";
+ const pos=e=>{const r=c.getBoundingClientRect();
+  return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};};
+ c.addEventListener("pointerdown",e=>{sigDrawing=true;sigHasInk=true;
+  const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);c.setPointerCapture(e.pointerId);});
+ c.addEventListener("pointermove",e=>{if(!sigDrawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+ const end=()=>{sigDrawing=false;};
+ c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
+}
+function acdClearSignature(){
+ const c=$("sigCanvas");if(!c)return;
+ const ctx=c.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,c.width,c.height);
+ sigHasInk=false;
+}
+function acdSavePod(){
+ const r=acdLastRecord||acdRecords[0];
+ if(!r){toast("Belum ada record untuk disimpan penerima/TTD-nya");return;}
+ r.recipient=($("resRecipient").value||"").trim();
+ r.includeSig=$("resIncludeSig").checked;
+ r.signature=sigHasInk?$("sigCanvas").toDataURL("image/png"):"";
+ r.edits=r.edits||[];r.edits.push("penerima/TTD diperbarui "+fmtDateTime(new Date()));
+ acdSaveRecords();acdSyncDash();
+ toast("Penerima & tanda tangan tersimpan di record "+r.pkgId+" ✓");
+}
+/* ---- verifikasi hash foto ---- */
+async function acdVerifyFile(file){
+ if(!file)return;
+ const dataUrl=await new Promise((res,rej)=>{const fr=new FileReader();
+  fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(file);});
+ const hash=acdSha256DataUrl(dataUrl);
+ let found=null,kind="";
+ for(const r of acdRecords)for(const ph of r.photos){
+  if(ph.hash&&ph.hash===hash){found={r,ph};kind="foto watermark final";break;}
+  if(ph.hashOrig&&ph.hashOrig===hash){found={r,ph};kind="foto asli sebelum watermark";break;}
+ }
+ const meta=acdExifGps(dataUrl);
+ if(found){
+  modal("✓ Foto Terverifikasi",
+   '<div class="kv"><span>Jenis cocok</span><b>'+kind+'</b></div>'+
+   '<div class="kv"><span>Package ID</span><b>'+found.r.pkgId+'</b></div>'+
+   '<div class="kv"><span>Status</span><b>'+acdStatusLabel(found.r.status)+'</b></div>'+
+   '<div class="kv"><span>Waktu record</span><b>'+fmtDateTime(new Date(found.r.time))+'</b></div>'+
+   '<div class="kv"><span>Kode verifikasi</span><b>'+(found.ph.verifyCode||"—")+'</b></div>'+
+   '<p class="sub">SHA-256 file ini persis sama dengan yang tercatat saat foto dibuat — file belum berubah sejak itu.</p>',
+   [{label:"Lihat Record",cls:"btnGold",fn:()=>acdDetail(found.r)},{label:"Tutup"}]);
+ }else{
+  modal("Foto Tidak Cocok",
+   '<p class="sub">SHA-256 file ini tidak ditemukan di record GPS ACD di HP ini. Kemungkinan file sudah diubah/dikompres ulang, atau dibuat di perangkat lain.</p>'+
+   '<div class="kv"><span>SHA-256 file</span><b>'+hash.slice(0,24)+'…</b></div>'+
+   '<div class="kv"><span>GPS EXIF file</span><b>'+(meta.lat!=null?meta.lat.toFixed(6)+", "+meta.lon.toFixed(6):"tidak ada")+'</b></div>',
+   [{label:"Mengerti",cls:"btnGold"}]);
+ }
+}
+/* ---- batch stempel galeri ---- */
+async function acdBatchImport(files){
+ const list=[...files].filter(f=>f.type.startsWith("image/"));
+ if(!list.length){toast("Tidak ada foto dipilih");return;}
+ toast("Batch stempel "+list.length+" foto impor…");
+ let ok=0;
+ for(const f of list){
+  try{await acdImportFile(f,{batch:true});ok++;}catch(e){}
+ }
+ acdSyncDash();
+ toast("Batch selesai: "+ok+"/"+list.length+" foto berstempel IMPOR tersimpan ✓");
+ showScr("scrHist");
+}
+/* ---- scan barcode / QR resi ---- */
+let scanStream=null,scanTimer=null;
+async function acdStartScan(){
+ showScr("scrScan");
+ const status=$("scanStatus");
+ if(!("BarcodeDetector" in window)){
+  status.textContent="BarcodeDetector tidak tersedia di WebView/browser ini. Pakai input manual di bawah atau foto label resi — ID tetap bisa diisi.";
+  return;
+ }
+ try{
+  stopCamera();
+  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  const v=$("scanVideo");v.srcObject=scanStream;await v.play().catch(()=>{});
+  const formats=["qr_code","code_128","code_39","ean_13","ean_8","upc_a","upc_e","itf","codabar"];
+  let detector;
+  try{detector=new BarcodeDetector({formats});}
+  catch(e){detector=new BarcodeDetector();}
+  status.textContent="Arahkan kamera ke barcode/QR resi…";
+  const tick=async()=>{
+   if(!scanStream)return;
+   try{
+    const codes=await detector.detect(v);
+    if(codes&&codes.length&&codes[0].rawValue){
+     const val=String(codes[0].rawValue).trim();
+     acdStopScan();acdSetPkg(val);
+     toast("Resi terbaca: "+val+" ✓");
+     showScr("scrDash");startCamera();
+     return;
+    }
+   }catch(e){}
+   scanTimer=setTimeout(tick,350);
+  };
+  tick();
+ }catch(e){
+  status.textContent="Kamera scan gagal dibuka ("+e.name+"). Pakai input manual / foto label di bawah.";
+ }
+}
+function acdStopScan(){
+ if(scanTimer)clearTimeout(scanTimer);scanTimer=null;
+ if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
+}
+/* ---- wiring v1.1.0 ---- */
+$("btnScanDash").onclick=acdStartScan;
+$("btnScanData").onclick=acdStartScan;
+$("btnScanBack").onclick=()=>{acdStopScan();showScr("scrDash");startCamera();};
+$("btnScanManual").onclick=()=>{
+ const v=($("scanManual").value||"").trim();
+ if(!v){toast("Ketik nomor resi dulu");return;}
+ acdStopScan();acdSetPkg(v);toast("ID paket: "+v);showScr("scrDash");startCamera();
+};
+$("btnScanLabel").onclick=()=>$("labelFile").click();
+$("labelFile").addEventListener("change",e=>{
+ const f=e.target.files[0];e.target.value="";
+ if(f)toast("Foto label dipilih — ketik nomor resi dari label di kolom manual");
+});
+$("btnVerify").onclick=()=>$("verifyFile").click();
+$("verifyFile").addEventListener("change",async e=>{
+ const f=e.target.files[0];e.target.value="";
+ try{await acdVerifyFile(f);}catch(err){toast("Verifikasi gagal: "+err.message);}});
+$("btnBatch").onclick=()=>$("batchFile").click();
+$("btnBatchData").onclick=()=>$("batchFile").click();
+$("batchFile").addEventListener("change",async e=>{
+ const files=e.target.files;e.target.value="";
+ try{await acdBatchImport(files);}catch(err){toast("Batch gagal: "+err.message);}});
+$("btnExpCsv").onclick=acdExportCsv;
+$("btnExpKml").onclick=acdExportKml;
+$("btnExpPdf").onclick=()=>acdExportPdf();
+$("btnExpCollage").onclick=()=>acdExportCollage(null);
+document.querySelectorAll("#histViewRow .chip").forEach(b=>b.onclick=()=>{
+ histView=b.dataset.v;localStorage.setItem("gpsacd_histview",histView);
+ document.querySelectorAll("#histViewRow .chip").forEach(x=>x.classList.toggle("on",x===b));
+ acdRenderHist();});
+document.querySelectorAll("#histStatusRow .chip").forEach(b=>b.onclick=()=>{
+ histStatus=b.dataset.v;
+ document.querySelectorAll("#histStatusRow .chip").forEach(x=>x.classList.toggle("on",x===b));
+ acdRenderHist();});
+document.querySelectorAll("#resStatusRow button").forEach(b=>b.onclick=()=>{
+ const r=acdLastRecord||acdRecords[0];
+ if(!r){toast("Belum ada record");return;}
+ if(b.dataset.st==="gagal"){
+  modal("Alasan gagal kirim",
+   '<input type="text" id="failReasonInput" placeholder="cth: penerima tidak di tempat">',
+   [{label:"Simpan Gagal",cls:"btnRed",fn:()=>{
+     r.failReason=($("failReasonInput").value||"").trim();
+     acdSetStatus(r,"gagal",r.failReason);acdSyncResStatus(r);
+     toast("Status: Gagal"+(r.failReason?" — "+r.failReason:""));}},
+    {label:"Batal"}]);
+  return;
+ }
+ acdSetStatus(r,b.dataset.st);acdSyncResStatus(r);
+ toast("Status pengiriman: "+acdStatusLabel(b.dataset.st));
+});
+function acdSyncResStatus(r){
+ document.querySelectorAll("#resStatusRow button").forEach(b=>{
+  const on=r&&b.dataset.st===r.status;
+  b.classList.toggle("on",!!on);
+  b.style.background=on?acdStatusColor(b.dataset.st):"";
+  b.style.color=on?"#07182e":"";
+ });
+}
+$("btnSigClear").onclick=acdClearSignature;
+$("btnSavePod").onclick=acdSavePod;
+$("stampScale").addEventListener("input",e=>{
+ S.stampScale=+e.target.value;saveS();
+ $("stampScaleVal").textContent=S.stampScale+"%";applyOverlayStyle();});
+acdInitSignature();
 
 /* ---------- mulai ---------- */
 buildToggles();syncSettingsUI();renderGallery();layoutView();renderStudio();
