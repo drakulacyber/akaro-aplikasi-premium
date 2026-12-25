@@ -35,7 +35,7 @@ public class FileServeProvider extends ContentProvider {
         String name = seg.get(1);
         if (name.contains("/") || name.contains("..")) return null;
         boolean ok = ("updates".equals(dir) && name.endsWith(".apk"))
-                || (("photos".equals(dir) || "shared".equals(dir)) && name.endsWith(".jpg"));
+                || (("photos".equals(dir) || "shared".equals(dir) || "session".equals(dir)) && name.endsWith(".jpg"));
         if (!ok) return null;
         File d = new File(getContext().getCacheDir(), dir);
         if (!d.exists()) d.mkdirs();

@@ -71,7 +71,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * GPS Map Akaro v1.5.3 — foto bukti paket kurir, lokasi opsional.
+ * GPS Map Akaro v1.6.0 — foto bukti paket kurir, lokasi opsional.
  *
  * Lokasi NONAKTIF secara bawaan: membuka aplikasi tidak meminta izin
  * dan tidak mencari GPS. Sakelar "Aktifkan Lokasi" menyalakannya hanya
@@ -161,6 +161,24 @@ public class MainActivity extends Activity implements LocationListener {
     private final long[] photoMillis = new long[2];
     private final String[] photoSource = {"", ""};
 
+    private int templateMode = 0; // 0=Pro, 1=Minimalis, 2=Compact
+    private boolean overlayTop = false;
+    private float overlayAlpha = 88f;
+    private boolean coordDms = false;
+    private boolean cutoutEnabled = true;
+    private float cutStrength = 60f;
+    private float paketRotate = 0f; // derajat -30..30
+    private float paketSkew = 0f;   // perspektif -30..30
+    private EditText catatanInput, instansiInput;
+    private final Button[] templateButtons = new Button[3];
+    private LinearLayout sessionBox;
+    private Bitmap mapTile;
+    private String mapTileKey = "";
+    private Bitmap cutMask;
+    private String cutMaskKey = "";
+    private double gpsAltitude = Double.NaN;
+    private float gpsBearing = -1f;
+    private double lastGeocodeLat = 999, lastGeocodeLng = 999;
     private boolean hasFix = false;
     private double gpsLat, gpsLng;
     private float gpsAccuracy = 0;
@@ -185,6 +203,14 @@ public class MainActivity extends Activity implements LocationListener {
         paketOpacity = OverlayText.clamp(prefs.getFloat("paket_opacity", 100f), 60f, 100f);
         paketBlend = OverlayText.clamp(prefs.getFloat("paket_blend", 70f), 0f, 100f);
         locationEnabled = prefs.getBoolean("location_enabled", false);
+        templateMode = Math.max(0, Math.min(2, prefs.getInt("template_mode", 0)));
+        overlayTop = prefs.getBoolean("overlay_top", false);
+        overlayAlpha = OverlayText.clamp(prefs.getFloat("overlay_alpha", 88f), 40f, 100f);
+        coordDms = prefs.getBoolean("coord_dms", false);
+        cutoutEnabled = prefs.getBoolean("cutout_enabled", true);
+        cutStrength = OverlayText.clamp(prefs.getFloat("cut_strength", 60f), 35f, 85f);
+        paketRotate = OverlayText.clamp(prefs.getFloat("paket_rotate", 0f), -30f, 30f);
+        paketSkew = OverlayText.clamp(prefs.getFloat("paket_skew", 0f), -30f, 30f);
         // --- Kerangka blueprint: top bar ringkas, pratinjau besar tetap,
         // panel berganti di bawahnya, Simpan/Bagikan, nav bawah tetap. ---
         LinearLayout outer = new LinearLayout(this);
@@ -211,7 +237,7 @@ public class MainActivity extends Activity implements LocationListener {
         appTitle.setTypeface(Typeface.create("serif", Typeface.BOLD));
         appTitle.setLetterSpacing(0.12f);
         titleCol.addView(appTitle);
-        TextView appVer = Ui.label(this, "v1.5.3 · AKARO CYBER", 9, Ui.MUTED);
+        TextView appVer = Ui.label(this, "v1.6.0 · AKARO CYBER", 9, Ui.MUTED);
         appVer.setGravity(Gravity.START);
         titleCol.addView(appVer);
         topBar.addView(titleCol);
@@ -364,6 +390,15 @@ public class MainActivity extends Activity implements LocationListener {
         Button resetBtn = fullButton(Ui.ghostButton(this, "Pakai GPS Asli Lagi", 14));
         resetBtn.setOnClickListener(v -> pakaiGpsAsliLagi());
         lokasiFields.addView(resetBtn);
+        Button dmsBtn = fullButton(Ui.ghostButton(this,
+                coordDms ? "Koordinat: DMS (derajat-menit-detik)" : "Koordinat: DD (desimal)", 14));
+        dmsBtn.setOnClickListener(v -> {
+            coordDms = !coordDms;
+            dmsBtn.setText(coordDms ? "Koordinat: DMS (derajat-menit-detik)"
+                    : "Koordinat: DD (desimal)");
+            persistFields(); schedulePreview();
+        });
+        lokasiFields.addView(dmsBtn);
         TextView note = Ui.label(this,
                 "Mengedit alamat/koordinat manual ditandai \"LOKASI DIEDIT MANUAL\" pada foto. "
                         + "Tombol di atas mengembalikan alamat/koordinat ke hasil GPS asli.",
@@ -393,6 +428,30 @@ public class MainActivity extends Activity implements LocationListener {
         // terpotong Simpan di bawah panel gulir.
         fotoCard.addView(fotoActRow);
         fotoCard.addView(slotRow);
+        LinearLayout geoRow = Ui.row(this);
+        Button geoLoc = Ui.goldButton(this, "Kamera GeoCam Lokasi", 12);
+        geoLoc.setOnClickListener(v -> bukaGeoCam(SLOT_LOKASI));
+        Button geoPkg = Ui.ghostButton(this, "Kamera GeoCam Paket", 12);
+        geoPkg.setOnClickListener(v -> bukaGeoCam(SLOT_PAKET));
+        geoRow.addView(geoLoc); geoRow.addView(geoPkg);
+        fotoCard.addView(geoRow);
+        TextView geoNote = Ui.label(this,
+                "Kamera GeoCam: pratinjau langsung, flash, grid, rasio, zoom. "
+                        + "Tombol Kamera di kartu memakai kamera bawaan HP.",
+                11, Ui.MUTED);
+        geoNote.setGravity(Gravity.START);
+        geoNote.setPadding(0, Ui.dp(this, 4), 0, 0);
+        fotoCard.addView(geoNote);
+        TextView sessTitle = Ui.label(this, "GALERI SESI (HASIL SIMPAN/BAGIKAN)", 12, Ui.GOLD);
+        sessTitle.setGravity(Gravity.START);
+        sessTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        sessTitle.setLetterSpacing(0.12f);
+        sessTitle.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 4));
+        fotoCard.addView(sessTitle);
+        sessionBox = new LinearLayout(this);
+        sessionBox.setOrientation(LinearLayout.VERTICAL);
+        fotoCard.addView(sessionBox);
+        refreshSessionGallery();
         LinearLayout aturCard = Ui.card(this);
         aturCard.addView(panelTitle(R.drawable.ic_tune, "Atur Paket"));
         TextView layoutNote = Ui.label(this, "Susunan gabungan 2 foto:", 12, Ui.MUTED);
@@ -472,6 +531,65 @@ public class MainActivity extends Activity implements LocationListener {
         dragNote.setGravity(Gravity.START);
         dragNote.setPadding(0, Ui.dp(this, 6), 0, 0);
         aturCard.addView(dragNote);
+        TextView tplTitle = Ui.label(this, "TEMPLATE OVERLAY GEOCAM", 12, Ui.GOLD);
+        tplTitle.setGravity(Gravity.START);
+        tplTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        tplTitle.setLetterSpacing(0.14f);
+        tplTitle.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 2));
+        aturCard.addView(tplTitle);
+        LinearLayout tplRow = Ui.row(this);
+        String[] tplNames = {"Pro", "Minimalis", "Compact"};
+        for (int i = 0; i < 3; i++) {
+            final int t = i;
+            Button b = Ui.ghostButton(this, tplNames[i], 13);
+            b.setOnClickListener(v -> {
+                templateMode = t; refreshTemplateButtons(); persistFields(); schedulePreview();
+            });
+            templateButtons[i] = b; tplRow.addView(b);
+        }
+        aturCard.addView(tplRow);
+        LinearLayout posRow = Ui.row(this);
+        Button posBawah = Ui.ghostButton(this, "Overlay Bawah", 13);
+        posBawah.setOnClickListener(v -> { overlayTop = false; persistFields(); schedulePreview(); });
+        Button posAtas = Ui.ghostButton(this, "Overlay Atas", 13);
+        posAtas.setOnClickListener(v -> { overlayTop = true; persistFields(); schedulePreview(); });
+        posRow.addView(posBawah); posRow.addView(posAtas);
+        aturCard.addView(posRow);
+        paketSlider(aturCard, "Transparansi kartu overlay", 40, 100, overlayAlpha,
+                val -> { overlayAlpha = val; });
+        TextView cutTitle = Ui.label(this, "PAKET MENYATU SEPERTI ASLI", 12, Ui.GOLD);
+        cutTitle.setGravity(Gravity.START);
+        cutTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        cutTitle.setLetterSpacing(0.14f);
+        cutTitle.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 2));
+        aturCard.addView(cutTitle);
+        Switch cutSwitch = new Switch(this);
+        cutSwitch.setText("Potong objek paket + tangan (tanpa kotak)");
+        cutSwitch.setTextSize(14);
+        cutSwitch.setTextColor(Ui.CREAM);
+        cutSwitch.setMinHeight(Ui.dp(this, 44));
+        cutSwitch.setChecked(cutoutEnabled);
+        Ui.styleSwitch(cutSwitch);
+        cutSwitch.setOnCheckedChangeListener((btn, checked) -> {
+            cutoutEnabled = checked; persistFields(); schedulePreview();
+        });
+        aturCard.addView(cutSwitch);
+        paketSlider(aturCard, "Kekuatan potong latar paket", 35, 85, cutStrength,
+                val -> { cutStrength = val; });
+        paketSlider(aturCard, "Putar paket (derajat)", -30, 30, paketRotate,
+                val -> { paketRotate = val; });
+        paketSlider(aturCard, "Miring perspektif paket", -30, 30, paketSkew,
+                val -> { paketSkew = val; });
+        TextView cutNote = Ui.label(this,
+                "Foto paket dipotong mengikuti bentuk paket dan tangan, tepi "
+                        + "dihaluskan, bayangan dan warna diselaraskan dengan foto "
+                        + "lokasi. Bila latar foto paket rumit, turunkan kekuatan "
+                        + "potong; bila sisa latar masih terlihat, naikkan.",
+                11, Ui.MUTED);
+        cutNote.setGravity(Gravity.START);
+        cutNote.setPadding(0, Ui.dp(this, 4), 0, 0);
+        aturCard.addView(cutNote);
+        refreshTemplateButtons();
         syncPaketControls();
 
         // --- 3. Paket ---
@@ -494,6 +612,10 @@ public class MainActivity extends Activity implements LocationListener {
         }
         paketCard.addView(chipRow1);
         paketCard.addView(chipRow2);
+        catatanInput = field(paketCard, "Catatan petugas (opsional)",
+                prefs.getString("catatan", ""));
+        instansiInput = field(paketCard, "Logo instansi / nama tim (opsional)",
+                prefs.getString("instansi", ""));
 
         // --- 4. Tampilan font hasil ---
         LinearLayout fontCard = Ui.card(this);
@@ -572,7 +694,7 @@ public class MainActivity extends Activity implements LocationListener {
         LinearLayout updateCard = Ui.card(this);
         updateCard.addView(panelTitle(R.drawable.ic_refresh, "Update"));
         TextView updNote = Ui.label(this,
-                "Periksa versi terbaru GPS Map Akaro v1.5.3. Update dipasang menimpa, "
+                "Periksa versi terbaru GPS Map Akaro v1.6.0. Update dipasang menimpa, "
                         + "data lama tetap terjaga, jangan uninstall. Lokasi nonaktif "
                         + "secara bawaan; overlay jujur: GPS asli ditandai akurasinya, "
                         + "edit manual ditandai jelas, jam tidak bisa diubah.",
@@ -645,7 +767,7 @@ public class MainActivity extends Activity implements LocationListener {
             @Override public void afterTextChanged(Editable s) { schedulePreview(); }
         };
         for (EditText e : new EditText[]{judulInput, alamatInput, latInput, lngInput,
-                namaInput, ruteInput, statusInput}) {
+                namaInput, ruteInput, statusInput, catatanInput, instansiInput}) {
             e.addTextChangedListener(watcher);
         }
         refreshSlotStatus();
@@ -918,6 +1040,7 @@ public class MainActivity extends Activity implements LocationListener {
         photos[slot] = null;
         photoMillis[slot] = 0;
         photoSource[slot] = "";
+        cutMaskKey = "";
         refreshSlotStatus();
         if (photos[SLOT_LOKASI] == null && photos[SLOT_PAKET] == null) {
             infoView.setText("Belum ada foto. Isi Foto Lokasi dan Foto Paket. Lokasi bisa diaktifkan bila perlu.");
@@ -939,6 +1062,7 @@ public class MainActivity extends Activity implements LocationListener {
         String s = photoSource[SLOT_LOKASI];
         photoSource[SLOT_LOKASI] = photoSource[SLOT_PAKET];
         photoSource[SLOT_PAKET] = s;
+        cutMaskKey = "";
         refreshSlotStatus();
         schedulePreview();
     }
@@ -1155,7 +1279,8 @@ public class MainActivity extends Activity implements LocationListener {
             } else if (hasFix) {
                 gpsChipView.setText("\u25CF GPS Aktif"
                         + (gpsAccuracy > 0 ? " \u00B1" + Math.round(gpsAccuracy) + " m" : ""));
-                gpsChipView.setTextColor(Ui.CYAN);
+                gpsChipView.setTextColor(gpsAccuracy <= 0 || gpsAccuracy <= 15
+                        ? 0xFF7BE495 : gpsAccuracy <= 40 ? 0xFFF3D27A : 0xFFFF8A7A);
                 gpsChipView.setBackground(Ui.panel(this, Ui.CARD2, Ui.CARD, 14,
                         android.graphics.Color.argb(90, 34, 211, 238), 1));
             } else {
@@ -1224,12 +1349,10 @@ public class MainActivity extends Activity implements LocationListener {
             if (netOn) locationManager.requestLocationUpdates(
                     LocationManager.NETWORK_PROVIDER, 1000, 0, this, Looper.getMainLooper());
             handler.postDelayed(() -> {
-                if (locating) {
-                    stopLocating();
-                    lokasiView.setText(hasFix
-                            ? lokasiRingkas()
-                            : "GPS belum dapat sinyal. Coba lagi di tempat terbuka, "
-                                    + "atau isi alamat manual (ditandai edit manual).");
+                if (locating && !hasFix) {
+                    lokasiView.setText("GPS belum dapat sinyal. Coba lagi di tempat terbuka, "
+                            + "atau isi alamat manual (ditandai edit manual). "
+                            + "Pencarian tetap berjalan selama sakelar menyala.");
                 }
             }, 30000);
         } catch (SecurityException e) {
@@ -1249,8 +1372,49 @@ public class MainActivity extends Activity implements LocationListener {
     }
 
     private String lokasiRingkas() {
-        return "GPS: " + OverlayText.formatCoord(gpsLat) + ", " + OverlayText.formatCoord(gpsLng)
-                + (gpsAccuracy > 0 ? "  ·  ±" + Math.round(gpsAccuracy) + " m" : "");
+        StringBuilder sb = new StringBuilder("GPS: ");
+        sb.append(OverlayText.formatCoord(gpsLat)).append(", ")
+                .append(OverlayText.formatCoord(gpsLng));
+        if (gpsAccuracy > 0) sb.append("  ·  ±").append(Math.round(gpsAccuracy)).append(" m");
+        if (!Double.isNaN(gpsAltitude)) {
+            sb.append("  ·  Alt ").append(Math.round(gpsAltitude)).append(" m");
+        }
+        if (gpsBearing >= 0) {
+            sb.append("  ·  Kompas ").append(Math.round(gpsBearing)).append("°");
+        }
+        if (!gpsAddress.isEmpty()) sb.append("\n").append(gpsAddress);
+        return sb.toString();
+    }
+
+    /** Ubin peta OpenStreetMap untuk mini-map overlay; gagal = peta grafis. */
+    private void fetchMapTile(final double lat, final double lng) {
+        int z = 16;
+        double n = Math.pow(2, z);
+        int tx = (int) Math.floor((lng + 180.0) / 360.0 * n);
+        double latRad = Math.toRadians(lat);
+        int ty = (int) Math.floor((1.0 - Math.log(Math.tan(latRad)
+                + 1.0 / Math.cos(latRad)) / Math.PI) / 2.0 * n);
+        final String key = z + "/" + tx + "/" + ty;
+        if (key.equals(mapTileKey)) return;
+        mapTileKey = key;
+        new Thread(() -> {
+            try {
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
+                        new java.net.URL("https://tile.openstreetmap.org/" + key + ".png")
+                                .openConnection();
+                conn.setConnectTimeout(6000);
+                conn.setReadTimeout(6000);
+                conn.setRequestProperty("User-Agent", "GPSMapAkaro/1.6.0 (Android)");
+                try (InputStream in = conn.getInputStream()) {
+                    Bitmap bmp = BitmapFactory.decodeStream(in);
+                    if (bmp != null) {
+                        handler.post(() -> { mapTile = bmp; schedulePreview(); });
+                    }
+                }
+            } catch (Exception ignored) {
+                // Tanpa internet: overlay memakai peta grafis cadangan.
+            }
+        }).start();
     }
 
     /** Kembalikan alamat/koordinat ke hasil GPS asli (menghapus edit manual). */
@@ -1279,12 +1443,20 @@ public class MainActivity extends Activity implements LocationListener {
         gpsLat = loc.getLatitude();
         gpsLng = loc.getLongitude();
         gpsAccuracy = loc.hasAccuracy() ? loc.getAccuracy() : 0;
+        gpsAltitude = loc.hasAltitude() ? loc.getAltitude() : Double.NaN;
+        gpsBearing = loc.hasBearing() ? loc.getBearing() : -1f;
         latInput.setText(OverlayText.formatCoord(gpsLat));
         lngInput.setText(OverlayText.formatCoord(gpsLng));
-        lokasiView.setText(lokasiRingkas() + "  ·  mencari alamat…");
+        lokasiView.setText(lokasiRingkas());
         refreshLocationUi();
-        if (gpsAccuracy > 0 && gpsAccuracy <= 25) stopLocating();
-        geocode(gpsLat, gpsLng);
+        // Watch real-time selama sakelar menyala (berhenti saat dimatikan
+        // atau aplikasi dijeda). Alamat dicari ulang hanya bila bergeser.
+        if (Math.abs(gpsLat - lastGeocodeLat) > 0.0003
+                || Math.abs(gpsLng - lastGeocodeLng) > 0.0003) {
+            lastGeocodeLat = gpsLat; lastGeocodeLng = gpsLng;
+            geocode(gpsLat, gpsLng);
+        }
+        fetchMapTile(gpsLat, gpsLng);
         schedulePreview();
     }
 
@@ -1369,6 +1541,7 @@ public class MainActivity extends Activity implements LocationListener {
         photos[slot] = bmp;
         photoMillis[slot] = millis;
         photoSource[slot] = source;
+        cutMaskKey = "";
         refreshSlotStatus();
         schedulePreview();
     }
@@ -1651,7 +1824,10 @@ public class MainActivity extends Activity implements LocationListener {
                 photos[SLOT_LOKASI] != null, photos[SLOT_PAKET] != null);
         long when = primary >= 0 && photoMillis[primary] > 0
                 ? photoMillis[primary] : System.currentTimeMillis();
-        String jam = new SimpleDateFormat("HH:mm", Locale.US).format(new Date(when));
+        SimpleDateFormat jamFmt = new SimpleDateFormat("HH:mm", Locale.US);
+        String jam = jamFmt.format(new Date(when));
+        String zona = new SimpleDateFormat("z", Locale.US).format(new Date(when));
+        if (java.util.TimeZone.getDefault().getRawOffset() == 8 * 3600 * 1000) zona = "WITA";
         String tanggal = new SimpleDateFormat("EEEE, dd/MM/yyyy", new Locale("id", "ID"))
                 .format(new Date(when));
         String judul = locationEnabled
@@ -1661,16 +1837,44 @@ public class MainActivity extends Activity implements LocationListener {
         String alamat = locationEnabled ? alamatInput.getText().toString().trim() : "";
         String coord = locationEnabled ? OverlayText.coordLine(latInput.getText().toString(),
                 lngInput.getText().toString(), edited, gpsAccuracy) : "";
+        if (coordDms && locationEnabled) {
+            double la = OverlayText.parseCoord(latInput.getText().toString(), true);
+            double ln = OverlayText.parseCoord(lngInput.getText().toString(), false);
+            if (!Double.isNaN(la) && !Double.isNaN(ln)) {
+                coord = dms(la, true) + "  " + dms(ln, false)
+                        + (gpsAccuracy > 0 && !edited
+                        ? "  ·  ±" + Math.round(gpsAccuracy) + " m" : "");
+            }
+        }
+        if (locationEnabled && hasFix && !edited) {
+            StringBuilder extra = new StringBuilder();
+            if (!Double.isNaN(gpsAltitude)) {
+                extra.append("Alt ").append(Math.round(gpsAltitude)).append(" m");
+            }
+            if (gpsBearing >= 0) {
+                if (extra.length() > 0) extra.append("  ·  ");
+                extra.append("Kompas ").append(Math.round(gpsBearing)).append("°");
+            }
+            if (extra.length() > 0) {
+                coord = coord.isEmpty() ? extra.toString() : coord + "  ·  " + extra;
+            }
+        }
         List<String[]> meta = new ArrayList<>();
         addMeta(meta, "Nama", namaInput.getText().toString());
         addMeta(meta, "Rute", ruteInput.getText().toString());
         addMeta(meta, "Status", statusInput.getText().toString());
+        if (catatanInput != null) addMeta(meta, "Catatan", catatanInput.getText().toString());
+        if (instansiInput != null) addMeta(meta, "Instansi", instansiInput.getText().toString());
 
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         float pad = 3.4f * u;
         float f = u * fontScale * 0.62f; // overlay ringkas: foto tetap dominan
-        float innerW = w - pad * 2;
+        boolean showMap = templateMode == 0 && locationEnabled
+                && !Double.isNaN(OverlayText.parseCoord(latInput.getText().toString(), true))
+                && !Double.isNaN(OverlayText.parseCoord(lngInput.getText().toString(), false));
+        float mapW = showMap ? w * 0.26f : 0f;
+        float innerW = w - pad * 2 - (showMap ? mapW + pad * 0.7f : 0f);
         paint.setTextSize(3.9f * f);
         List<String> alamatLines = alamat.isEmpty() ? new ArrayList<>()
                 : wrap(paint, alamat, innerW, 3);
@@ -1686,7 +1890,8 @@ public class MainActivity extends Activity implements LocationListener {
         float coordH = coord.isEmpty() ? 0 : 5.0f * f;
         float metaH = metaLines.isEmpty() ? 0 : metaLines.size() * 5.0f * f + 2.5f * f;
         float footH = 5.6f * f;
-        float panelH = pad + titleH + dateH + addrH + coordH + metaH + footH + pad * 0.6f;
+        float panelH = templateMode == 0
+                ? pad + titleH + dateH + addrH + coordH + metaH + footH + pad * 0.6f : 0f;
         int h = photoH + Math.round(panelH);
 
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -1717,11 +1922,10 @@ public class MainActivity extends Activity implements LocationListener {
                 lastInsetNorm = new float[]{inset.left / w, inset.top / h,
                         inset.right / w, inset.bottom / h, (float) photoH / h};
             }
-            // Menyatu alami: tanpa bingkai/garis kuning, tanpa label di
-            // atas sisipan. Filter menyatu menyamakan kecerahan, kontras,
-            // saturasi, dan suhu warna sisipan dengan area foto lokasi di
-            // sekitarnya (statistik warna latar), tepi di-feather lebar dan
-            // halus plus halo lembut supaya hasil tidak seperti ditempel.
+            // Menyatu seperti asli: paket+tangan dipotong mengikuti bentuk
+            // objek (bukan kotak), tepi feather, bayangan jatuh lembut,
+            // warna diselaraskan dengan foto lokasi, bisa diputar dan
+            // dimiringkan mengikuti scene. Tanpa bingkai/label di atasnya.
             float radius = 4.5f * u;
             float blendK = paketBlend / 100f;
             float feather = Math.max(3.5f * u,
@@ -1735,50 +1939,64 @@ public class MainActivity extends Activity implements LocationListener {
                 insetPaint.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(
                         OverlayText.harmonizeMatrix(bg, fg, blendK))));
             }
-            Paint softShadow = new Paint(Paint.ANTI_ALIAS_FLAG);
-            softShadow.setColor(Color.argb(34, 0, 0, 0));
-            softShadow.setMaskFilter(new BlurMaskFilter(
-                    feather * 1.25f, BlurMaskFilter.Blur.NORMAL));
-            c.drawRoundRect(new RectF(inset.left + feather * 0.3f,
-                    inset.top + feather * 0.45f, inset.right - feather * 0.15f,
-                    inset.bottom - feather * 0.05f), radius, radius, softShadow);
-            // Halo lembut: salinan sisipan sedikit lebih besar dan sangat
-            // transparan di belakang, menjembatani warna tepi ke latar.
-            if (blendK > 0f) {
-                float halo = feather * 0.85f;
-                RectF haloRect = new RectF(inset.left - halo, inset.top - halo,
-                        inset.right + halo, inset.bottom + halo);
-                Paint haloLayer = new Paint(Paint.ANTI_ALIAS_FLAG);
-                haloLayer.setAlpha(Math.round(
-                        paketOpacity * blendK * 0.42f * 255f / 100f));
-                int hl = c.saveLayer(haloRect.left - feather * 1.7f,
-                        haloRect.top - feather * 1.7f,
-                        haloRect.right + feather * 1.7f,
-                        haloRect.bottom + feather * 1.7f, haloLayer);
-                drawCover(c, photos[SLOT_PAKET], haloRect, insetPaint);
-                Paint haloMask = new Paint(Paint.ANTI_ALIAS_FLAG);
-                haloMask.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-                haloMask.setMaskFilter(new BlurMaskFilter(
-                        feather * 1.5f, BlurMaskFilter.Blur.NORMAL));
-                c.drawRoundRect(new RectF(haloRect.left + feather * 0.7f,
-                        haloRect.top + feather * 0.7f,
-                        haloRect.right - feather * 0.7f,
-                        haloRect.bottom - feather * 0.7f),
-                        radius + halo, radius + halo, haloMask);
-                c.restoreToCount(hl);
+            Bitmap mask = cutoutEnabled ? cutoutMask(photos[SLOT_PAKET], inset) : null;
+            int save = c.save();
+            c.rotate(paketRotate, inset.centerX(), inset.centerY());
+            if (paketSkew != 0f) {
+                Matrix persp = new Matrix();
+                float sk = paketSkew / 100f * inset.height() * 0.35f;
+                persp.setPolyToPoly(
+                        new float[]{inset.left, inset.top, inset.right, inset.top,
+                                inset.right, inset.bottom, inset.left, inset.bottom},
+                        0,
+                        new float[]{inset.left + sk, inset.top, inset.right - sk, inset.top,
+                                inset.right, inset.bottom, inset.left, inset.bottom},
+                        0, 4);
+                c.concat(persp);
+            }
+            // Bayangan jatuh mengikuti bentuk objek.
+            Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG
+                    | Paint.FILTER_BITMAP_FLAG);
+            shadowPaint.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(
+                    new float[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                            0, 0, 0, 0, 0, 0, 0, 0, 0.32f, 0})));
+            shadowPaint.setMaskFilter(new BlurMaskFilter(
+                    feather * 0.9f, BlurMaskFilter.Blur.NORMAL));
+            RectF shadowRect = new RectF(inset.left + feather * 0.35f,
+                    inset.top + feather * 0.55f, inset.right + feather * 0.35f,
+                    inset.bottom + feather * 0.55f);
+            if (mask != null) {
+                c.drawBitmap(mask, null, shadowRect, shadowPaint);
+            } else {
+                Paint softShadow = new Paint(Paint.ANTI_ALIAS_FLAG);
+                softShadow.setColor(Color.argb(34, 0, 0, 0));
+                softShadow.setMaskFilter(new BlurMaskFilter(
+                        feather * 1.25f, BlurMaskFilter.Blur.NORMAL));
+                c.drawRoundRect(shadowRect, radius, radius, softShadow);
             }
             Paint layerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             layerPaint.setAlpha(Math.round(paketOpacity * 255f / 100f));
-            int layer = c.saveLayer(inset.left - feather, inset.top - feather,
-                    inset.right + feather, inset.bottom + feather, layerPaint);
+            int layer = c.saveLayer(inset.left - feather * 1.6f,
+                    inset.top - feather * 1.6f, inset.right + feather * 1.6f,
+                    inset.bottom + feather * 1.6f, layerPaint);
             drawCover(c, photos[SLOT_PAKET], inset, insetPaint);
-            Paint featherMask = new Paint(Paint.ANTI_ALIAS_FLAG);
+            Paint featherMask = new Paint(Paint.ANTI_ALIAS_FLAG
+                    | Paint.FILTER_BITMAP_FLAG);
             featherMask.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-            featherMask.setMaskFilter(new BlurMaskFilter(feather, BlurMaskFilter.Blur.NORMAL));
-            c.drawRoundRect(new RectF(inset.left + feather * 0.45f,
-                    inset.top + feather * 0.45f, inset.right - feather * 0.45f,
-                    inset.bottom - feather * 0.45f), radius, radius, featherMask);
+            if (mask != null) {
+                featherMask.setMaskFilter(new BlurMaskFilter(
+                        Math.max(1.2f * u, feather * 0.28f),
+                        BlurMaskFilter.Blur.NORMAL));
+                c.drawBitmap(mask, null, inset, featherMask);
+            } else {
+                featherMask.setMaskFilter(new BlurMaskFilter(feather,
+                        BlurMaskFilter.Blur.NORMAL));
+                c.drawRoundRect(new RectF(inset.left + feather * 0.45f,
+                        inset.top + feather * 0.45f, inset.right - feather * 0.45f,
+                        inset.bottom - feather * 0.45f), radius, radius, featherMask);
+            }
             c.restoreToCount(layer);
+            c.restoreToCount(save);
         } else if (both && layoutMode == 2) {
             drawCover(c, photos[SLOT_LOKASI], new RectF(0, 0, w, stackTopH), photoPaint);
             drawCover(c, photos[SLOT_PAKET], new RectF(0, stackTopH, w, photoH), photoPaint);
@@ -1804,12 +2022,24 @@ public class MainActivity extends Activity implements LocationListener {
                     3.2f * u, 3.2f * u, f);
         }
 
+        // Template Minimalis/Compact: kartu tembus pandang di atas foto.
+        if (templateMode != 0) {
+            drawFloatingOverlay(c, w, photoH, u, f, judul, jam, zona, tanggal,
+                    alamat, coord, meta, edited, locationEnabled);
+            return out;
+        }
         // Panel overlay
         float top = photoH;
         Paint panelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         panelPaint.setShader(new LinearGradient(0, top, 0, h,
                 Ui.CARD2, Ui.INK, Shader.TileMode.CLAMP));
+        panelPaint.setAlpha(Math.round(overlayAlpha * 255f / 100f));
         c.drawRect(0, top, w, h, panelPaint);
+        if (showMap) {
+            float mx = w - pad - mapW, my = top + pad * 0.8f;
+            float mh = h - my - pad * 0.8f;
+            drawMiniMap(c, new RectF(mx, my, mx + mapW, my + mh), u);
+        }
         paint.setColor(Ui.GOLD);
         c.drawRect(0, top, w, top + 0.45f * u, paint);
 
@@ -1835,7 +2065,7 @@ public class MainActivity extends Activity implements LocationListener {
         paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         paint.setTextSize(4.3f * f);
         paint.setColor(fontColor());
-        c.drawText(tanggal, pad, y + 4.3f * f, paint);
+        c.drawText(tanggal + "  ·  " + zona, pad, y + 4.3f * f, paint);
         y += dateH;
 
         paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
@@ -1903,6 +2133,394 @@ public class MainActivity extends Activity implements LocationListener {
         String mark = "GPS Map Akaro ◆";
         c.drawText(mark, w - pad - paint.measureText(mark), pill.centerY() + 0.95f * f, paint);
         return out;
+    }
+
+    private String dms(double v, boolean lat) {
+        String hemi = lat ? (v >= 0 ? "LU" : "LS") : (v >= 0 ? "BT" : "BB");
+        double a = Math.abs(v);
+        int d = (int) a;
+        double mFull = (a - d) * 60.0;
+        int m = (int) mFull;
+        double sec = (mFull - m) * 60.0;
+        return String.format(Locale.US, "%d°%02d'%04.1f\" %s", d, m, sec, hemi);
+    }
+
+    private void refreshTemplateButtons() {
+        for (int i = 0; i < templateButtons.length; i++) {
+            if (templateButtons[i] == null) continue;
+            boolean selected = i == templateMode;
+            templateButtons[i].setBackground(selected
+                    ? Ui.goldButtonBg(this) : Ui.ghostButtonBg(this));
+            templateButtons[i].setTextColor(selected ? Ui.DARK_ON_GOLD : Ui.GOLD_LIGHT);
+        }
+    }
+
+    private void bukaGeoCam(int slot) {
+        try {
+            Intent intent = new Intent(this, GeoCamActivity.class);
+            intent.putExtra("slot", slot);
+            intent.putExtra("slotNama", SLOT_NAMA[slot]);
+            startActivityForResult(intent,
+                    slot == SLOT_LOKASI ? REQ_CAMERA_LOKASI : REQ_CAMERA_PAKET);
+        } catch (Exception e) {
+            toast("Kamera GeoCam tidak dapat dibuka: " + e.getMessage()
+                    + ". Pakai tombol Kamera biasa.");
+        }
+    }
+
+    /** Galeri sesi: hasil simpan/bagikan terakhir di folder cache/session. */
+    private void refreshSessionGallery() {
+        if (sessionBox == null) return;
+        sessionBox.removeAllViews();
+        File dir = new File(getCacheDir(), "session");
+        File[] files = dir.isDirectory() ? dir.listFiles() : null;
+        if (files == null || files.length == 0) {
+            TextView empty = Ui.label(this,
+                    "Belum ada hasil sesi ini. Simpan atau Bagikan foto, "
+                            + "hasilnya tampil di sini dengan status EXIF.",
+                    11, Ui.MUTED);
+            empty.setGravity(Gravity.START);
+            sessionBox.addView(empty);
+            return;
+        }
+        java.util.Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+        int shown = 0;
+        for (File file : files) {
+            if (shown >= 8 || !file.getName().endsWith(".jpg")) continue;
+            shown++;
+            LinearLayout row = Ui.row(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setBackground(Ui.panel(this, Ui.CARD2, Ui.CARD, 14, Ui.LINE, 1));
+            row.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
+            ImageView thumb = new ImageView(this);
+            thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inSampleSize = 8;
+            thumb.setImageBitmap(BitmapFactory.decodeFile(file.getAbsolutePath(), o));
+            row.addView(thumb, new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)));
+            String exifStatus = "EXIF: tanpa GPS";
+            try {
+                ExifInterface ex = new ExifInterface(file.getAbsolutePath());
+                float[] ll = new float[2];
+                if (ex.getLatLong(ll)) exifStatus = "EXIF GPS terverifikasi";
+            } catch (Exception ignored) { }
+            TextView info = Ui.label(this, file.getName() + "\n" + exifStatus
+                    + "  ·  " + Math.max(1, file.length() / 1024) + " KB", 11, Ui.CREAM);
+            info.setGravity(Gravity.START);
+            info.setPadding(Ui.dp(this, 10), 0, Ui.dp(this, 6), 0);
+            row.addView(info, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            final File f = file;
+            Button shareBtn = Ui.ghostButton(this, "Bagikan", 12);
+            shareBtn.setOnClickListener(v -> {
+                Uri uri = Uri.parse("content://" + AUTHORITY + "/session/" + f.getName());
+                Intent intent = new Intent(Intent.ACTION_SEND);
+                intent.setType("image/jpeg");
+                intent.putExtra(Intent.EXTRA_STREAM, uri);
+                intent.setClipData(ClipData.newRawUri("foto", uri));
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    startActivity(Intent.createChooser(intent, "Bagikan foto bukti"));
+                } catch (Exception e) {
+                    toast("Tidak ada aplikasi untuk membagikan foto.");
+                }
+            });
+            row.addView(shareBtn, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 44)));
+            Button delBtn = Ui.ghostButton(this, "Hapus", 12);
+            delBtn.setOnClickListener(v -> {
+                f.delete();
+                refreshSessionGallery();
+            });
+            row.addView(delBtn, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 44)));
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            rowLp.setMargins(0, Ui.dp(this, 3), 0, Ui.dp(this, 3));
+            sessionBox.addView(row, rowLp);
+        }
+    }
+
+    /** Mini-map overlay: ubin OSM bila ada, selain itu peta grafis + pin. */
+    private void drawMiniMap(Canvas c, RectF box, float u) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        int save = c.save();
+        Path clip = new Path();
+        clip.addRoundRect(box, 2.4f * u, 2.4f * u, Path.Direction.CW);
+        c.clipPath(clip);
+        if (mapTile != null) {
+            drawCover(c, mapTile, box, p);
+        } else {
+            p.setColor(0xFF1B2436);
+            c.drawRect(box, p);
+            p.setColor(0xFF2C3A55);
+            p.setStrokeWidth(0.7f * u);
+            for (int i = 1; i < 5; i++) {
+                float x = box.left + box.width() * i / 5f;
+                float y = box.top + box.height() * i / 5f;
+                c.drawLine(x, box.top, x, box.bottom, p);
+                c.drawLine(box.left, y, box.right, y, p);
+            }
+            p.setColor(0xFF3E5C48);
+            p.setStrokeWidth(2.2f * u);
+            c.drawLine(box.left, box.bottom - box.height() * 0.25f,
+                    box.right, box.top + box.height() * 0.3f, p);
+            p.setColor(0xFF8A6D2F);
+            c.drawLine(box.left + box.width() * 0.2f, box.bottom,
+                    box.right - box.width() * 0.25f, box.top, p);
+        }
+        float cx = box.centerX(), cy = box.centerY();
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(Color.argb(70, 34, 211, 238));
+        c.drawCircle(cx, cy, 3.2f * u, p);
+        p.setColor(0xFFF3D27A);
+        c.drawCircle(cx, cy - 1.6f * u, 1.7f * u, p);
+        Path pin = new Path();
+        pin.moveTo(cx - 1.5f * u, cy - 0.6f * u);
+        pin.lineTo(cx + 1.5f * u, cy - 0.6f * u);
+        pin.lineTo(cx, cy + 2.2f * u);
+        pin.close();
+        c.drawPath(pin, p);
+        p.setColor(Ui.INK);
+        c.drawCircle(cx, cy - 1.6f * u, 0.7f * u, p);
+        c.restoreToCount(save);
+        Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        stroke.setStyle(Paint.Style.STROKE);
+        stroke.setStrokeWidth(0.35f * u);
+        stroke.setColor(Ui.GOLD_DEEP);
+        c.drawRoundRect(box, 2.4f * u, 2.4f * u, stroke);
+    }
+
+    /** Kartu overlay Minimalis/Compact melayang di atas foto. */
+    private void drawFloatingOverlay(Canvas c, int w, int photoH, float u, float f,
+                                     String judul, String jam, String zona, String tanggal,
+                                     String alamat, String coord, List<String[]> meta,
+                                     boolean edited, boolean locOn) {
+        float pad = 3.4f * u;
+        boolean compact = templateMode == 2;
+        float cardW = compact ? w * 0.72f : w - pad * 2;
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        float innerW = cardW - pad * 1.6f;
+        paint.setTextSize(3.9f * f);
+        List<String> alamatLines = alamat.isEmpty() ? new ArrayList<>()
+                : wrap(paint, alamat, innerW, compact ? 2 : 3);
+        List<String> lines = new ArrayList<>();
+        lines.add(judul + "  ·  " + jam + " " + zona);
+        lines.add(tanggal);
+        lines.addAll(alamatLines);
+        if (!coord.isEmpty()) lines.add(coord);
+        if (!compact) {
+            for (String[] m : meta) lines.add(m[0] + ": " + m[1]);
+        } else if (!meta.isEmpty()) {
+            StringBuilder sb = new StringBuilder();
+            for (String[] m : meta) {
+                if (sb.length() > 0) sb.append("  ·  ");
+                sb.append(m[1]);
+            }
+            lines.add(sb.toString());
+        }
+        String badge = OverlayText.badgeFor(locOn, edited, gpsAccuracy);
+        float lineH = 5.0f * f;
+        float cardH = pad * 1.2f + lines.size() * lineH + 4.6f * u;
+        float left = pad;
+        float topY = overlayTop ? pad : photoH - cardH - pad;
+        RectF card = new RectF(left, topY, left + cardW, topY + cardH);
+        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bg.setColor(Color.argb(Math.round(overlayAlpha * 2.55f), 10, 10, 16));
+        c.drawRoundRect(card, 3f * u, 3f * u, bg);
+        Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        stroke.setStyle(Paint.Style.STROKE);
+        stroke.setStrokeWidth(0.35f * u);
+        stroke.setColor(Ui.GOLD_DEEP);
+        c.drawRoundRect(card, 3f * u, 3f * u, stroke);
+        float y = topY + pad * 0.6f;
+        for (int i = 0; i < lines.size(); i++) {
+            y += lineH;
+            paint.setTypeface(Typeface.create("sans-serif",
+                    i == 0 ? Typeface.BOLD : Typeface.NORMAL));
+            paint.setTextSize(i == 0 ? 4.4f * f : 3.8f * f);
+            paint.setColor(fontColor());
+            String line = lines.get(i);
+            float size = fitTextSize(paint, line, innerW, paint.getTextSize(), 2.6f * f);
+            paint.setTextSize(size);
+            c.drawText(line, left + pad * 0.8f, y - 1.1f * f, paint);
+        }
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        paint.setTextSize(Math.max(2.15f * f, 1.75f * u));
+        paint.setLetterSpacing(0.06f);
+        float badgeW = paint.measureText(badge) + 3.6f * u;
+        RectF pill = new RectF(left + pad * 0.8f, y + 0.8f * u,
+                left + pad * 0.8f + badgeW, y + 3.9f * u);
+        Paint pillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pillPaint.setColor(!locOn ? Color.argb(140, 74, 68, 88)
+                : edited ? Color.argb(150, 122, 52, 14)
+                : Color.argb(150, 16, 74, 44));
+        c.drawRoundRect(pill, 1.55f * u, 1.55f * u, pillPaint);
+        paint.setColor(!locOn ? Color.parseColor("#CFC8DE")
+                : edited ? Color.parseColor("#FFC79A")
+                : Color.parseColor("#A9E8C4"));
+        c.drawCircle(pill.left + 1.5f * u, pill.centerY(), 0.5f * u, paint);
+        c.drawText(badge, pill.left + 2.4f * u,
+                pill.centerY() + paint.getTextSize() * 0.36f, paint);
+        paint.setLetterSpacing(0f);
+    }
+
+    /**
+     * Mask potong objek paket+tangan: flood-fill latar dari tepi foto
+     * (palet warna tepi + kemiripan tetangga), area tengah dilindungi,
+     * hanya komponen terbesar yang dipertahankan, tepi dierosi tipis.
+     * Hasil mask alpha putih = objek, transparan = latar terbuang.
+     */
+    private Bitmap cutoutMask(Bitmap paket, RectF inset) {
+        String key = photoMillis[SLOT_PAKET] + "|" + Math.round(cutStrength)
+                + "|" + Math.round(inset.width() / Math.max(1f, inset.height()) * 20f)
+                + "|" + paket.getWidth() + "x" + paket.getHeight();
+        if (cutMask != null && key.equals(cutMaskKey)) return cutMask;
+        try {
+            Rect src = coverSrcRect(paket, inset.width(), inset.height());
+            Bitmap crop = Bitmap.createBitmap(paket, src.left, src.top,
+                    src.width(), src.height());
+            int mw = 560;
+            int mh = Math.max(1, Math.round(mw * (float) crop.getHeight() / crop.getWidth()));
+            Bitmap small = Bitmap.createScaledBitmap(crop, mw, mh, true);
+            if (crop != paket) crop.recycle();
+            int[] px = new int[mw * mh];
+            small.getPixels(px, 0, mw, 0, 0, mw, mh);
+            small.recycle();
+            // Palet warna tepi.
+            List<int[]> pal = new ArrayList<>();
+            for (int i = 0; i < mw; i += 4) {
+                addPalette(pal, px[i]);
+                addPalette(pal, px[(mh - 1) * mw + i]);
+            }
+            for (int j = 0; j < mh; j += 4) {
+                addPalette(pal, px[j * mw]);
+                addPalette(pal, px[j * mw + mw - 1]);
+            }
+            int td = Math.round(cutStrength);
+            int tn = Math.round(cutStrength * 0.75f);
+            boolean[] bg = new boolean[mw * mh];
+            int[] queue = new int[mw * mh];
+            int qh = 0, qt = 0;
+            for (int i = 0; i < mw; i++) {
+                qt = seedBg(px, pal, td, bg, queue, qt, i);
+                qt = seedBg(px, pal, td, bg, queue, qt, (mh - 1) * mw + i);
+            }
+            for (int j = 0; j < mh; j++) {
+                qt = seedBg(px, pal, td, bg, queue, qt, j * mw);
+                qt = seedBg(px, pal, td, bg, queue, qt, j * mw + mw - 1);
+            }
+            while (qh < qt) {
+                int cur = queue[qh++];
+                int cx = cur % mw, cy = cur / mw;
+                int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                for (int[] d : dirs) {
+                    int nx = cx + d[0], ny = cy + d[1];
+                    if (nx < 0 || ny < 0 || nx >= mw || ny >= mh) continue;
+                    int ni = ny * mw + nx;
+                    if (bg[ni]) continue;
+                    double ex = (nx - mw * 0.52) / (mw * 0.34);
+                    double ey = (ny - mh * 0.55) / (mh * 0.42);
+                    int lim = (ex * ex + ey * ey < 1.0) ? Math.round(td * 0.45f) : td;
+                    if (paletteDist(px[ni], pal) < lim
+                            && colorDist(px[ni], px[cur]) < tn) {
+                        bg[ni] = true;
+                        queue[qt++] = ni;
+                    }
+                }
+            }
+            // Komponen foreground terbesar saja.
+            int[] label = new int[mw * mh];
+            int bestLabel = 0, bestCount = 0, curLabel = 0;
+            for (int i = 0; i < mw * mh; i++) {
+                if (bg[i] || label[i] != 0) continue;
+                curLabel++;
+                int count = 0;
+                qh = 0; qt = 0;
+                queue[qt++] = i;
+                label[i] = curLabel;
+                while (qh < qt) {
+                    int cur = queue[qh++];
+                    count++;
+                    int cx = cur % mw, cy = cur / mw;
+                    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                    for (int[] d : dirs) {
+                        int nx = cx + d[0], ny = cy + d[1];
+                        if (nx < 0 || ny < 0 || nx >= mw || ny >= mh) continue;
+                        int ni = ny * mw + nx;
+                        if (!bg[ni] && label[ni] == 0) {
+                            label[ni] = curLabel;
+                            queue[qt++] = ni;
+                        }
+                    }
+                }
+                if (count > bestCount) { bestCount = count; bestLabel = curLabel; }
+            }
+            boolean[] keep = new boolean[mw * mh];
+            for (int i = 0; i < mw * mh; i++) keep[i] = label[i] == bestLabel;
+            // Erosi 2px membuang fringe warna latar di tepi objek.
+            for (int e = 0; e < 2; e++) {
+                boolean[] k2 = keep.clone();
+                for (int j = 0; j < mh; j++) {
+                    for (int i = 0; i < mw; i++) {
+                        if (!keep[j * mw + i]) continue;
+                        if ((i > 0 && !keep[j * mw + i - 1])
+                                || (i < mw - 1 && !keep[j * mw + i + 1])
+                                || (j > 0 && !keep[(j - 1) * mw + i])
+                                || (j < mh - 1 && !keep[(j + 1) * mw + i])) {
+                            k2[j * mw + i] = false;
+                        }
+                    }
+                }
+                keep = k2;
+            }
+            int[] alphaPx = new int[mw * mh];
+            for (int i = 0; i < mw * mh; i++) {
+                alphaPx[i] = keep[i] ? 0xFFFFFFFF : 0x00000000;
+            }
+            Bitmap mask = Bitmap.createBitmap(alphaPx, mw, mh, Bitmap.Config.ARGB_8888);
+            if (cutMask != null) cutMask.recycle();
+            cutMask = mask;
+            cutMaskKey = key;
+            return mask;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private int seedBg(int[] px, List<int[]> pal, int td, boolean[] bg,
+                       int[] queue, int qt, int idx) {
+        if (!bg[idx] && paletteDist(px[idx], pal) < td) {
+            bg[idx] = true;
+            queue[qt++] = idx;
+        }
+        return qt;
+    }
+
+    private void addPalette(List<int[]> pal, int color) {
+        int r = Color.red(color), g = Color.green(color), b = Color.blue(color);
+        for (int[] c : pal) {
+            if (Math.abs(c[0] - r) + Math.abs(c[1] - g) + Math.abs(c[2] - b) <= 70) return;
+        }
+        if (pal.size() < 40) pal.add(new int[]{r, g, b});
+    }
+
+    private int paletteDist(int color, List<int[]> pal) {
+        int r = Color.red(color), g = Color.green(color), b = Color.blue(color);
+        int best = Integer.MAX_VALUE;
+        for (int[] c : pal) {
+            int d = Math.abs(c[0] - r) + Math.abs(c[1] - g) + Math.abs(c[2] - b);
+            if (d < best) best = d;
+        }
+        return best;
+    }
+
+    private int colorDist(int a, int b) {
+        return Math.abs(Color.red(a) - Color.red(b))
+                + Math.abs(Color.green(a) - Color.green(b))
+                + Math.abs(Color.blue(a) - Color.blue(b));
     }
 
     /**
@@ -2110,6 +2728,11 @@ public class MainActivity extends Activity implements LocationListener {
             return;
         }
         persistFields();
+        // EXIF GPS hanya dari GPS sungguhan yang tidak diedit manual.
+        final boolean exifGps = locationEnabled && hasFix && !editedNow();
+        final double exifLat = gpsLat, exifLng = gpsLng, exifAlt = gpsAltitude;
+        final String exifDesc = (judulInput.getText().toString().trim() + " "
+                + alamat).trim();
         infoView.setText(share ? "Menyiapkan foto gabungan untuk dibagikan…"
                 : "Menyimpan foto gabungan ke galeri…");
         // Render di UI thread (membaca kolom teks + foto dengan aman),
@@ -2125,15 +2748,22 @@ public class MainActivity extends Activity implements LocationListener {
         new Thread(() -> {
             try {
                 Bitmap result = rendered;
+                String fileName = "GeoCam_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
+                        .format(new Date()) + ".jpg";
+                // Tulis ke file sesi dulu, tanam + verifikasi EXIF, baru
+                // salin ke galeri/bagikan supaya metadata ikut terbawa.
+                File sessDir = new File(getCacheDir(), "session");
+                if (!sessDir.exists()) sessDir.mkdirs();
+                File sessFile = new File(sessDir, fileName);
+                try (OutputStream os = new FileOutputStream(sessFile)) {
+                    result.compress(Bitmap.CompressFormat.JPEG, 95, os);
+                }
+                result.recycle();
+                boolean exifOk = writeExif(sessFile, exifGps, exifLat, exifLng,
+                        exifAlt, exifDesc);
+                handler.post(this::refreshSessionGallery);
                 if (share) {
-                    File dir = new File(getCacheDir(), "shared");
-                    if (!dir.exists()) dir.mkdirs();
-                    File f = new File(dir, "gpsmap-hasil.jpg");
-                    try (OutputStream os = new FileOutputStream(f)) {
-                        result.compress(Bitmap.CompressFormat.JPEG, 92, os);
-                    }
-                    result.recycle();
-                    Uri uri = Uri.parse("content://" + AUTHORITY + "/shared/gpsmap-hasil.jpg");
+                    Uri uri = Uri.parse("content://" + AUTHORITY + "/session/" + fileName);
                     handler.post(() -> {
                         Intent intent = new Intent(Intent.ACTION_SEND);
                         intent.setType("image/jpeg");
@@ -2142,14 +2772,15 @@ public class MainActivity extends Activity implements LocationListener {
                         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         try {
                             startActivity(Intent.createChooser(intent, "Bagikan foto bukti"));
-                            infoView.setText("Foto gabungan siap dibagikan.");
+                            infoView.setText("Foto siap dibagikan: " + fileName
+                                    + (exifOk ? " · EXIF GPS terverifikasi"
+                                    : " · tanpa EXIF GPS"));
                         } catch (Exception e) {
                             toast("Tidak ada aplikasi untuk membagikan foto.");
                         }
                     });
                 } else {
-                    String name = "GPSMap_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
-                            .format(new Date()) + ".jpg";
+                    String name = fileName;
                     ContentValues values = new ContentValues();
                     values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
                     values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
@@ -2161,18 +2792,22 @@ public class MainActivity extends Activity implements LocationListener {
                     Uri uri = getContentResolver().insert(
                             MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
                     if (uri == null) throw new Exception("galeri menolak file baru");
-                    try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                    try (OutputStream os = getContentResolver().openOutputStream(uri);
+                         InputStream in = new FileInputStream(sessFile)) {
                         if (os == null) throw new Exception("tidak dapat menulis ke galeri");
-                        result.compress(Bitmap.CompressFormat.JPEG, 92, os);
+                        byte[] buf = new byte[16384];
+                        int n;
+                        while ((n = in.read(buf)) != -1) os.write(buf, 0, n);
                     }
-                    result.recycle();
                     if (Build.VERSION.SDK_INT >= 29) {
                         ContentValues done = new ContentValues();
                         done.put(MediaStore.Images.Media.IS_PENDING, 0);
                         getContentResolver().update(uri, done, null, null);
                     }
                     handler.post(() -> {
-                        infoView.setText("Tersimpan di galeri album \"GPS Map Akaro\": " + name);
+                        infoView.setText("Tersimpan di galeri album \"GPS Map Akaro\": "
+                                + name + (exifOk ? " · EXIF GPS terverifikasi"
+                                : " · tanpa EXIF GPS"));
                         toast("Foto gabungan tersimpan di galeri.");
                     });
                 }
@@ -2183,6 +2818,71 @@ public class MainActivity extends Activity implements LocationListener {
                 });
             }
         }).start();
+    }
+
+
+    /**
+     * Tanam EXIF ke file hasil dan verifikasi dengan membaca ulang.
+     * GPS hanya bila gpsAsli (GPS sungguhan, tidak diedit manual);
+     * koordinat manual tidak pernah ditanam sebagai GPS asli.
+     * Mengembalikan true bila EXIF GPS terverifikasi terbaca.
+     */
+    private boolean writeExif(File file, boolean gpsAsli, double lat, double lng,
+                              double alt, String desc) {
+        try {
+            ExifInterface ex = new ExifInterface(file.getAbsolutePath());
+            String now = new SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US)
+                    .format(new Date());
+            ex.setAttribute(ExifInterface.TAG_DATETIME, now);
+            ex.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, now);
+            ex.setAttribute(ExifInterface.TAG_DATETIME_DIGITIZED, now);
+            ex.setAttribute(ExifInterface.TAG_SOFTWARE, "GPS Map Akaro v1.6.0");
+            if (desc != null && !desc.isEmpty()) {
+                ex.setAttribute(ExifInterface.TAG_IMAGE_DESCRIPTION,
+                        desc.length() > 200 ? desc.substring(0, 200) : desc);
+            }
+            if (gpsAsli) {
+                ex.setAttribute(ExifInterface.TAG_GPS_LATITUDE, exifCoord(lat));
+                ex.setAttribute(ExifInterface.TAG_GPS_LATITUDE_REF, lat >= 0 ? "N" : "S");
+                ex.setAttribute(ExifInterface.TAG_GPS_LONGITUDE, exifCoord(lng));
+                ex.setAttribute(ExifInterface.TAG_GPS_LONGITUDE_REF, lng >= 0 ? "E" : "W");
+                if (!Double.isNaN(alt)) {
+                    ex.setAttribute(ExifInterface.TAG_GPS_ALTITUDE,
+                            Math.round(Math.abs(alt) * 100) + "/100");
+                    ex.setAttribute(ExifInterface.TAG_GPS_ALTITUDE_REF,
+                            alt >= 0 ? "0" : "1");
+                }
+                ex.setAttribute(ExifInterface.TAG_GPS_MAP_DATUM, "WGS-84");
+                java.util.TimeZone utc = java.util.TimeZone.getTimeZone("UTC");
+                SimpleDateFormat df = new SimpleDateFormat("yyyy:MM:dd", Locale.US);
+                df.setTimeZone(utc);
+                SimpleDateFormat tf = new SimpleDateFormat("HH:mm:ss", Locale.US);
+                tf.setTimeZone(utc);
+                ex.setAttribute(ExifInterface.TAG_GPS_DATESTAMP, df.format(new Date()));
+                String[] t = tf.format(new Date()).split(":");
+                ex.setAttribute(ExifInterface.TAG_GPS_TIMESTAMP,
+                        t[0] + "/1," + t[1] + "/1," + t[2] + "/1");
+            }
+            ex.saveAttributes();
+            if (!gpsAsli) return false;
+            ExifInterface check = new ExifInterface(file.getAbsolutePath());
+            float[] ll = new float[2];
+            return check.getLatLong(ll)
+                    && Math.abs(ll[0] - lat) < 0.001 && Math.abs(ll[1] - lng) < 0.001;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+
+    /** Koordinat desimal -> EXIF rational DMS (Math.abs untuk negatif). */
+    private String exifCoord(double v) {
+        double a = Math.abs(v);
+        int d = (int) a;
+        double mFull = (a - d) * 60.0;
+        int m = (int) mFull;
+        double sec = (mFull - m) * 60.0;
+        return d + "/1," + m + "/1," + Math.round(sec * 1000) + "/1000";
     }
 
     private void persistFields() {
@@ -2202,6 +2902,18 @@ public class MainActivity extends Activity implements LocationListener {
                 .putFloat("paket_opacity", paketOpacity)
                 .putFloat("paket_blend", paketBlend)
                 .putBoolean("location_enabled", locationEnabled)
+                .putInt("template_mode", templateMode)
+                .putBoolean("overlay_top", overlayTop)
+                .putFloat("overlay_alpha", overlayAlpha)
+                .putBoolean("coord_dms", coordDms)
+                .putBoolean("cutout_enabled", cutoutEnabled)
+                .putFloat("cut_strength", cutStrength)
+                .putFloat("paket_rotate", paketRotate)
+                .putFloat("paket_skew", paketSkew)
+                .putString("catatan", catatanInput == null ? ""
+                        : catatanInput.getText().toString().trim())
+                .putString("instansi", instansiInput == null ? ""
+                        : instansiInput.getText().toString().trim())
                 .apply();
     }
 
