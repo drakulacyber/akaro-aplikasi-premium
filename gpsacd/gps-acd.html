@@ -7,9 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>GPS ACD v1.1.0 — AKARO CYBER Courier GPS Documentation</title>
+<title>GPS ACD v1.2.0 — AKARO CYBER Courier GPS Documentation</title>
 <style>
-/* GPS ACD v1.1.0 — blueprint final + riset GitHub (QR/Plus Code/cuaca/hash/TTD/scan/ekspor) + Pinterest (kartu tugas/bottom sheet/grid), CSS sendiri offline */
+/* GPS ACD v1.2.0 — blueprint final + riset GitHub (QR/Plus Code/cuaca/hash/TTD/scan/ekspor) + Pinterest (kartu tugas/bottom sheet/grid), CSS sendiri offline */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#0a0a0f;color:#f5f1e6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100%;overscroll-behavior:none}
 button{font-family:inherit;cursor:pointer;color:inherit}
@@ -377,6 +377,171 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
 #ovPlus{font-weight:800}
 #ovWeather{font-weight:700}
 .sigImg{max-width:260px;width:100%;background:#fff;border-radius:12px;display:block;margin-top:8px}
+
+/* ===== v1.2.0 BLUEPRINT 5 LAYAR (navy #07182E cyan #00D4FF emerald #0E9F6E oranye #FF7A1A) ===== */
+body,#app{background:#07182E}
+#bottomNav{background:#07182E;border-top:1px solid #00D4FF33;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+#bottomNav button{color:#8FB8D8;background:none!important;min-height:58px;font-size:13px;border-radius:0}
+#bottomNav button.on{color:#00D4FF}
+.panelHead{background:#07182E;border-bottom:1px solid #00D4FF2E}
+.panelHead h2{color:#fff}
+.backBtn{background:#0A2242;border-color:#00D4FF33;color:#fff}
+.headBtn{background:#0A2242;border-color:#00D4FF33;color:#00D4FF}
+.scroll{background:#07182E}
+.secLab{color:#8FB8D8}
+.card,.tglList,.radioList,.folderBox{background:#0A2242;border-color:#00D4FF2E}
+.card h3{color:#00D4FF}
+.bigBtn.btnCyan{background:linear-gradient(180deg,#33DEFF,#00B8E6);color:#04222A}
+.bigBtn.btnGold{background:linear-gradient(180deg,#FF9A4D,#FF7A1A);color:#fff}
+.bigBtn.btnViolet{background:linear-gradient(180deg,#14B8A6,#0E9F6E);color:#fff}
+.chip.on{background:#00D4FF;color:#04222A;border-color:#00D4FF}
+.seg button.on,.seg.gold button.on{background:#FF7A1A;color:#fff}
+.switch input:checked + i{background:#00B8E6}
+input[type=text],select,textarea{background:#0A2242;border-color:#00D4FF44;color:#fff}
+input[type=range]{accent-color:#FF7A1A}
+#modal{background:#0A2242;border-color:#00D4FF55}#modal h3{color:#fff}
+.menuItem{background:#0E2C52;border-color:#00D4FF2E}.menuItem svg{color:#00D4FF}
+#toast{background:#0A2242;border-color:#FF7A1A;color:#fff}
+/* --- 1 DASHBOARD blueprint --- */
+.dashHead{padding:calc(14px + env(safe-area-inset-top)) 16px 4px;background:#07182E}
+.dashHead .brand{align-items:flex-start}
+.logoA{width:46px;height:46px;flex:none}
+.dashHead h1{font-size:21px;letter-spacing:1.2px;line-height:1.15}
+.dashHead .sub2{color:#00D4FF;font-size:16px;letter-spacing:2.5px;margin-top:1px}
+#btnBell{margin-left:auto;width:52px;height:52px;border:none;background:none;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+#btnBell svg{width:27px;height:27px}
+#btnDashRefresh{display:flex;align-items:center;gap:10px;width:min(78%,340px);min-height:56px;margin-top:14px;border:none;border-radius:12px;background:linear-gradient(180deg,#12B981,#0E9F6E);color:#fff;font-size:17px;font-weight:800;padding:10px 16px;text-align:left}
+#btnDashRefresh .chev{margin-left:auto;font-size:15px;opacity:.9}
+#btnDashRefresh.mid{background:linear-gradient(180deg,#EAB308,#CA8A04)}
+#btnDashRefresh.bad{background:linear-gradient(180deg,#EF4444,#B91C1C)}
+#dashGpsAddr{color:#8FB8D8;font-size:13.5px;margin-top:7px;word-break:break-word}
+.greet{margin:16px 2px 0;font-size:22px;color:#fff;font-weight:800}
+.greetSub{margin:3px 2px 14px;color:#B9D4EA;font-size:15px}
+.pkgField{display:flex;align-items:center;gap:8px;background:#0A2242;border:1.5px solid #00D4FF55;border-radius:14px;padding:4px 6px 4px 14px;min-height:60px}
+.pkgField>svg{width:24px;height:24px;color:#8FB8D8;flex:none}
+.pkgField input{flex:1;min-width:0;background:none;border:none;color:#fff;font-size:17px;font-weight:700;min-height:52px;padding:6px 2px;outline:none}
+.pkgField input::placeholder{color:#8FB8D8;font-weight:600}
+#btnPkgAuto{flex:none;border:none;background:none;color:#00D4FF;font-size:14px;font-weight:800;min-height:52px;padding:6px}
+#btnScanDash{flex:none;width:56px;height:52px;border:none;border-radius:10px;background:#0E2C52;color:#00D4FF;display:flex;align-items:center;justify-content:center}
+#btnScanDash svg{width:30px;height:30px}
+.dashGrid{gap:11px;margin-top:14px}
+.dashBtn{min-height:96px;border-radius:16px;padding:15px 14px;background:linear-gradient(160deg,#0E2C52,#0A2242);border:1.5px solid #00D4FF2E}
+.dashBtn svg{width:30px;height:30px;color:#00D4FF}
+.dashBtn b{font-size:17.5px;margin-top:7px}
+.dashBtn span{font-size:13px;color:#9FC6E8}
+.dashBtn .icOrange{color:#FF7A1A}.dashBtn .icGreen{color:#2BD98F}.dashBtn .icViolet{color:#A78BFA}
+#btnMulaiFoto{margin-top:14px;min-height:64px;border-radius:14px;background:linear-gradient(180deg,#33DEFF,#00B8E6);color:#04222A;font-size:19px;box-shadow:none}
+details.moreBox{margin-top:16px;background:#0A2242;border:1px solid #00D4FF2E;border-radius:16px;padding:6px 14px 14px}
+details.moreBox>summary{min-height:56px;display:flex;align-items:center;font-size:16.5px;font-weight:800;color:#00D4FF;cursor:pointer;list-style:none}
+details.moreBox>summary::-webkit-details-marker{display:none}
+/* --- 2 KAMERA blueprint --- */
+#topBar{padding:calc(10px + env(safe-area-inset-top)) 12px 30px;background:linear-gradient(180deg,rgba(7,24,46,.72),transparent);align-items:flex-start}
+#btnCamDash{width:52px;height:52px;border-radius:50%;border:none;background:rgba(7,24,46,.55);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+#btnCamDash svg{width:27px;height:27px}
+#gpsChip{flex:1;justify-content:flex-start;background:none;border:none;border-radius:0;padding:4px 2px;min-height:52px;color:#fff;text-align:left}
+#gpsChip .g1{display:block;font-size:14px;font-weight:800;letter-spacing:1.6px;text-shadow:0 1px 6px #000}
+#gpsChip .g2{display:block;font-size:16.5px;font-weight:800;text-shadow:0 1px 6px #000;margin-top:1px}
+#gpsChip .g3{display:block;font-size:15px;font-weight:800;color:#2BD98F;text-shadow:0 1px 6px #000}
+#gpsChip.mid .g3{color:#FDE68A}#gpsChip.bad .g3{color:#FECACA}
+#gpsDot{display:none}
+#btnMenu{width:52px;height:52px;background:rgba(7,24,46,.55);border:none;color:#fff}
+#btnMenu svg{width:27px;height:27px}
+#liveRow,#mapStrip,#pkgChip{display:none!important}
+#camTools{top:calc(104px + env(safe-area-inset-top));right:10px;gap:12px}
+.toolBtn{width:62px;font-size:11.5px;color:#fff}
+.toolBtn .circ{width:52px;height:52px;background:rgba(7,24,46,.62);border:none;color:#fff}
+.toolBtn.act{color:#FFB37A}.toolBtn.act .circ{background:rgba(7,24,46,.8);color:#FF7A1A;border:1.5px solid #FF7A1A}
+#camModeTabs{left:12px;right:12px;bottom:calc(330px + env(safe-area-inset-bottom));background:rgba(7,24,46,.78);border-radius:14px;padding:4px}
+#camModeTabs button{min-height:52px;font-size:16px;border-radius:11px}
+#camModeTabs button.on{background:#FF7A1A;color:#fff}
+#overlay{left:12px;right:12px;bottom:calc(178px + env(safe-area-inset-bottom))!important;border-radius:18px;padding:13px;gap:12px;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+#overlay.posTop{top:calc(150px + env(safe-area-inset-top))!important;bottom:auto!important}
+#ovMap{width:112px;height:112px;border-radius:12px}
+#ovAddr{font-size:1.12em;line-height:1.3}
+#ovCoord{font-size:1.02em}
+#ovQr{width:56px;height:56px}
+#ovPkg{color:#FF7A1A;font-weight:900;letter-spacing:.4px}
+#camActions{display:none!important}
+#shutterRow{align-items:center;padding:16px 18px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(7,24,46,.96),rgba(7,24,46,.72) 70%,transparent)}
+#galThumb{width:66px;height:66px;border-radius:12px;border:2px solid #ffffff88}
+#shutter{width:78px;height:78px;border:5px solid #fff;background:radial-gradient(circle at 38% 34%,#FFB37A,#FF7A1A 62%,#E85D04);box-shadow:0 0 0 3px rgba(7,24,46,.5),0 8px 24px rgba(0,0,0,.55)}
+#modeRow{display:none}
+#btnCamStudio{flex:none;min-height:60px;border-radius:14px;border:1.5px solid #00D4FF88;background:rgba(7,24,46,.85);color:#fff;font-size:14.5px;font-weight:800;padding:8px 13px;display:flex;align-items:center;gap:8px;max-width:128px;line-height:1.25;text-align:left}
+#btnCamStudio svg{width:24px;height:24px;color:#00D4FF;flex:none}
+#autoSaveRow{position:absolute;left:0;right:0;bottom:0;z-index:8;display:flex;align-items:center;gap:12px;padding:8px 18px calc(10px + env(safe-area-inset-bottom));background:#07182E;color:#E6F4FF;font-size:16px;font-weight:700}
+#autoSaveRow .rlab{flex:1}
+#scrCam{padding-bottom:0}
+#shutterRow{bottom:56px}
+/* --- 3 HASIL blueprint --- */
+#scrResult .scroll{padding-top:12px}
+#resBigWrap{border-radius:18px;border:none}
+#resImg{aspect-ratio:4/3.1}
+#resBadge{background:rgba(6,60,40,.92);border-color:#2BD98F;color:#A7F3D0}
+.resStamp{border-radius:18px;border:1.5px solid #00D4FF44;padding:16px 18px}
+.resBrand{display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:2px}
+.resBrand .logoA{width:40px;height:40px}
+.resBrand small{display:block;font-size:11px;letter-spacing:5px;color:#9FC6E8;font-weight:700}
+.resRow{align-items:center;font-size:16px;padding:9px 0}
+.resRow svg{width:21px;height:21px;color:#00D4FF;flex:none}
+.resRow span{width:112px;color:#E6F4FF;font-size:14.5px}
+.resRow b{color:#fff}.resRow b.cy{color:#00D4FF}
+#resExifBar{border-radius:14px}
+.resNote{display:flex;gap:10px;color:#B9D4EA;font-size:14.5px;line-height:1.5;margin:13px 2px}
+.resNote svg{width:21px;height:21px;color:#00D4FF;flex:none;margin-top:1px}
+#resFoot{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 2px;color:#E6F4FF;font-size:16px;font-weight:700}
+#resFoot button{width:52px;height:52px;border:none;background:none;color:#00D4FF;display:flex;align-items:center;justify-content:center}
+#resFoot button svg{width:27px;height:27px}
+/* --- 4 RIWAYAT blueprint --- */
+#scrHist .panelHead h2{text-align:center}
+#histSearch{background:#0A2242;border:1.5px solid #00D4FF44;color:#fff;border-radius:14px;font-weight:600}
+#histSearch::placeholder{color:#8FB8D8}
+.filterRow{gap:8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.filterRow .chip{flex:none;min-height:50px;font-size:15px;padding:8px 16px;border-radius:999px;background:#0A2242;border-color:#00D4FF33;color:#E6F4FF}
+.filterRow .chip.on{background:#00D4FF;color:#04222A;border-color:#00D4FF}
+.recItem{background:#0A2242;color:#fff;border:1.5px solid #00D4FF26;border-radius:16px;padding:11px;position:relative}
+.recItem img{width:78px;height:78px;border-radius:12px}
+.recItem b{font-size:17.5px}
+.recItem .meta{color:#9FC6E8;font-size:13.5px}
+.recItem .chev{color:#8FB8D8;font-size:24px;flex:none;padding:0 2px}
+.badge.gps{background:#0E9F6E;color:#fff}
+.badge.gal{background:#FF7A1A;color:#fff}
+.badge.mode{background:#0E2C52;color:#9FC6E8}
+#btnHistAll{background:linear-gradient(180deg,#33DEFF,#00B8E6);color:#04222A;border-radius:14px;min-height:62px}
+/* --- 5 PETA + RUANG BACKGROUND blueprint --- */
+#scrMap{background:#07182E}
+#mapWrap{position:relative;flex:1;min-height:280px;display:flex}
+#mapCanvas{flex:1;min-height:0;width:100%}
+#mapSearch{position:absolute;top:12px;left:12px;right:76px;z-index:5;display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:4px 6px 4px 13px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#mapSearch svg{width:21px;height:21px;color:#42657A;flex:none}
+#mapSearch input{flex:1;min-width:0;border:none;background:none;color:#0B3B39;font-size:15.5px;min-height:48px;outline:none;padding:4px 0}
+#btnMapRefresh{position:absolute;top:12px;right:12px;z-index:5;width:52px;height:52px;border:none;border-radius:12px;background:#07182E;color:#fff;display:flex;align-items:center;justify-content:center}
+#btnMapRefresh svg{width:25px;height:25px}
+#mapLegend{position:absolute;left:12px;bottom:12px;z-index:5;background:rgba(7,24,46,.9);color:#fff;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:800}
+.mapStudioCard{flex:none;background:#0A2242;border-top:1px solid #00D4FF2E;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.mapStudioCard .msHead{display:flex;align-items:flex-start;gap:10px}
+.mapStudioCard .msHead svg{width:26px;height:26px;color:#00D4FF;flex:none}
+.mapStudioCard b{font-size:18.5px;color:#fff;display:block}
+.mapStudioCard .msSub{font-size:13.5px;color:#9FC6E8;display:block;margin-top:2px}
+.proTag{margin-left:auto;color:#00D4FF;border:1.5px solid #00D4FF66;border-radius:8px;font-size:12px;font-weight:900;padding:3px 9px}
+#mapStudioPrev{width:100%;height:132px;object-fit:cover;border-radius:14px;margin-top:12px;background:linear-gradient(180deg,#DCE9F2,#A9C2D4);display:block}
+.bgSwatches{display:flex;gap:11px;margin:12px 0;align-items:center}
+.bgSwatches .lab2{font-size:14px;font-weight:800;color:#E6F4FF;margin-right:2px}
+.bgSw{width:46px;height:46px;border-radius:11px;border:2px solid #ffffff44;padding:0;flex:none}
+.bgSw.on{border-color:#00D4FF;box-shadow:0 0 0 2px #07182E,0 0 0 4px #00D4FF}
+#btnMapStudio{width:100%;min-height:62px;border:none;border-radius:14px;background:linear-gradient(180deg,#14B8A6,#0B8A7A);color:#fff;font-size:17.5px;font-weight:800}
+.msNote{color:#9FC6E8;font-size:13.5px;line-height:1.5;margin:10px 2px 0;text-align:center}
+
+/* v1.2.0 penyesuaian akhir: muat satu layar, tab tidak menabrak stempel */
+.dashBtn{min-height:88px;padding:13px 14px}
+.dashGrid{gap:10px;margin-top:12px}
+.greet{margin-top:12px}.greetSub{margin-bottom:11px}
+#btnDashRefresh{margin-top:11px}
+#overlay{bottom:calc(172px + env(safe-area-inset-bottom))!important}
+#ovMap{width:100px;height:100px}
+#ovPlus,#ovWeather,#ovNote{display:none!important}
+#camModeTabs{bottom:calc(340px + env(safe-area-inset-bottom))}
+.filterRow .chip{font-size:14px;padding:8px 13px}
+#mapStudioPrev{height:108px}
 </style>
 </head>
 <body>
@@ -384,22 +549,34 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
 <main>
 <!-- ============ 1. LAYAR KAMERA (blueprint: preview full-bleed) ============ -->
 
-<!-- ============ DASHBOARD AKARO CYBER ============ -->
+<!-- ============ 1. DASHBOARD (blueprint) ============ -->
 <section class="screen on" id="scrDash">
  <div class="dashHead">
-  <div class="brand"><span class="logoRing"><svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 15.5 12 8l3.5 7.5M9.8 13h4.4"/></svg></span>
-  <div><h1>AKARO <b>CYBER</b></h1><div class="sub2">COURIER GPS DOCUMENTATION • GPS ACD</div></div></div>
-  <div class="gpsStatusCard"><span class="dot bad" id="dashDot"></span>
-   <div style="flex:1;min-width:0"><div class="big" id="dashGpsTxt">Status GPS: mencari…</div>
-   <div class="small" id="dashGpsAddr">Alamat menunggu GPS terkunci</div></div>
-   <button class="chip cyan" id="btnDashRefresh" style="min-height:52px">Refresh</button></div>
+  <div class="brand"><svg class="logoA" viewBox="0 0 48 48" fill="none"><path d="M8 40 L24 6 L33 24 L40 40" stroke="#00D4FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 40 L30 14" stroke="#0E9F6E" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="10" r="4.5" fill="#00D4FF"/></svg>
+  <div><h1>AKARO CYBER</h1><div class="sub2">GPS ACD</div></div>
+  <button id="btnBell" title="Status &amp; info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></button></div>
+  <button id="btnDashRefresh" title="Refresh GPS"><span aria-hidden="true">◎</span><span id="dashGpsTxt">GPS MENCARI…</span><span class="chev">▾</span></button>
+  <div id="dashGpsAddr">Alamat menunggu GPS terkunci</div>
  </div>
  <div class="scroll">
-  <h2 style="margin:4px 2px 2px;font-size:23px;color:#fff">Selamat siang, Kurir!</h2>
-  <p class="sub" style="margin:0 2px 6px">Siap dokumentasikan pengiriman hari ini.</p>
-  <div class="secLab">ID PAKET AKTIF</div>
-  <div class="pkgBar"><input type="text" id="pkgInput" placeholder="cth: AC-00001 / nomor resi" autocomplete="off">
-  <button id="btnPkgAuto">Otomatis</button><button id="btnScanDash" style="background:#0e9f6e">📷 Scan Resi</button></div>
+  <h2 class="greet" id="greetTitle">Selamat siang, Kurir!</h2>
+  <p class="greetSub">Siap dokumentasikan pengiriman hari ini.</p>
+  <div class="pkgField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>
+   <input type="text" id="pkgInput" placeholder="ID Paket AC-00001" autocomplete="off">
+   <button id="btnPkgAuto" title="Buat ID paket otomatis">Otomatis</button>
+   <button id="btnScanDash" title="Scan barcode / QR resi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></button></div>
+  <div class="dashGrid">
+   <button class="dashBtn" data-dashmode="paket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="3.6"/><path d="M4 8h3l2-3h6l2 3h3v11H4z"/></svg><b>Foto Paket</b><span>Foto asli paket</span></button>
+   <button class="dashBtn" data-dashmode="lokasi"><svg class="icGreen" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><b>Foto Lokasi</b><span>Kondisi alamat</span></button>
+   <button class="dashBtn" data-dashmode="gabungan"><svg class="icViolet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 18l9 5 9-5"/></svg><b>Foto Gabungan</b><span>Paket + Lokasi</span></button>
+   <button class="dashBtn" id="btnDashImport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg><b>Galeri Foto</b><span>Impor foto</span></button>
+   <button class="dashBtn" data-go2="scrData"><svg class="icOrange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><b>Data Paket</b><span>Kelola resi</span></button>
+   <button class="dashBtn" data-go2="scrMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/><circle cx="12" cy="10" r="2.2"/></svg><b>GPS Map</b><span>Lihat peta</span></button>
+   <button class="dashBtn" data-go2="scrHist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 1 2.3 5.6M4 21v-5h5"/><path d="M12 8v4.5l3 2"/></svg><b>Riwayat</b><span>Semua dokumentasi</span></button>
+   <button class="dashBtn" id="btnDashStatus"><svg class="icGreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="3 3"/></svg><b>Status GPS</b><span>Akurasi &amp; sinyal</span></button>
+  </div>
+  <button class="bigBtn" id="btnMulaiFoto">📷&nbsp; MULAI FOTO&nbsp; →</button>
+  <details class="moreBox"><summary>Fitur Lainnya — catatan, mode, template, verifikasi, batch ▾</summary>
   <label class="lab">CATATAN PETUGAS</label>
   <input type="text" id="dashNote" placeholder="cth: Paket diterima satpam / titip tetangga">
   <div class="secLab">MODE DOKUMENTASI</div>
@@ -408,20 +585,13 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
    <button class="modeBtn" data-mode="lokasi">📍<br>Foto Lokasi</button>
    <button class="modeBtn" data-mode="gabungan">📦+📍<br>Foto Gabungan</button>
   </div>
-  <div class="secLab">MENU UTAMA</div>
+  <div class="secLab">MENU TAMBAHAN</div>
   <div class="dashGrid">
-   <button class="dashBtn hero" data-go2="scrCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="3.6"/><path d="M4 8h3l2-3h6l2 3h3v11H4z"/></svg><b>Kamera GPS</b><span>Foto paket / lokasi langsung</span></button>
-   <button class="dashBtn green" id="btnDashImport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg><b>Impor Galeri</b><span>Foto lama, ditandai IMPOR</span></button>
-   <button class="dashBtn" data-go2="scrGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg><b>Galeri Foto</b><span>Foto sesi + status EXIF</span></button>
-   <button class="dashBtn" data-go2="scrData"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><b>Data Paket</b><span>ID paket &amp; mode dokumentasi</span></button>
-   <button class="dashBtn" data-go2="scrMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><b>GPS Map</b><span>Titik dokumentasi di peta</span></button>
-   <button class="dashBtn" data-go2="scrHist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b>Riwayat</b><span>Cari, filter &amp; ekspor bukti</span></button>
    <button class="dashBtn" data-go2="scrStudio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l6-5 4 3 3-2 5 4"/><circle cx="9" cy="9" r="1.8"/></svg><b>Ruang Background</b><span>Background sendiri + paket</span></button>
    <button class="dashBtn" data-go2="scrTpl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><b>Template Stempel</b><span>8 gaya watermark &amp; elemen foto</span></button>
    <button class="dashBtn" id="btnVerify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><b>Verifikasi Foto</b><span>Cek hash SHA-256 foto bukti</span></button>
    <button class="dashBtn" id="btnBatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/></svg><b>Batch Stempel</b><span>Watermark banyak foto impor</span></button>
   </div>
-  <button class="bigBtn ctaPill" id="btnMulaiFoto" style="margin-top:6px">📷 MULAI FOTO →</button>
   <div class="secLab">RINGKASAN</div>
   <div class="statRow">
    <div class="statBox"><b id="statRec">0</b><span>Record</span></div>
@@ -431,7 +601,8 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
   <div class="secLab">TUGAS / PAKET TERAKHIR</div>
   <div id="dashTasks"></div>
   <div class="empty" id="dashTasksEmpty" style="padding:18px">Belum ada tugas. Foto paket pertama lewat MULAI FOTO.</div>
-  <p class="sub" style="margin-top:14px">Semua record tersimpan offline di HP ini. Ekspor/bagikan bukti dari menu Riwayat. Update aplikasi otomatis via Vercel (menu Install &amp; Update).</p>
+  <p class="sub" style="margin-top:14px">Semua record tersimpan offline di HP ini. Ekspor/bagikan bukti dari menu Riwayat. Update aplikasi otomatis via Vercel (menu Profil).</p>
+  </details>
  </div>
 </section>
 <!-- ============ DATA PAKET ============ -->
@@ -458,19 +629,22 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
   <div class="empty" id="pkgEmpty">Belum ada paket tercatat.</div>
  </div>
 </section>
-<!-- ============ RIWAYAT ============ -->
+<!-- ============ 4. RIWAYAT & DATA PAKET (blueprint) ============ -->
 <section class="screen" id="scrHist">
- <div class="panelHead"><button class="backBtn" data-back="scrDash"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f1e6" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Riwayat &amp; Data Paket</h2><span class="headSpacer"></span></div>
+ <div class="panelHead"><button class="backBtn" data-back="scrDash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Riwayat &amp; Data Paket</h2>
+ <button class="headBtn" id="btnHistFilter" title="Filter &amp; ekspor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg></button></div>
  <div class="scroll">
-  <input type="text" id="histSearch" placeholder="🔍 Cari ID paket / alamat / catatan…">
-  <div class="secLab">FILTER MODE</div>
-  <div class="filterRow" id="histModeRow">
+  <input type="text" id="histSearch" placeholder="🔍 Cari ID paket, alamat...">
+  <div class="filterRow" id="histModeRow" style="margin-top:12px">
    <button class="chip on" data-v="">Semua</button><button class="chip" data-v="paket">Paket</button>
-   <button class="chip" data-v="lokasi">Lokasi</button><button class="chip" data-v="gabungan">Gabungan</button></div>
-  <div class="secLab">FILTER SUMBER</div>
-  <div class="filterRow" id="histSrcRow">
-   <button class="chip on" data-v="">Semua</button><button class="chip" data-v="CAMERA">Kamera</button>
-   <button class="chip" data-v="GALLERY">Galeri (Impor)</button></div>
+   <button class="chip" data-v="lokasi">Lokasi</button><button class="chip" data-v="gabungan">Gabungan</button>
+   <button class="chip" data-src="CAMERA">Kamera</button><button class="chip" data-src="GALLERY">Galeri</button></div>
+  <div id="histSrcRow" hidden><button class="chip on" data-v=""></button><button class="chip" data-v="CAMERA"></button><button class="chip" data-v="GALLERY"></button></div>
+  <div class="secLab" id="histCount">RECORD</div>
+  <div id="histList"></div>
+  <button class="bigBtn" id="btnHistAll" style="margin-top:6px">Lihat Semua Riwayat →</button>
+  <div class="empty" id="histEmpty">Belum ada record. Foto paket pertama dari Dashboard.</div>
+  <details class="moreBox" id="histMore"><summary>Filter status, tanggal &amp; ekspor laporan ▾</summary>
   <div class="secLab">FILTER STATUS</div>
   <div class="filterRow" id="histStatusRow">
    <button class="chip on" data-v="">Semua</button><button class="chip" data-v="diambil">Diambil</button>
@@ -488,19 +662,32 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
   <div class="filterRow" id="histViewRow">
    <button class="chip on" data-v="list">☰ Daftar Kartu</button>
    <button class="chip" data-v="grid">▦ Grid Foto</button></div>
-  <div class="secLab" id="histCount">RECORD</div>
-  <div id="histList"></div>
-  <button class="bigBtn btnCyan" id="btnHistAll" style="margin-top:6px">Lihat Semua Riwayat →</button>
-  <div class="empty" id="histEmpty">Belum ada record. Foto paket pertama dari Dashboard.</div>
+  </details>
  </div>
 </section>
-<!-- ============ GPS MAP ============ -->
+<!-- ============ 5. GPS MAP + RUANG BACKGROUND (blueprint) ============ -->
 <section class="screen" id="scrMap">
- <div class="panelHead"><button class="backBtn" data-back="scrDash"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f1e6" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>GPS Map</h2>
- <button class="headBtn" id="btnMapRefresh" title="Refresh peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg></button></div>
- <canvas id="mapCanvas" width="720" height="900"></canvas>
- <div class="mapLegend" id="mapLegend">Pin oranye = titik dokumentasi. Pin emas = posisi kamu sekarang.</div>
- <div class="mapStudio"><div><b>✦ Ruang Background</b><span>Studio foto paket — background sendiri, paket di atasnya</span></div><button id="btnMapStudio">Ganti Background</button></div>
+ <div id="mapWrap">
+  <canvas id="mapCanvas" width="720" height="760"></canvas>
+  <div id="mapSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+   <input type="text" id="mapSearchInput" placeholder="Cari lokasi..."></div>
+  <button id="btnMapRefresh" title="Refresh peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg></button>
+  <div id="mapLegend">◎ 0 Titik Pengiriman Hari Ini</div>
+ </div>
+ <div class="mapStudioCard">
+  <div class="msHead"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 15l.9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9z"/></svg>
+   <div><b>Ruang Background</b><span class="msSub">Studio foto paket</span></div><span class="proTag">PRO</span></div>
+  <canvas id="mapStudioPrev" width="720" height="264"></canvas>
+  <div class="bgSwatches"><span class="lab2">Background</span>
+   <button class="bgSw on" data-bg="#ffffff" style="background:#ffffff" title="Putih"></button>
+   <button class="bgSw" data-bg="#0a0a0f" style="background:#0a0a0f" title="Hitam"></button>
+   <button class="bgSw" data-bg="#2563eb" style="background:#2563eb" title="Biru"></button>
+   <button class="bgSw" data-bg="#93c5fd" style="background:#93c5fd" title="Biru muda"></button>
+   <button class="bgSw" data-bg="#d6c39a" style="background:#d6c39a" title="Krem"></button>
+   <button class="bgSw" id="bgSwMore" style="background:#0E2C52;color:#00D4FF;font-size:22px;font-weight:800" title="Preset lain di Ruang Background">+</button></div>
+  <button id="btnMapStudio">✦ Ganti Background</button>
+  <p class="msNote">Background hanya untuk tampilan katalog. Foto asli tetap tersimpan.</p>
+ </div>
 </section>
 <section class="screen" id="scrCam">
   <div id="viewWrap">
@@ -509,10 +696,9 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
     <div id="flashFx"></div>
   </div>
   <div id="topBar">
-    <div class="logoRing"><svg viewBox="0 0 100 100"><path d="M50 6 L86 20 V48 C86 72 70 86 50 96 C30 86 14 72 14 48 V20 Z" fill="none" stroke="#d4af37" stroke-width="5"/><path d="M50 24 L72 74 H60 L50 48 L40 74 H28 Z" fill="#d4af37"/></svg></div>
-    <div class="htitle">GPS <b>AKARO</b></div>
-    <button id="btnMenu" title="Menu: Template, Pengaturan, Ruang Background"><svg viewBox="0 0 24 24" fill="none" stroke="#f5d67b" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button id="gpsChip" title="Refresh lokasi"><span class="dot bad" id="gpsDot"></span><span id="gpsChipTxt">GPS…</span></button>
+    <button id="btnCamDash" title="Kembali ke Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="gpsChip" title="Refresh lokasi"><span><span class="g1" id="camGpsState">GPS AKTIF</span><span class="g2" id="camGpsCoord">Menunggu GPS…</span><span class="g3" id="gpsChipTxt">GPS MENCARI…</span></span><span class="dot bad" id="gpsDot"></span></button>
+    <button id="btnMenu" title="Menu: Template, Pengaturan, Ruang Background"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></button>
   </div>
   <div id="liveRow">
     <span id="liveChip"><i></i>LIVE</span>
@@ -524,11 +710,13 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
     <button class="toolBtn" id="btnTorch"><span class="circ"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Flash</button>
     <button class="toolBtn" id="btnGrid"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM4 12h16M12 4v16"/></svg></span>Grid</button>
     <button class="toolBtn" id="ratioBtn" title="Ganti rasio aspek"><span class="circ" id="ratioVal">4:3</span>Rasio</button>
-    <button class="toolBtn" id="btnFull"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>Layar Penuh</button>
+    <button class="toolBtn" id="btnFlip" title="Ganti kamera depan/belakang"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 8a8 8 0 0 1 14-3l2 2M20 16a8 8 0 0 1-14 3l-2-2"/><path d="M20 3v4h-4M4 21v-4h4"/></svg></span>Putar Kamera</button>
+    <button class="toolBtn" id="btnFull" hidden><span class="circ"></span>Layar Penuh</button>
   </div>
   <button id="overlay" class="posBottom tpl-pro" title="Ketuk untuk Template Overlay">
     <canvas id="ovMap" width="288" height="288"></canvas>
     <span id="ovText">
+      <span id="ovPkg">AC-00001</span>
       <span id="ovAddr">Menunggu GPS…</span>
       <span id="ovCoord">Koordinat: menunggu GPS…</span>
       <span id="ovCoordDms"></span>
@@ -546,7 +734,7 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
     <img id="ovLogo" alt="logo">
   </button>
   <div id="camModeTabs"><button data-cmode="paket">Paket</button><button data-cmode="lokasi">Lokasi</button><button data-cmode="gabungan">Gabungan</button></div>
-<div id="camActions"><button id="btnCamImport" class="imp">⬆ Impor Galeri</button><button id="btnCamStudio">Ruang Background</button><button id="btnCamDash">Dashboard</button></div>
+<div id="camActions"><button id="btnCamImport" class="imp">⬆ Impor Galeri</button></div>
 <input type="file" id="importFile" accept="image/*" hidden>
 <div id="shutterRow">
     <button id="galThumb" title="Galeri">Galeri</button>
@@ -554,8 +742,9 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
       <button id="shutter" title="Ambil foto"></button>
       <div id="modeRow"><button id="modeVideo">Mode: Paket</button><button id="modeFoto" class="on">Foto</button></div>
     </div>
-    <button id="btnFlip" title="Ganti kamera depan/belakang"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f1e6" stroke-width="2.1" stroke-linecap="round"><path d="M4 8a8 8 0 0 1 14-3l2 2M20 16a8 8 0 0 1-14 3l-2-2"/><path d="M20 3v4h-4M4 21v-4h4"/></svg></button>
+    <button id="btnCamStudio" title="Ruang Background"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20 20 4M14 4h6v6M10 20H4v-6"/></svg><span>Ruang Background</span></button>
   </div>
+  <div id="autoSaveRow"><span class="rlab">Simpan Otomatis</span><label class="switch"><input type="checkbox" id="autoSaveTgl" checked><i></i></label></div>
 </section>
 <!-- ============ 2. LAYAR TEMPLATE OVERLAY ============ -->
 <section class="screen" id="scrTpl">
@@ -705,6 +894,7 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
   <div class="scroll">
     <div class="card"><h3>BUAT BACKGROUND SENDIRI</h3><p class="sub">Taruh foto paket di atas background buatanmu. Ketuk gambar untuk memilih, geser untuk memindah, cubit untuk zoom. Paket normal opak.</p>
       <canvas id="studioCanvas" width="720" height="900"></canvas>
+      <p class="sub" id="studioStatus" style="margin-top:10px">Background: preset • Paket: belum ada — masukkan foto paket sungguhan dari Kamera/Galeri di bawah.</p>
       <label class="lab">GAMBAR TERPILIH (BISA DIEDIT / DIPERLUAS)</label>
       <div class="selRow" id="studioSelRow">
         <button class="chip" data-v="bg">Background</button>
@@ -777,8 +967,8 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
       <div style="height:12px"></div>
       <button class="bigBtn btnViolet" id="btnCheckUpdate">Cek Update Aplikasi</button>
     </div>
-    <div class="card"><h3>TENTANG</h3><p class="sub">GPS ACD v1.1.0 — GPS Camera Akaro Cyber. Foto disimpan dengan overlay geotag + EXIF GPS asli (WGS-84) yang diverifikasi sebelum simpan. Pengaturan tersimpan di perangkat (localStorage), terjaga saat update menimpa.</p>
-      <div class="kv"><span>Versi</span><b>1.1.0</b></div>
+    <div class="card"><h3>TENTANG</h3><p class="sub">GPS ACD v1.2.0 — GPS Camera Akaro Cyber. Foto disimpan dengan overlay geotag + EXIF GPS asli (WGS-84) yang diverifikasi sebelum simpan. Pengaturan tersimpan di perangkat (localStorage), terjaga saat update menimpa.</p>
+      <div class="kv"><span>Versi</span><b>1.2.0</b></div>
       <div class="kv"><span>Mode jalan</span><b id="runMode">Browser</b></div>
       <div class="kv"><span>Foto sesi ini</span><b id="sessCount">0</b></div>
     </div>
@@ -805,17 +995,17 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
 
 <!-- ============ HASIL WATERMARK ============ -->
 <section class="screen" id="scrResult">
- <div class="panelHead"><button class="backBtn" data-back="scrCam"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f1e6" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Hasil Watermark</h2><span class="headSpacer"></span></div>
+ <div class="panelHead" hidden><button class="backBtn" data-back="scrCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Hasil Watermark</h2><span class="headSpacer"></span></div>
  <div class="scroll">
   <div id="resBigWrap"><img id="resImg" alt="Hasil foto"><span id="resBadge">✓ Terverifikasi</span></div>
   <div class="resStamp">
-   <div class="resBrand">AKARO <span>CYBER</span></div>
-   <div class="resRow"><span>PACKAGE ID:</span><b id="resPkg">—</b></div>
-   <div class="resRow"><span>DATE:</span><b id="resDate">—</b></div>
-   <div class="resRow"><span>TIME:</span><b id="resTime">—</b></div>
-   <div class="resRow"><span>GPS:</span><b id="resGps">—</b></div>
-   <div class="resRow"><span>LOCATION:</span><b id="resLoc">—</b></div>
-   <div class="resRow"><span>SOURCE:</span><b id="resSrc">—</b></div>
+   <div class="resBrand"><svg class="logoA" viewBox="0 0 48 48" fill="none"><path d="M8 40 L24 6 L33 24 L40 40" stroke="#00D4FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 40 L30 14" stroke="#0E9F6E" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="10" r="4.5" fill="#00D4FF"/></svg><div>AKARO<div><small>C Y B E R</small></div></div></div>
+   <div class="resRow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/></svg><span>PACKAGE ID:</span><b class="cy" id="resPkg">—</b></div>
+   <div class="resRow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>DATE:</span><b id="resDate">—</b></div>
+   <div class="resRow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>TIME:</span><b id="resTime">—</b></div>
+   <div class="resRow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>GPS:</span><b id="resGps">—</b></div>
+   <div class="resRow"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>LOCATION:</span><b id="resLoc">—</b></div>
+   <div class="resRow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="3.6"/><path d="M4 8h3l2-3h6l2 3h3v11H4z"/></svg><span>SOURCE:</span><b id="resSrc">—</b></div>
    <div class="resRow"><span>PLUS CODE:</span><b id="resPlus">—</b></div>
    <div class="resRow"><span>CUACA:</span><b id="resWeather">—</b></div>
    <div class="resRow"><span>VERIFIKASI:</span><b id="resVerify">—</b></div>
@@ -838,9 +1028,9 @@ input[type=date]{width:100%;background:#0a2242;color:#e6f4ff;border:1px solid #2
    <div class="rowLine"><span class="rlab">Sertakan tanda tangan saat ekspor/kolase</span><label class="switch"><input type="checkbox" id="resIncludeSig" checked><i></i></label></div>
    <div class="btnRow"><button class="bigBtn btnDark" id="btnSigClear">Hapus TTD</button>
    <button class="bigBtn btnGold" id="btnSavePod">Simpan Penerima &amp; TTD</button></div></div>
-  <p class="sub" style="margin-top:12px">Foto asli tersimpan terpisah. Watermark hanya lapisan tampilan, bukan pengganti data EXIF.</p>
+  <div class="resNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Foto asli tersimpan tanpa kompresi berlebih. Watermark hanya lapisan tampilan.</span></div>
   <button class="bigBtn btnGold" id="btnResAgain">FOTO LAGI</button>
-  <button class="ghostBtn" id="btnResDash">Ke Dashboard</button>
+  <div id="resFoot"><button id="btnResBack" title="Kembali ke kamera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span>Hasil</span><button id="btnResDash" title="Selesai — ke Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button></div>
  </div>
 </section>
 <input type="file" id="batchFile" accept="image/*" multiple hidden>
@@ -3370,6 +3560,14 @@ function modal(title,bodyHtml,btns){
  $("modalBack").classList.add("on");
 }
 function closeModal(){$("modalBack").classList.remove("on");}
+/* modal izin nyata: coba lagi + buka pengaturan aplikasi (APK) */
+function permModal(title,msg,retryFn){
+ const btns=[{label:"Coba Lagi",cls:"btnGold",fn:retryFn}];
+ if(NATIVE&&window.AndroidBridge.openAppSettings)
+  btns.push({label:"Buka Pengaturan",cls:"btnCyan",fn:()=>window.AndroidBridge.openAppSettings()});
+ btns.push({label:"Tutup"});
+ modal(title,msg,btns);
+}
 $("modalBack").addEventListener("click",e=>{if(e.target.id==="modalBack")closeModal();});
 /* ---------- navigasi (blueprint: tanpa bottom nav) ---------- */
 function showScr(id){
@@ -3556,8 +3754,7 @@ function resConstraints(){
 async function startCamera(){
  stopCamera();
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  modal("Kamera tidak tersedia","Browser/WebView ini tidak memberi akses kamera. GPS ACD butuh HTTPS atau localhost (di APK sudah diatur). Buka lewat APK atau alamat HTTPS, lalu minta izin ulang.",
-   [{label:"Minta Izin Ulang",cls:"btnGold",fn:startCamera},{label:"Tutup"}]);return;
+  permModal("Kamera tidak tersedia","Browser/WebView ini tidak memberi akses kamera. GPS ACD butuh HTTPS atau localhost (di APK sudah diatur). Buka lewat APK atau alamat HTTPS, lalu coba lagi.",startCamera);return;
  }
  try{
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},...resConstraints()},audio:false});
@@ -3580,7 +3777,7 @@ function camError(err){
  if(name==="NotAllowedError")msg="Izin kamera ditolak. Izinkan kamera untuk aplikasi/browser ini di Pengaturan HP → Aplikasi → Izin, lalu ketuk Minta Izin Ulang.";
  else if(name==="NotFoundError"||name==="OverconstrainedError")msg="Kamera yang diminta tidak ditemukan / resolusi tidak didukung. Coba balik kamera atau turunkan resolusi di Atur.";
  else if(name==="NotReadableError")msg="Kamera sedang dipakai aplikasi lain. Tutup aplikasi kamera lain, lalu coba lagi.";
- modal("Kamera bermasalah",msg,[{label:"Minta Izin Ulang",cls:"btnGold",fn:startCamera},{label:"Tutup"}]);
+ permModal("Kamera bermasalah",msg,()=>{if(NATIVE&&window.AndroidBridge.requestPermissionsAgain)window.AndroidBridge.requestPermissionsAgain();startCamera();});
  updateStatus();
 }
 function applyZoom(){
@@ -3643,8 +3840,11 @@ function gpsQuality(){
 }
 function syncGpsChip(){
  const q=gpsQuality();
- $("gpsDot").className="dot "+q.cls;$("gpsChipTxt").textContent=q.txt;
+ $("gpsDot").className="dot "+q.cls;
+ $("gpsChipTxt").textContent=fix?"±"+Math.round(fix.acc)+" m":q.txt;
  $("gpsChip").className=q.cls==="ok"?"":q.cls;
+ $("camGpsState").textContent=fix?"GPS AKTIF":"GPS MENCARI";
+ $("camGpsCoord").textContent=fix?fix.lat.toFixed(4)+", "+fix.lon.toFixed(4):"Menunggu GPS…";
 }
 function onFix(pos){
  fix={lat:pos.coords.latitude,lon:pos.coords.longitude,alt:pos.coords.altitude,acc:pos.coords.accuracy||999,t:Date.now()};
@@ -3655,13 +3855,17 @@ function onFix(pos){
  acdMaybeWeather();
 }
 function haversine(a,b,c,d){const R=6371000,r=Math.PI/180;const x=(c-a)*r,y=(d-b)*r;const h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+let _gpsErrShown=0;
 function onGpsErr(err){
- $("gpsDot").className="dot bad";$("gpsChipTxt").textContent="GPS MATI";$("gpsChip").className="bad";
+ $("gpsDot").className="dot bad";$("gpsChipTxt").textContent="GPS MATI";$("gpsChip").className="bad";$("camGpsState").textContent="GPS MATI";
  let msg="Lokasi gagal didapat.";
- if(err.code===1)msg="Izin lokasi ditolak. Izinkan lokasi presisi di Pengaturan HP → Aplikasi → Izin, lalu ketuk Refresh GPS.";
- else if(err.code===2)msg="Sinyal GPS tidak tersedia. Pindah ke area terbuka, nyalakan GPS HP, lalu Refresh GPS.";
- else if(err.code===3)msg="GPS terlalu lama menjawab. Ketuk Refresh GPS di area terbuka.";
- toast(msg);updateStatus();
+ if(err.code===1)msg="Izin lokasi ditolak. Izinkan <b>lokasi presisi</b> untuk GPS ACD, lalu ketuk Coba Lagi. Bila dialog izin tidak muncul lagi, buka Pengaturan aplikasi → Izin → Lokasi → Izinkan.";
+ else if(err.code===2)msg="Sinyal GPS tidak tersedia. Pindah ke area terbuka, nyalakan GPS/lokasi HP, lalu Coba Lagi.";
+ else if(err.code===3)msg="GPS terlalu lama menjawab. Di area terbuka ketuk Coba Lagi; akurasi nyata tampil di chip GPS setelah terkunci.";
+ updateStatus();
+ if(Date.now()-_gpsErrShown>60000){_gpsErrShown=Date.now();
+  permModal("GPS belum terkunci",msg,()=>{if(NATIVE&&window.AndroidBridge.requestPermissionsAgain)window.AndroidBridge.requestPermissionsAgain();refreshGps();});}
+ else toast(msg.replace(/<[^>]+>/g,""));
 }
 function startGps(){
  if(!navigator.geolocation){toast("Geolocation tidak didukung perangkat ini");return;}
@@ -3718,8 +3922,8 @@ function degToDmsRational(v){
 function pad(n){return String(n).padStart(2,"0");}
 function exifDate(d){return d.getFullYear()+":"+pad(d.getMonth()+1)+":"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());}
 function buildExif(now){
- const desc=((S.addrAuto?address:S.addrManual)||"")+" | "+coordText()+" | GPS ACD v1.1.0 Akaro Cyber";
- const zeroth={};zeroth[piexif.ImageIFD.Software]="GPS ACD v1.1.0 Akaro Cyber";
+ const desc=((S.addrAuto?address:S.addrManual)||"")+" | "+coordText()+" | GPS ACD v1.2.0 Akaro Cyber";
+ const zeroth={};zeroth[piexif.ImageIFD.Software]="GPS ACD v1.2.0 Akaro Cyber";
  zeroth[piexif.ImageIFD.ImageDescription]=desc;
  zeroth[piexif.ImageIFD.DateTime]=exifDate(now);
  const exif={};exif[piexif.ExifIFD.DateTimeOriginal]=exifDate(now);
@@ -3824,7 +4028,7 @@ function roundRect(ctx,x,y,w,h,r){
 }
 async function capture(){
  const v=$("cam");
- if(!stream||!v.videoWidth){toast("Kamera belum siap — izinkan kamera dulu");return;}
+ if(!stream||!v.videoWidth){permModal("Kamera belum terbuka","Preview kamera sungguhan belum jalan. Izinkan kamera, lalu ketuk Coba Lagi.",startCamera);return;}
  if(!fix){
   const go=await new Promise(res=>{
    modal("GPS belum terkunci","Foto tetap bisa diambil, tapi EXIF GPS tidak akan tertanam dan kartu overlay tanpa koordinat asli. Lanjutkan?",
@@ -4206,6 +4410,9 @@ function drawStudio(ctx,W,H){
 }
 function renderStudio(){
  const c=$("studioCanvas");drawStudio(c.getContext("2d"),c.width,c.height);
+ const ss=$("studioStatus");
+ if(ss)ss.textContent="Background: "+(studio.bgImg?"foto sungguhan terpasang ✓":"preset (atau pasang foto sendiri)")+
+  " • Paket: "+(studio.pkgImg?"foto paket sungguhan terpasang ✓ — geser/cubit/putar, lalu Simpan/Bagikan":"belum ada — masukkan dari Kamera/Galeri di bawah");
  document.querySelectorAll("#studioSelRow .chip").forEach(ch=>ch.classList.toggle("on",ch.dataset.v===studio.sel));
  document.querySelectorAll("#frameRow .chip").forEach(ch=>ch.classList.toggle("on",ch.dataset.v===studio.frame));
  const tr=studio[studio.sel];
@@ -4282,7 +4489,7 @@ async function exportStudio(share){
  /* Hasil editan gabungan: hanya Software/tanggal/deskripsi, TANPA EXIF GPS asli. */
  try{
   const zeroth={},exif={};
-  zeroth[piexif.ImageIFD.Software]="GPS ACD v1.1.0 Akaro Cyber";
+  zeroth[piexif.ImageIFD.Software]="GPS ACD v1.2.0 Akaro Cyber";
   zeroth[piexif.ImageIFD.ImageDescription]="Ruang Background (editan gabungan) | "+(S.addrAuto?address:S.addrManual);
   zeroth[piexif.ImageIFD.DateTime]=exifDate(now);
   exif[piexif.ExifIFD.DateTimeOriginal]=exifDate(now);
@@ -4323,7 +4530,7 @@ function acdSetPkg(v){acdPkg=(v||"").trim();localStorage.setItem("gpsacd_pkg",ac
 function acdAutoPkg(){acdSeq++;localStorage.setItem("gpsacd_seq",acdSeq);
  const id="AC-"+String(acdSeq).padStart(5,"0");acdSetPkg(id);toast("ID paket dibuat: "+id);return id;}
 function acdSyncPkgUI(){
- ["pkgInput","pkgInput2"].forEach(id=>{const el=$(id);if(el&&el.value!==acdPkg)el.value=acdPkg;});
+ ["pkgInput","pkgInput2"].forEach(id=>{const el=$(id);if(el&&el.value!==acdPkg)el.value=acdPkg;const _op=$("ovPkg");if(_op)_op.textContent=acdPkgId();});
  $("pkgChip").textContent="📦 "+acdPkgId()+" • "+acdModeLabel(acdMode);
 }
 function acdSyncModeUI(){
@@ -4378,8 +4585,9 @@ async function acdOnPhoto(item){
 }
 function acdSyncDash(){
  const q=gpsQuality();
- $("dashDot").className="dot "+q.cls;
- $("dashGpsTxt").textContent="Status GPS: "+q.txt+(fix?" • terkunci":" • belum terkunci");
+  $("dashGpsTxt").textContent=q.txt;
+ $("btnDashRefresh").className=q.cls==="ok"?"":q.cls;
+ const _hr=new Date().getHours();$("greetTitle").textContent="Selamat "+(_hr<11?"pagi":_hr<15?"siang":_hr<19?"sore":"malam")+", Kurir!";
  $("dashGpsAddr").textContent=fix?((S.addrAuto?address:S.addrManual)||"Mencari alamat…")+" • "+fix.lat.toFixed(6)+", "+fix.lon.toFixed(6):"Alamat menunggu GPS terkunci";
  const today=new Date().toDateString();
  $("statRec").textContent=acdRecords.length;
@@ -4435,13 +4643,12 @@ function acdRenderHist(){
  box.className=histView==="grid"?"histGrid":"";
  list.forEach(r=>{
   const srcs=[...new Set(r.photos.map(ph=>ph.source))];
-  const badges='<span class="statusChip" style="background:'+acdStatusColor(r.status)+'">'+acdStatusLabel(r.status)+'</span>'
-   +'<span class="badge mode">'+acdModeLabel(r.mode)+'</span>'
-   +srcs.map(x=>'<span class="badge '+(x==="CAMERA"?"cam":"gal")+'">'+(x==="CAMERA"?"KAMERA":"GALERI • IMPOR")+'</span>').join("")
+  const badges=(srcs.includes("GALLERY")?'<span class="badge gal">IMPOR GALERI</span>':"")
+   +(r.lat!=null?'<span class="badge gps">◎ GPS'+(r.acc!=null?" ±"+Math.round(r.acc)+" m":"")+'</span>':'<span class="badge no">Tanpa GPS</span>')
+   +'<span class="statusChip" style="background:'+acdStatusColor(r.status)+'">'+acdStatusLabel(r.status)+'</span>'
    +(r.photos.length>1?'<span class="badge mode">'+r.photos.length+' foto</span>':"")
-   +(r.exported?'<span class="badge cam">sudah diekspor</span>':"");
-  const meta=fmtDateTime(new Date(r.time))+"<br>"
-   +(r.lat!=null?r.lat.toFixed(6)+", "+r.lon.toFixed(6)+" • "+acdPlusCode(r.lat,r.lon):"Tanpa koordinat GPS")
+   +(r.exported?'<span class="badge mode">sudah diekspor</span>':"");
+  const meta=acdModeLabel(r.mode)+" • "+fmtDateTime(new Date(r.time))
    +(r.addr?"<br>"+r.addr:"")+(r.recipient?"<br>Penerima: "+r.recipient:"")
    +(r.note?"<br>📝 "+r.note:"");
   const b=document.createElement("button");
@@ -4452,7 +4659,7 @@ function acdRenderHist(){
   }else{
    b.className="recItem";
    b.innerHTML=(r.photos[0]&&r.photos[0].thumb?'<img alt="" src="'+r.photos[0].thumb+'">':'<img alt="">')
-    +'<div class="rt2"><b>📦 '+r.pkgId+'</b><div class="meta">'+meta+'</div>'+badges+'</div>';
+    +'<div class="rt2"><b>'+r.pkgId+'</b><div class="meta">'+meta+'</div>'+badges+'</div><span class="chev">›</span>';
   }
   b.onclick=()=>acdDetail(r);
   box.appendChild(b);
@@ -4572,7 +4779,7 @@ async function acdImportFile(file,opts){
  let out=canvas.toDataURL("image/jpeg",S.quality);
  /* pertahankan EXIF asli (termasuk GPS metadata) pada versi watermark */
  if(meta.obj){try{const o=meta.obj;o["0th"]=o["0th"]||{};
-   o["0th"][piexif.ImageIFD.Software]="GPS ACD v1.1.0 Akaro Cyber (impor galeri)";
+   o["0th"][piexif.ImageIFD.Software]="GPS ACD v1.2.0 Akaro Cyber (impor galeri)";
    o["0th"][piexif.ImageIFD.ImageDescription]="IMPOR GALERI | PACKAGE ID: "+acdPkgId()+" | "+(meta.lat!=null?meta.lat.toFixed(6)+", "+meta.lon.toFixed(6):"tanpa GPS metadata");
    out=piexif.insert(piexif.dump(o),out);}catch(e){}}
  const stamp=when.getFullYear()+pad(when.getMonth()+1)+pad(when.getDate())+"_"+pad(when.getHours())+pad(when.getMinutes())+pad(when.getSeconds());
@@ -4612,11 +4819,17 @@ function acdDrawBigMap(){
   return[W/2+(xf-cxf)*ts*scale,H/2+(yf-cyf)*ts*scale];};
  pts.slice(0,60).forEach(r=>{const[x,y]=proj(r.lat,r.lon);
   if(x<-30||x>W+30||y<-30||y>H+30)return;
-  ctx.fillStyle="#ff7a1a";ctx.strokeStyle="#fff";ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle="#07182e";ctx.font="800 17px system-ui";ctx.textAlign="center";
-  ctx.fillText(r.pkgId,x,y-24);});
- $("mapLegend").textContent=pts.length+" titik dokumentasi berkoordinat • pin oranye = record, pin emas = posisi kamu. Ketuk Refresh bila peta belum termuat (butuh internet; offline tampil latar grafis).";
+  ctx.fillStyle="#2563eb";ctx.strokeStyle="#fff";ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill();
+  ctx.font="800 16px system-ui";const tw=ctx.measureText(r.pkgId).width+16;
+  ctx.fillStyle="rgba(7,24,46,.88)";ctx.beginPath();ctx.roundRect(x+16,y-13,tw,26,7);ctx.fill();
+  ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(r.pkgId,x+16+tw/2,y+5);});
+ if(fix){const[x,y]=proj(fix.lat,fix.lon);
+  ctx.fillStyle="#00B8E6";ctx.strokeStyle="#fff";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x,y-20);ctx.lineTo(x+14,y+14);ctx.lineTo(x,y+6);ctx.lineTo(x-14,y+14);ctx.closePath();ctx.fill();ctx.stroke();}
+ const _today=new Date().toDateString();
+ $("mapLegend").textContent="◎ "+pts.filter(r=>new Date(r.time).toDateString()===_today).length+" Titik Pengiriman Hari Ini";
 }
 function acdDrawStrip(){const c=$("stripMap");if(c)drawMap(c.getContext("2d"),c.width,c.height);}
 /* ---- wiring ACD ---- */
@@ -4649,10 +4862,18 @@ $("modeVideo").onclick=()=>{
  toast("Mode dokumentasi: "+acdModeLabel(acdMode));};
 $("histSearch").addEventListener("input",acdRenderHist);
 $("histDate").addEventListener("change",acdRenderHist);
-document.querySelectorAll("#histModeRow .chip").forEach(b=>b.onclick=()=>{
- histMode=b.dataset.v;document.querySelectorAll("#histModeRow .chip").forEach(x=>x.classList.toggle("on",x===b));acdRenderHist();});
+document.querySelectorAll("#histModeRow .chip:not([data-src])").forEach(b=>b.onclick=()=>{
+ histMode=b.dataset.v;histSrc="";
+ document.querySelectorAll("#histModeRow .chip").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll("#histSrcRow .chip").forEach(x=>x.classList.toggle("on",x.dataset.v===""));
+ acdRenderHist();});
 document.querySelectorAll("#histSrcRow .chip").forEach(b=>b.onclick=()=>{
  histSrc=b.dataset.v;document.querySelectorAll("#histSrcRow .chip").forEach(x=>x.classList.toggle("on",x===b));acdRenderHist();});
+document.querySelectorAll("#histModeRow .chip[data-src]").forEach(b=>b.onclick=()=>{
+ const was=b.classList.contains("on");histSrc=was?"":b.dataset.src;histMode="";
+ document.querySelectorAll("#histModeRow .chip").forEach(x=>x.classList.toggle("on",x===b?!was:x.dataset.v===""));
+ document.querySelectorAll("#histSrcRow .chip").forEach(x=>x.classList.toggle("on",x.dataset.v===histSrc));acdRenderHist();});
+$("btnHistFilter").onclick=()=>{const d=$("histMore");d.open=!d.open;if(d.open)d.scrollIntoView({behavior:"smooth"});};
 setInterval(()=>{acdSyncDash();if($("scrCam").classList.contains("on"))acdDrawStrip();},4000);
 acdSyncModeUI();acdSyncDash();
 
@@ -4709,7 +4930,7 @@ acdSyncModeUI=function(){_acdSyncModeUI();
 acdSyncModeUI();
 
 /*__PURE_START__*/
-/* ===== GPS ACD v1.1.0: fungsi murni kode sendiri (pola fitur dari riset repo,
+/* ===== GPS ACD v1.2.0: fungsi murni kode sendiri (pola fitur dari riset repo,
    ditulis ulang dari spesifikasi publik QR / Open Location Code / SHA-256) ===== */
 /* --- Plus Code (Open Location Code), 10 digit --- */
 function acdPlusCode(lat,lon){
@@ -4956,7 +5177,7 @@ function acdPdfFromJpeg(jpegBytes,w,h){
 }
 /*__PURE_END__*/
 
-/* ================= GPS ACD v1.1.0: QR/Plus Code/cuaca/hash/TTD/scan/ekspor/batch/status ================= */
+/* ================= GPS ACD v1.2.0: QR/Plus Code/cuaca/hash/TTD/scan/ekspor/batch/status ================= */
 let acdWeather=null,acdWeatherAt=0,acdPendingVerifyCode="",acdLastRecord=null;
 let histView=localStorage.getItem("gpsacd_histview")||"list",histStatus="";
 const ACD_STATUSES=["diambil","diantar","terkirim","gagal"];
@@ -5081,7 +5302,7 @@ function acdReportCanvas(records,title){
  if(records.length>14){x.fillStyle="#9fc6e8";x.font="600 28px system-ui";
   x.fillText("+ "+(records.length-14)+" record lain di CSV/KML",60,y+10);}
  x.fillStyle="#64748b";x.font="600 25px system-ui";
- x.fillText("GPS ACD v1.1.0 — laporan dibuat offline dari record di HP ini",60,H-50);
+ x.fillText("GPS ACD v1.2.0 — laporan dibuat offline dari record di HP ini",60,H-50);
  return c;
 }
 async function acdExportPdf(){
@@ -5335,7 +5556,53 @@ acdInitSignature();
 
 /* ---------- mulai ---------- */
 buildToggles();syncSettingsUI();renderGallery();layoutView();renderStudio();
-startCamera();startGps();startCompass();updateStatus();
+
+/* ===== wiring v1.2.0 blueprint ===== */
+document.querySelectorAll("[data-dashmode]").forEach(b=>b.onclick=()=>{
+ acdSetMode(b.dataset.dashmode);showScr("scrCam");});
+$("btnBell").onclick=()=>modal("Status GPS ACD",
+ "GPS: <b>"+gpsQuality().txt+"</b><br>"+(fix?fix.lat.toFixed(6)+", "+fix.lon.toFixed(6)+"<br>"+((S.addrAuto?address:S.addrManual)||"Mencari alamat…"):"Belum terkunci — buka area terbuka lalu ketuk chip GPS hijau.")
+ +"<br><br>Record tersimpan offline: <b>"+acdRecords.length+"</b> • Versi aplikasi <b>1.2.0</b>",
+ [{label:"Refresh GPS",cls:"btnCyan",fn:refreshGps},{label:"Tutup"}]);
+$("btnDashStatus").onclick=()=>$("btnBell").onclick();
+$("btnResBack").onclick=()=>showScr("scrCam");
+/* Simpan Otomatis: mati = pratinjau dulu sebelum simpan (saveMode preview) */
+(function(){const t=$("autoSaveTgl");if(!t)return;
+ t.checked=S.saveMode!=="preview";
+ t.onchange=()=>{S.saveMode=t.checked?"auto":"preview";saveS();syncSettingsUI();
+  toast(t.checked?"Simpan Otomatis nyala":"Simpan Otomatis mati — foto ditinjau dulu");};})();
+/* peta: cari lokasi = filter titik by ID/alamat, pratinjau studio + swatch */
+$("mapSearchInput").addEventListener("input",e=>{
+ const q=e.target.value.trim().toLowerCase();
+ const hit=acdRecords.find(r=>r.lat!=null&&(!q||(r.pkgId+" "+(r.addr||"")).toLowerCase().includes(q)));
+ if(hit){const c=$("mapCanvas");drawMap(c.getContext("2d"),c.width,c.height,hit.lat,hit.lon);
+  $("mapLegend").textContent="◎ "+hit.pkgId+" — "+(hit.addr||hit.lat.toFixed(4)+", "+hit.lon.toFixed(4));}
+ else acdDrawBigMap();});
+function acdMapStudioPrev(bg){
+ const c=$("mapStudioPrev");if(!c)return;const x=c.getContext("2d");
+ x.fillStyle=bg||"#ffffff";x.fillRect(0,0,c.width,c.height);
+ const g=x.createLinearGradient(0,c.height*0.72,0,c.height);
+ g.addColorStop(0,"rgba(7,24,46,0)");g.addColorStop(1,"rgba(7,24,46,.28)");
+ x.fillStyle=g;x.fillRect(0,c.height*0.72,c.width,c.height*0.28);
+ const bw=250,bh=150,bx=(c.width-bw)/2,by=c.height-bh-26;
+ x.fillStyle="rgba(7,24,46,.25)";x.beginPath();x.ellipse(c.width/2,by+bh+8,bw*0.55,14,0,0,7);x.fill();
+ x.fillStyle="#C98D4B";x.fillRect(bx,by,bw,bh);
+ x.fillStyle="#B57A38";x.fillRect(bx,by,bw,26);
+ x.fillStyle="#8A5A24";x.fillRect(bx+bw/2-7,by,14,bh);
+ x.fillStyle="#fff";x.fillRect(bx+bw/2-52,by+44,104,44);
+ x.fillStyle="#07182E";x.font="800 21px system-ui";x.textAlign="center";
+ x.fillText(acdPkgId(),bx+bw/2,by+73);
+}
+document.querySelectorAll(".bgSw[data-bg]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".bgSw[data-bg]").forEach(x=>x.classList.toggle("on",x===b));
+ studio.preset={kind:"color",value:b.dataset.bg};acdMapStudioPrev(b.dataset.bg);renderStudio();});
+$("bgSwMore").onclick=()=>showScr("scrStudio");
+const _showScr120=showScr;
+showScr=function(id){_showScr120(id);
+ if(id==="scrMap"){acdDrawBigMap();acdMapStudioPrev(studio.preset.kind==="color"?studio.preset.value:"#ffffff");}
+ if(id==="scrCam")syncGpsChip();};
+
+startCamera();startGps();startCompass();updateStatus();syncGpsChip();acdMapStudioPrev("#ffffff");
 if(!window.isSecureContext&&!NATIVE)
  setTimeout(()=>modal("Butuh HTTPS","Kamera & GPS hanya jalan di konteks aman (HTTPS/localhost) atau di dalam APK GPS ACD. Halaman ini tidak aman, jadi izin kemungkinan ditolak browser.",
   [{label:"Mengerti",cls:"btnGold"}]),600);

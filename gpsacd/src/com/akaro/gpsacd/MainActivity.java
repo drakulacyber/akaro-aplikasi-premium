@@ -6,6 +6,7 @@ import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.provider.Settings;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -67,7 +68,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " GPSACD/1.1");
+        s.setUserAgentString(s.getUserAgentString() + " GPSACD/1.2");
 
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
@@ -204,7 +205,31 @@ public class MainActivity extends Activity {
         public boolean isNative() { return true; }
 
         @JavascriptInterface
-        public String appVersion() { return "1.1.0"; }
+        public String appVersion() { return "1.2.0"; }
+
+        @JavascriptInterface
+        public void openAppSettings() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        i.setData(Uri.parse("package:" + getPackageName()));
+                        startActivity(i);
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this,
+                            "Buka Pengaturan HP > Aplikasi > GPS ACD > Izin",
+                            Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void requestPermissionsAgain() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { requestRuntimePermissions(); }
+            });
+        }
 
         @JavascriptInterface
         public void checkUpdate() {
