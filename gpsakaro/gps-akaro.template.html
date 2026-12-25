@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GPS AKARO v1.0 — GPS Camera Akaro Cyber</title>
+<style>
+/* GPS AKARO v1.0 — CSS sendiri (pengganti Tailwind CDN agar 100% offline di APK) */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#0a0a0f;color:#f5eed6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100%;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(180deg,#14141f,#0a0a0f);border-bottom:1px solid #d4af3755}
+.logoRing{width:46px;height:46px;border-radius:50%;border:2px solid #d4af37;display:flex;align-items:center;justify-content:center;background:#14141f;flex:none;overflow:hidden}
+.logoRing svg{width:30px;height:30px}
+.htitle{flex:1;min-width:0}
+.htitle .t1{font-size:21px;font-weight:800;letter-spacing:.5px;line-height:1.05}
+.htitle .t1 b{color:#d4af37}
+.htitle .t2{font-size:11px;letter-spacing:4px;color:#22d3ee;font-weight:700}
+.pill{background:#d4af37;color:#141005;font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px}
+#gpsChip{display:flex;align-items:center;gap:7px;background:#1b1b28;border:1px solid #ffffff22;border-radius:999px;padding:9px 13px;font-size:14px;font-weight:700;min-height:44px}
+.dot{width:13px;height:13px;border-radius:50%;background:#ef4444;flex:none;box-shadow:0 0 8px currentColor}
+.dot.ok{background:#22c55e;color:#22c55e}.dot.mid{background:#eab308;color:#eab308}.dot.bad{background:#ef4444;color:#ef4444}
+main{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;overflow:hidden}
+.screen.on{display:flex}
+#viewWrap{position:relative;background:#000;overflow:hidden;flex:none;margin:10px;border-radius:18px;border:1px solid #d4af3744}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#cam.mirror{transform:scaleX(-1)}
+#grid{position:absolute;inset:0;pointer-events:none;display:none;background:
+ linear-gradient(to right,transparent calc(33.33% - 1px),#ffffff55 33.33%,transparent calc(33.33% + 1px)),
+ linear-gradient(to right,transparent calc(66.66% - 1px),#ffffff55 66.66%,transparent calc(66.66% + 1px)),
+ linear-gradient(to bottom,transparent calc(33.33% - 1px),#ffffff55 33.33%,transparent calc(33.33% + 1px)),
+ linear-gradient(to bottom,transparent calc(66.66% - 1px),#ffffff55 66.66%,transparent calc(66.66% + 1px))}
+#grid.on{display:block}
+#flashFx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#camTools{position:absolute;top:10px;right:10px;display:flex;flex-direction:row;gap:8px;z-index:5}
+.toolBtn{width:56px;height:56px;border-radius:16px;border:1px solid #ffffff33;background:#0a0a0fb8;color:#f5eed6;font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.toolBtn svg{width:24px;height:24px}
+.toolBtn.act{border-color:#d4af37;color:#d4af37}
+#ratioBtn{position:absolute;top:10px;left:10px;z-index:5;min-width:64px;height:56px;border-radius:16px;border:1px solid #ffffff33;background:#0a0a0fb8;color:#f5eed6;font-size:17px;font-weight:800}
+#overlay{position:absolute;left:10px;right:10px;z-index:4;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:stretch;border:1px solid #d4af3766;backdrop-filter:blur(2px)}
+#overlay.posBottom{bottom:10px}#overlay.posTop{top:76px}
+#ovMap{width:96px;height:96px;border-radius:10px;flex:none;background:#1b1b28;border:1px solid #ffffff33}
+#ovText{flex:1;min-width:0;line-height:1.3}
+#ovAddr{font-weight:800}
+#ovMeta{opacity:.95}
+#ovNote{font-style:italic;opacity:.9}
+#ovLogo{width:52px;height:52px;border-radius:10px;object-fit:contain;flex:none;display:none;background:#ffffff14}
+.tpl-minimalis #ovMap{display:none}
+.tpl-compact #ovMap{width:64px;height:64px}
+#zoomRow{display:flex;align-items:center;gap:12px;padding:2px 18px 0;font-size:16px;font-weight:800}
+#zoomRow input{flex:1;height:44px;accent-color:#d4af37}
+#shutterRow{display:flex;align-items:center;justify-content:space-between;padding:8px 26px 12px}
+#galThumb{width:64px;height:64px;border-radius:16px;border:2px solid #d4af37;background:#1b1b28;color:#f5eed6;font-size:12px;font-weight:800;overflow:hidden;padding:0}
+#galThumb img{width:100%;height:100%;object-fit:cover;display:block}
+#shutter{width:88px;height:88px;border-radius:50%;border:5px solid #d4af37;background:radial-gradient(circle at 35% 35%,#fff7dd,#d4af37 65%,#9a7b1e);box-shadow:0 6px 22px #d4af3755}
+#shutter:active{transform:scale(.94)}
+.sideBtn{width:64px;height:64px;border-radius:16px;border:1px solid #ffffff2a;background:#1b1b28;color:#f5eed6;font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.sideBtn svg{width:26px;height:26px}
+nav{display:flex;background:#10101a;border-top:1px solid #d4af3744;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:none;color:#b9b3a0;font-size:14px;font-weight:800;padding:10px 2px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:68px}
+nav button svg{width:28px;height:28px}
+nav button.on{color:#d4af37}
+.scroll{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.card{background:#14141f;border:1px solid #ffffff1c;border-radius:18px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 4px;font-size:19px;color:#d4af37;letter-spacing:.4px}
+.card p.sub{margin:0 0 12px;color:#b9b3a0;font-size:14px}
+.chipRow{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:56px;padding:10px 18px;border-radius:14px;border:1px solid #ffffff2a;background:#1b1b28;color:#f5eed6;font-size:17px;font-weight:800}
+.chip.on{background:#d4af37;color:#141005;border-color:#d4af37}
+.chip.violet.on{background:#8b5cf6;color:#fff;border-color:#8b5cf6}
+.chip.cyan.on{background:#22d3ee;color:#04222a;border-color:#22d3ee}
+.rowLine{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:17px;font-weight:700}
+.rowLine:last-child{border-bottom:none}
+.switch{position:relative;width:68px;height:40px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#2a2a3a;border-radius:999px;transition:.18s}
+.switch i:after{content:"";position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;background:#f5eed6;transition:.18s}
+.switch input:checked + i{background:#8b5cf6}
+.switch input:checked + i:after{left:32px}
+select,input[type=text],textarea{width:100%;background:#1b1b28;color:#f5eed6;border:1px solid #ffffff2a;border-radius:14px;padding:14px;font-size:17px;font-family:inherit;min-height:56px}
+textarea{min-height:76px;resize:vertical}
+label.lab{display:block;font-size:15px;font-weight:800;color:#b9b3a0;margin:14px 0 7px;letter-spacing:.4px}
+input[type=range]{width:100%;height:48px;accent-color:#d4af37}
+.bigBtn{width:100%;min-height:64px;border:none;border-radius:16px;font-size:19px;font-weight:800;padding:14px}
+.btnGold{background:linear-gradient(180deg,#f0cd5e,#d4af37);color:#141005}
+.btnCyan{background:linear-gradient(180deg,#67e8f9,#22d3ee);color:#04222a}
+.btnViolet{background:linear-gradient(180deg,#a78bfa,#8b5cf6);color:#fff}
+.btnDark{background:#1b1b28;color:#f5eed6;border:1px solid #ffffff2a}
+.btnRow{display:flex;gap:12px}.btnRow>*{flex:1}
+#galGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.galItem{position:relative;border-radius:14px;overflow:hidden;border:1px solid #ffffff22;background:#1b1b28;padding:0}
+.galItem img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.galItem span{position:absolute;left:0;right:0;bottom:0;background:#0a0a0fcc;font-size:11px;font-weight:800;padding:4px 6px;text-align:left}
+.empty{text-align:center;color:#b9b3a0;font-size:17px;padding:44px 20px;line-height:1.6}
+#modalBack{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:50}
+#modalBack.on{display:flex}
+#modal{background:#14141f;border:1px solid #d4af3755;border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;padding:20px}
+#modal h3{margin:0 0 10px;font-size:22px;color:#d4af37}
+#modal .body{font-size:17px;line-height:1.55;color:#efe8cf}
+#modal img.prev{width:100%;border-radius:14px;border:1px solid #ffffff2a}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#1b1b28;border:1px solid #d4af37;color:#f5eed6;font-size:16px;font-weight:700;border-radius:14px;padding:14px 18px;opacity:0;pointer-events:none;transition:.22s;z-index:60;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #ffffff12;font-size:16px}
+.kv b{text-align:right;word-break:break-all}
+#studioCanvas{width:100%;aspect-ratio:4/5;display:block;border-radius:18px;border:2px solid #d4af3766;background:#14141f;touch-action:none}
+.selRow{display:flex;gap:10px}.selRow>*{flex:1}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="logoRing"><svg viewBox="0 0 100 100"><path d="M50 6 L86 20 V48 C86 72 70 86 50 96 C30 86 14 72 14 48 V20 Z" fill="none" stroke="#d4af37" stroke-width="5"/><path d="M50 24 L72 74 H60 L50 48 L40 74 H28 Z" fill="#d4af37"/></svg></div>
+  <div class="htitle"><div class="t1">GPS <b>AKARO</b> <span class="pill">v1.0</span></div><div class="t2">AKARO CYBER</div></div>
+  <button id="gpsChip" title="Refresh lokasi"><span class="dot bad" id="gpsDot"></span><span id="gpsChipTxt">GPS…</span></button>
+</header>
+<main>
+<!-- ============ LAYAR KAMERA ============ -->
+<section class="screen on" id="scrCam">
+  <div id="viewWrap">
+    <video id="cam" playsinline autoplay muted></video>
+    <div id="grid"></div>
+    <button id="ratioBtn">4:3</button>
+    <div id="camTools">
+      <button class="toolBtn" id="btnTorch"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Flash</button>
+      <button class="toolBtn" id="btnGrid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM4 12h16M12 4v16"/></svg>Grid</button>
+      <button class="toolBtn" id="btnFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Penuh</button>
+      <button class="toolBtn" id="btnFlip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8a8 8 0 0 1 14-3l2 2M20 16a8 8 0 0 1-14 3l-2-2"/><path d="M20 3v4h-4M4 21v-4h4"/></svg>Balik</button>
+    </div>
+    <div id="overlay" class="posBottom tpl-pro">
+      <canvas id="ovMap" width="288" height="288"></canvas>
+      <div id="ovText">
+        <div id="ovAddr">Menunggu GPS…</div>
+        <div id="ovMeta">—</div>
+        <div id="ovNote"></div>
+      </div>
+      <img id="ovLogo" alt="logo">
+    </div>
+    <div id="flashFx"></div>
+  </div>
+  <div id="zoomRow"><span>−</span><input type="range" id="zoom" min="1" max="4" step="0.1" value="1"><span id="zoomVal">1.0×</span></div>
+  <div id="shutterRow">
+    <button id="galThumb" title="Galeri sesi">Galeri</button>
+    <button id="shutter" title="Ambil foto"></button>
+    <button class="sideBtn" id="btnQuickSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>Atur</button>
+  </div>
+</section>
+<!-- ============ LAYAR GALERI ============ -->
+<section class="screen" id="scrGal">
+  <div class="scroll">
+    <div class="card"><h3>GALERI SESI</h3><p class="sub">Foto yang diambil selama aplikasi terbuka. Ketuk untuk pratinjau, unduh ulang, bagikan, atau hapus.</p>
+    <div id="galGrid"></div><div class="empty" id="galEmpty">Belum ada foto sesi ini.<br>Ambil foto dari layar Kamera.</div></div>
+  </div>
+</section>
+<!-- ============ LAYAR ATUR ============ -->
+<section class="screen" id="scrSet">
+  <div class="scroll">
+    <div class="card"><h3>TEMPLATE OVERLAY</h3><p class="sub">Tampilan kartu geotag di foto (WYSIWYG — sama seperti hasil).</p>
+      <div class="chipRow" id="tplRow">
+        <button class="chip" data-v="pro">Pro</button><button class="chip" data-v="minimalis">Minimalis</button><button class="chip" data-v="compact">Compact</button>
+      </div>
+      <label class="lab">POSISI KARTU</label>
+      <div class="chipRow" id="posRow"><button class="chip" data-v="bottom">Bawah</button><button class="chip" data-v="top">Atas</button></div>
+      <label class="lab">UKURAN TEKS <span id="txtSizeVal"></span></label>
+      <input type="range" id="txtSize" min="70" max="160" step="5">
+      <label class="lab">WARNA TEKS</label>
+      <div class="chipRow" id="colorRow">
+        <button class="chip" data-v="#f5eed6">Krim</button><button class="chip" data-v="#ffffff">Putih</button>
+        <button class="chip" data-v="#f0cd5e">Emas</button><button class="chip" data-v="#67e8f9">Cyan</button>
+      </div>
+      <label class="lab">TRANSPARANSI KARTU <span id="cardAlphaVal"></span></label>
+      <input type="range" id="cardAlpha" min="20" max="100" step="5">
+    </div>
+    <div class="card"><h3>ISI KARTU</h3><p class="sub">Pilih yang tampil di overlay dan hasil foto.</p>
+      <div id="toggleList"></div>
+      <label class="lab">FORMAT KOORDINAT</label>
+      <div class="chipRow" id="coordRow"><button class="chip" data-v="dd">DD (desimal)</button><button class="chip" data-v="dms">DMS (derajat)</button></div>
+      <label class="lab">ZONA WAKTU TANGGAL/JAM</label>
+      <div class="chipRow" id="tzRow">
+        <button class="chip" data-v="auto">Otomatis</button><button class="chip" data-v="Asia/Jakarta">WIB</button>
+        <button class="chip" data-v="Asia/Makassar">WITA</button><button class="chip" data-v="Asia/Jayapura">WIT</button>
+      </div>
+      <label class="lab">GAYA PETA MINI</label>
+      <div class="chipRow" id="mapRow"><button class="chip" data-v="osm">OpenStreetMap</button><button class="chip" data-v="esri">Satelit Esri</button></div>
+    </div>
+    <div class="card"><h3>ALAMAT, CATATAN &amp; LOGO</h3><p class="sub">Alamat otomatis dari GPS; bisa diedit manual (tetap tampil apa adanya).</p>
+      <div class="rowLine"><span>Alamat otomatis</span><label class="switch"><input type="checkbox" id="addrAuto"><i></i></label></div>
+      <label class="lab">ALAMAT (EDIT MANUAL)</label>
+      <textarea id="addrEdit" placeholder="Alamat tampil di kartu…"></textarea>
+      <label class="lab">CATATAN KEGIATAN / PETUGAS</label>
+      <input type="text" id="noteEdit" placeholder="cth: Petugas Akaro — pengantaran paket">
+      <label class="lab">LOGO INSTANSI</label>
+      <div class="btnRow"><button class="bigBtn btnViolet" id="btnLogo">Pilih Logo</button><button class="bigBtn btnDark" id="btnLogoDel">Hapus Logo</button></div>
+      <input type="file" id="logoFile" accept="image/*" hidden>
+    </div>
+    <div class="card"><h3>KAMERA &amp; KUALITAS</h3><p class="sub">Resolusi mengikuti dukungan sensor HP.</p>
+      <label class="lab">RESOLUSI KAMERA</label>
+      <div class="chipRow" id="resRow"><button class="chip" data-v="720">720p</button><button class="chip" data-v="1080">1080p</button><button class="chip" data-v="max">Maksimal sensor</button></div>
+      <label class="lab">KUALITAS JPG</label>
+      <div class="chipRow" id="qRow"><button class="chip" data-v="0.95">95%</button><button class="chip" data-v="0.85">85%</button><button class="chip" data-v="0.70">70%</button></div>
+      <div class="rowLine"><span>Suara shutter</span><label class="switch"><input type="checkbox" id="sndTgl"><i></i></label></div>
+      <div class="rowLine"><span>Grid kamera</span><label class="switch"><input type="checkbox" id="gridTgl"><i></i></label></div>
+      <div class="rowLine"><span>Kompas (arah hadap)</span><label class="switch"><input type="checkbox" id="compTgl"><i></i></label></div>
+    </div>
+    <div class="card"><h3>PENYIMPANAN</h3><p class="sub">Mode simpan setelah foto diambil. Di APK: Auto-Download masuk galeri Pictures/GPSAkaro.</p>
+      <div class="chipRow" id="saveRow">
+        <button class="chip" data-v="auto">Auto-Download / Folder</button>
+        <button class="chip" data-v="share">Share Sheet</button>
+        <button class="chip" data-v="preview">Pratinjau Dulu</button>
+      </div>
+      <label class="lab">FOLDER LANGSUNG (BROWSER, BILA DIDUKUNG)</label>
+      <button class="bigBtn btnDark" id="btnFolder">Pilih Folder Penyimpanan</button>
+      <p class="sub" id="folderInfo" style="margin-top:10px">Belum ada folder dipilih — unduhan biasa dipakai.</p>
+    </div>
+    <div class="card"><h3>IZIN &amp; STATUS</h3><p class="sub" id="statusInfo">—</p>
+      <div class="btnRow"><button class="bigBtn btnGold" id="btnReperm">Minta Izin Ulang</button><button class="bigBtn btnCyan" id="btnRefreshGps">Refresh GPS</button></div>
+    </div>
+  </div>
+</section>
+<!-- ============ RUANG BACKGROUND ============ -->
+<section class="screen" id="scrStudio">
+  <div class="scroll">
+    <div class="card"><h3>RUANG BACKGROUND</h3><p class="sub">Buat background sendiri, taruh foto paket di atasnya. Ketuk gambar untuk memilih, geser untuk memindah, cubit untuk zoom. Paket normal opak.</p>
+      <canvas id="studioCanvas" width="720" height="900"></canvas>
+      <label class="lab">GAMBAR TERPILIH (BISA DIEDIT / DIPERLUAS)</label>
+      <div class="selRow" id="studioSelRow">
+        <button class="chip" data-v="bg">Background</button>
+        <button class="chip" data-v="pkg">Foto Paket</button>
+      </div>
+      <label class="lab">ZOOM / PERLUAS <span id="studioZoomVal"></span></label>
+      <input type="range" id="studioZoom" min="50" max="300" step="5" value="100">
+      <label class="lab">PUTAR / MIRING <span id="studioRotVal"></span></label>
+      <input type="range" id="studioRot" min="-30" max="30" step="1" value="0">
+      <div class="btnRow">
+        <button class="bigBtn btnViolet" id="btnStudioExpand">Perluas</button>
+        <button class="bigBtn btnDark" id="btnStudioReset">Reset Edit</button>
+      </div>
+    </div>
+    <div class="card"><h3>BACKGROUND SENDIRI</h3><p class="sub">Dari kamera/galeri, atau buat dari preset warna, gradien, dan pola.</p>
+      <div class="btnRow">
+        <button class="bigBtn btnViolet" id="btnBgCam">Kamera</button>
+        <button class="bigBtn btnDark" id="btnBgGal">Galeri</button>
+      </div>
+      <label class="lab">PRESET WARNA</label>
+      <div class="chipRow" id="bgColorRow">
+        <button class="chip" data-v="#0a0a0f">Hitam</button><button class="chip" data-v="#ffffff">Putih</button>
+        <button class="chip" data-v="#d4af37">Emas</button><button class="chip" data-v="#8b5cf6">Violet</button>
+        <button class="chip" data-v="#22d3ee">Cyan</button><button class="chip" data-v="#f5eed6">Krim</button>
+      </div>
+      <label class="lab">PRESET GRADIEN</label>
+      <div class="chipRow" id="bgGradRow">
+        <button class="chip" data-v="sunset">Senja</button><button class="chip" data-v="ocean">Laut</button>
+        <button class="chip" data-v="royal">Ungu-Emas</button><button class="chip" data-v="forest">Hutan</button>
+      </div>
+      <label class="lab">PRESET POLA</label>
+      <div class="chipRow" id="bgPatternRow">
+        <button class="chip" data-v="dots">Titik</button><button class="chip" data-v="lines">Garis</button>
+        <button class="chip" data-v="grid">Kotak</button>
+      </div>
+      <input type="file" id="bgFile" accept="image/*" hidden>
+    </div>
+    <div class="card"><h3>FOTO PAKET</h3><p class="sub">Taruh paket di atas background, pilih model bingkainya.</p>
+      <div class="btnRow">
+        <button class="bigBtn btnViolet" id="btnPkgCam">Kamera</button>
+        <button class="bigBtn btnDark" id="btnPkgGal">Galeri</button>
+      </div>
+      <label class="lab">MODEL BINGKAI PAKET</label>
+      <div class="chipRow" id="frameRow">
+        <button class="chip" data-v="lurus">Lurus</button><button class="chip" data-v="miring">Miring</button>
+        <button class="chip" data-v="polaroid">Polaroid</button><button class="chip" data-v="lingkaran">Lingkaran</button>
+        <button class="chip" data-v="tape">Kartu Tape</button>
+      </div>
+      <input type="file" id="pkgFile" accept="image/*" hidden>
+      <div class="rowLine"><span>Overlay GPS di hasil</span><label class="switch"><input type="checkbox" id="studioOverlayTgl"><i></i></label></div>
+      <p class="sub">Hasil Ruang Background adalah editan gabungan, jadi tidak diklaim sebagai EXIF GPS asli.</p>
+      <div class="btnRow">
+        <button class="bigBtn btnGold" id="btnStudioSave">Simpan Hasil</button>
+        <button class="bigBtn btnCyan" id="btnStudioShare">Bagikan</button>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ LAYAR INSTALL ============ -->
+<section class="screen" id="scrInst">
+  <div class="scroll">
+    <div class="card"><h3>INSTALL GPS AKARO</h3><p class="sub" id="instInfo">Pasang ke layar utama sebagai PWA (ikon 192/512, fullscreen, portrait), atau pakai APK Android-nya.</p>
+      <button class="bigBtn btnGold" id="btnInstall">Install ke Layar Utama</button>
+      <div style="height:12px"></div>
+      <button class="bigBtn btnDark" id="btnIosGuide">Panduan Install iPhone (iOS)</button>
+    </div>
+    <div class="card"><h3>TENTANG</h3><p class="sub">GPS AKARO v1.0 — GPS Camera Akaro Cyber. Foto disimpan dengan overlay geotag + EXIF GPS asli (WGS-84) yang diverifikasi sebelum simpan. Pengaturan tersimpan di perangkat (localStorage).</p>
+      <div class="kv"><span>Versi</span><b>1.0.0</b></div>
+      <div class="kv"><span>Mode jalan</span><b id="runMode">Browser</b></div>
+      <div class="kv"><span>Foto sesi ini</span><b id="sessCount">0</b></div>
+    </div>
+  </div>
+</section>
+</main>
+<nav>
+  <button data-scr="scrCam" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Kamera</button>
+  <button data-scr="scrGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg>Galeri</button>
+  <button data-scr="scrStudio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l6-5 4 3 3-2 5 4"/><circle cx="9" cy="9" r="1.8"/></svg>Ruang</button>
+  <button data-scr="scrSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg>Atur</button>
+  <button data-scr="scrInst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg>Install</button>
+</nav>
+</div>
+<div id="modalBack"><div id="modal"><h3 id="modalTitle"></h3><div class="body" id="modalBody"></div><div style="height:16px"></div><div id="modalBtns"></div></div></div>
+<div id="toast"></div>
+<script>
+/*__PIEXIF__*/
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const NATIVE=!!(window.AndroidBridge&&window.AndroidBridge.isNative&&window.AndroidBridge.isNative());
+/* ---------- pengaturan ---------- */
+const DEF={tpl:"pro",pos:"bottom",txtSize:100,txtColor:"#f5eed6",cardAlpha:82,
+ showMap:true,showAddr:true,showCoord:true,showTime:true,showAlt:true,showAcc:true,showCompass:true,showNote:true,
+ coordFmt:"dd",tz:"auto",mapStyle:"osm",addrAuto:true,addrManual:"",note:"",logo:"",
+ res:"1080",quality:0.95,sound:true,grid:false,compassOn:true,saveMode:"auto",ratio:"4:3"};
+let S={...DEF};
+try{const raw=localStorage.getItem("gpsakaro_settings_v1");if(raw)S={...DEF,...JSON.parse(raw)};}catch(e){}
+function saveS(){try{localStorage.setItem("gpsakaro_settings_v1",JSON.stringify(S));}catch(e){toast("Penyimpanan pengaturan penuh (logo terlalu besar?)");}}
+/* ---------- state ---------- */
+let stream=null,track=null,facing="environment",torchOn=false,zoomVal=1,hwZoom=null;
+let fix=null,address="",lastGeo={t:0,lat:0,lon:0},heading=null,watchId=null;
+let session=[],dirHandle=null,deferredInstall=null,audioCtx=null;
+const RATIOS={"4:3":4/3,"16:9":16/9,"1:1":1,"Full":null};
+/* ---------- toast & modal ---------- */
+let toastT=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600);}
+function modal(title,bodyHtml,btns){
+ $("modalTitle").textContent=title;$("modalBody").innerHTML=bodyHtml;
+ const box=$("modalBtns");box.innerHTML="";box.className="btnRow";
+ (btns&&btns.length?btns:[{label:"Tutup",cls:"btnGold"}]).forEach(b=>{
+  const btn=document.createElement("button");btn.className="bigBtn "+(b.cls||"btnDark");btn.textContent=b.label;
+  btn.onclick=()=>{closeModal();if(b.fn)b.fn();};box.appendChild(btn);});
+ $("modalBack").classList.add("on");
+}
+function closeModal(){$("modalBack").classList.remove("on");}
+$("modalBack").addEventListener("click",e=>{if(e.target.id==="modalBack")closeModal();});
+/* ---------- navigasi ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showScr(b.dataset.scr));
+function showScr(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.scr===id));
+ if(id==="scrCam")layoutView();
+}
+$("btnQuickSet").onclick=()=>showScr("scrSet");
+$("galThumb").onclick=()=>showScr("scrGal");
+/* ---------- viewfinder layout ---------- */
+function layoutView(){
+ const wrap=$("viewWrap"),main=document.querySelector("main");
+ const availH=main.clientHeight-($("zoomRow").offsetHeight)-($("shutterRow").offsetHeight)-20;
+ const availW=Math.min(main.clientWidth,560)-20;
+ let r=RATIOS[S.ratio];
+ if(!r)r=availW/Math.max(availH,200);
+ let w=availW,h=w/r;
+ if(h>availH){h=availH;w=h*r;}
+ wrap.style.width=w+"px";wrap.style.height=h+"px";wrap.style.margin="10px auto 0";
+ $("ratioBtn").textContent=S.ratio;
+ applyOverlayStyle();
+}
+window.addEventListener("resize",layoutView);
+$("ratioBtn").onclick=()=>{
+ const keys=Object.keys(RATIOS);S.ratio=keys[(keys.indexOf(S.ratio)+1)%keys.length];saveS();layoutView();toast("Rasio "+S.ratio);
+};
+/* ---------- overlay ---------- */
+function tzName(){return S.tz==="auto"?Intl.DateTimeFormat().resolvedOptions().timeZone:S.tz;}
+function tzLabel(){const z=tzName();return z==="Asia/Jakarta"?"WIB":z==="Asia/Makassar"?"WITA":z==="Asia/Jayapura"?"WIT":z;}
+function fmtDateTime(d){
+ const f=new Intl.DateTimeFormat("id-ID",{timeZone:tzName(),day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+ return f.format(d).replace(/\./g,":")+" "+tzLabel();
+}
+function toDMS(v,isLat){
+ const a=Math.abs(v),d=Math.floor(a),mF=(a-d)*60,m=Math.floor(mF),s=((mF-m)*60).toFixed(1);
+ const dir=isLat?(v<0?"LS":"LU"):(v<0?"BB":"BT");
+ return d+"°"+m+"'"+s+'" '+dir;
+}
+function coordText(){
+ if(!fix)return"Koordinat: menunggu GPS…";
+ if(S.coordFmt==="dms")return toDMS(fix.lat,true)+", "+toDMS(fix.lon,false);
+ return fix.lat.toFixed(6)+", "+fix.lon.toFixed(6);
+}
+function compassText(){
+ if(heading==null)return"";
+ const dirs=["Utara","Timur Laut","Timur","Tenggara","Selatan","Barat Daya","Barat","Barat Laut"];
+ return "🧭 "+Math.round(heading)+"° "+dirs[Math.round(heading/45)%8];
+}
+function overlayLines(){
+ const lines=[];
+ if(S.showAddr)lines.push({t:(S.addrAuto?(address||"Mencari alamat…"):S.addrManual)||"—",bold:true});
+ const meta=[];
+ if(S.showCoord)meta.push(coordText());
+ if(S.showTime)meta.push(fmtDateTime(new Date()));
+ if(meta.length)lines.push({t:meta.join("  •  ")});
+ const meta2=[];
+ if(S.showAlt&&fix&&fix.alt!=null)meta2.push("Ketinggian "+Math.round(fix.alt)+" m");
+ if(S.showAcc&&fix)meta2.push("Akurasi ±"+Math.round(fix.acc)+" m");
+ if(S.showCompass&&heading!=null)meta2.push(compassText());
+ if(meta2.length)lines.push({t:meta2.join("  •  ")});
+ if(S.showNote&&S.note)lines.push({t:S.note,italic:true});
+ return lines;
+}
+function applyOverlayStyle(){
+ const ov=$("overlay");
+ ov.className=(S.pos==="top"?"posTop":"posBottom")+" tpl-"+S.tpl;
+ ov.style.background="rgba(10,10,15,"+(S.cardAlpha/100)+")";
+ ov.style.color=S.txtColor;
+ const base=S.tpl==="compact"?13.5:15;
+ ov.style.fontSize=(base*S.txtSize/100)+"px";
+ $("ovMap").style.display=S.showMap&&S.tpl!=="minimalis"?"block":"none";
+ const logo=$("ovLogo");
+ if(S.logo){logo.src=S.logo;logo.style.display="block";}else logo.style.display="none";
+ refreshOverlayText();
+}
+function refreshOverlayText(){
+ const lines=overlayLines();
+ $("ovAddr").textContent=lines.length?lines[0].t:"";
+ $("ovAddr").style.display=S.showAddr?"block":"none";
+ $("ovMeta").textContent=lines.slice(1).filter(l=>!l.italic).map(l=>l.t).join("\n");
+ $("ovMeta").style.whiteSpace="pre-line";
+ const note=lines.find(l=>l.italic);
+ $("ovNote").textContent=note?note.t:"";
+}
+setInterval(()=>{if(S.showTime)refreshOverlayText();},1000);
+/* ---------- peta mini ---------- */
+const tileCache={};
+function tileUrl(z,x,y){
+ return S.mapStyle==="esri"
+  ?"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+z+"/"+y+"/"+x
+  :"https://tile.openstreetmap.org/"+z+"/"+x+"/"+y+".png";
+}
+function drawMap(ctx,W,H){
+ ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+ if(!fix){drawMapFallback(ctx,W,H,"Menunggu GPS");ctx.restore();return;}
+ const z=16,n=Math.pow(2,z);
+ const xf=(fix.lon+180)/360*n;
+ const latR=fix.lat*Math.PI/180;
+ const yf=(1-Math.log(Math.tan(latR)+1/Math.cos(latR))/Math.PI)/2*n;
+ const ts=256,scale=Math.max(W,H)/ts*1.6;
+ const cx=xf*ts,cy=yf*ts;
+ let drew=false,pending=false;
+ for(let tx=Math.floor(xf)-1;tx<=Math.floor(xf)+1;tx++)for(let ty=Math.floor(yf)-1;ty<=Math.floor(yf)+1;ty++){
+  if(ty<0||ty>=n)continue;
+  const wx=((tx%n)+n)%n,key=S.mapStyle+"/"+z+"/"+wx+"/"+ty;
+  let img=tileCache[key];
+  if(!img){img=new Image();img.crossOrigin="anonymous";img.onload=()=>drawOverlayMap();img.onerror=()=>{img.failed=true;drawOverlayMap();};img.src=tileUrl(z,wx,ty);tileCache[key]=img;}
+  const dx=W/2+(tx*ts-cx)*scale,dy=H/2+(ty*ts-cy)*scale;
+  if(img.complete&&img.naturalWidth&&!img.failed){try{ctx.drawImage(img,dx,dy,ts*scale,ts*scale);drew=true;}catch(e){}}
+  else pending=true;
+ }
+ if(!drew)drawMapFallback(ctx,W,H,pending?"Memuat peta…":"Peta offline");
+ /* pin */
+ const px=W/2,py=H/2;
+ ctx.fillStyle="#d4af37";ctx.strokeStyle="#141005";ctx.lineWidth=Math.max(2,W/70);
+ ctx.beginPath();ctx.arc(px,py-H*0.10,W*0.085,0,7);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(px-W*0.075,py-H*0.045);ctx.lineTo(px+W*0.075,py-H*0.045);ctx.lineTo(px,py+H*0.06);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle="#141005";ctx.beginPath();ctx.arc(px,py-H*0.10,W*0.036,0,7);ctx.fill();
+ ctx.restore();
+}
+function drawMapFallback(ctx,W,H,label){
+ const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,"#1e293b");g.addColorStop(1,"#14532d");
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle="#ffffff33";ctx.lineWidth=Math.max(2,W/90);
+ for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(W*i/4,0);ctx.lineTo(W*i/4,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
+ ctx.strokeStyle="#f0cd5e88";ctx.lineWidth=Math.max(3,W/60);
+ ctx.beginPath();ctx.moveTo(0,H*0.78);ctx.quadraticCurveTo(W*0.45,H*0.4,W,H*0.55);ctx.stroke();
+ ctx.fillStyle="#f5eed6";ctx.font="700 "+Math.round(W*0.085)+"px system-ui";ctx.textAlign="center";
+ ctx.fillText(label,W/2,H*0.92);
+}
+function drawOverlayMap(){const c=$("ovMap");drawMap(c.getContext("2d"),c.width,c.height);}
+/* ---------- kamera ---------- */
+function resConstraints(){
+ if(S.res==="720")return{width:{ideal:1280},height:{ideal:720}};
+ if(S.res==="max")return{width:{ideal:4096},height:{ideal:2160}};
+ return{width:{ideal:1920},height:{ideal:1080}};
+}
+async function startCamera(){
+ stopCamera();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  modal("Kamera tidak tersedia","Browser/WebView ini tidak memberi akses kamera. GPS AKARO butuh HTTPS atau localhost (di APK sudah diatur). Buka lewat APK atau alamat HTTPS, lalu minta izin ulang.",
+   [{label:"Minta Izin Ulang",cls:"btnGold",fn:startCamera},{label:"Tutup"}]);return;
+ }
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},...resConstraints()},audio:false});
+  track=stream.getVideoTracks()[0];
+  const v=$("cam");v.srcObject=stream;
+  v.classList.toggle("mirror",facing==="user");
+  await v.play().catch(()=>{});
+  const caps=track.getCapabilities?track.getCapabilities():{};
+  hwZoom=(caps.zoom&&caps.zoom.max>caps.zoom.min)?caps.zoom:null;
+  const z=$("zoom");
+  if(hwZoom){z.min=hwZoom.min;z.max=hwZoom.max;z.step=hwZoom.step||0.1;z.value=hwZoom.min;zoomVal=hwZoom.min;}
+  else{z.min=1;z.max=4;z.step=0.1;z.value=1;zoomVal=1;}
+  applyZoom();updateStatus();
+ }catch(err){camError(err);}
+}
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;track=null;}}
+function camError(err){
+ const name=err&&err.name||"";
+ let msg="Kamera gagal dibuka ("+name+").";
+ if(name==="NotAllowedError")msg="Izin kamera ditolak. Izinkan kamera untuk aplikasi/browser ini di Pengaturan HP → Aplikasi → Izin, lalu ketuk Minta Izin Ulang.";
+ else if(name==="NotFoundError"||name==="OverconstrainedError")msg="Kamera yang diminta tidak ditemukan / resolusi tidak didukung. Coba balik kamera atau turunkan resolusi di Atur.";
+ else if(name==="NotReadableError")msg="Kamera sedang dipakai aplikasi lain. Tutup aplikasi kamera lain, lalu coba lagi.";
+ modal("Kamera bermasalah",msg,[{label:"Minta Izin Ulang",cls:"btnGold",fn:startCamera},{label:"Tutup"}]);
+ updateStatus();
+}
+function applyZoom(){
+ $("zoomVal").textContent=(+zoomVal).toFixed(1)+"×";
+ if(hwZoom&&track){track.applyConstraints({advanced:[{zoom:+zoomVal}]}).catch(()=>{});$("cam").style.transform=facing==="user"?"scaleX(-1)":"";}
+ else{$("cam").style.transform=(facing==="user"?"scaleX(-1) ":"")+"scale("+zoomVal+")";}
+}
+$("zoom").addEventListener("input",e=>{zoomVal=+e.target.value;applyZoom();});
+$("btnFlip").onclick=()=>{facing=facing==="environment"?"user":"environment";torchOn=false;$("btnTorch").classList.remove("act");startCamera();};
+$("btnTorch").onclick=async()=>{
+ if(!track){toast("Kamera belum jalan");return;}
+ const caps=track.getCapabilities?track.getCapabilities():{};
+ if(!caps.torch){toast("Flash/torch tidak didukung kamera ini");return;}
+ try{torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});$("btnTorch").classList.toggle("act",torchOn);}
+ catch(e){toast("Flash gagal: "+e.name);}
+};
+$("btnGrid").onclick=()=>{S.grid=!S.grid;saveS();syncSettingsUI();};
+$("btnFull").onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+ }catch(e){toast("Fullscreen tidak didukung di sini (APK sudah layar penuh)");}
+};
+/* ---------- GPS ---------- */
+function gpsQuality(){
+ if(!fix)return{cls:"bad",txt:"GPS mencari…"};
+ if(fix.acc<=10)return{cls:"ok",txt:"GPS kuat ±"+Math.round(fix.acc)+"m"};
+ if(fix.acc<=30)return{cls:"mid",txt:"GPS sedang ±"+Math.round(fix.acc)+"m"};
+ return{cls:"bad",txt:"GPS lemah ±"+Math.round(fix.acc)+"m"};
+}
+function onFix(pos){
+ fix={lat:pos.coords.latitude,lon:pos.coords.longitude,alt:pos.coords.altitude,acc:pos.coords.accuracy||999,t:Date.now()};
+ const q=gpsQuality();$("gpsDot").className="dot "+q.cls;$("gpsChipTxt").textContent=q.txt;
+ refreshOverlayText();drawOverlayMap();updateStatus();
+ const moved=lastGeo.t?haversine(lastGeo.lat,lastGeo.lon,fix.lat,fix.lon):1e9;
+ if(S.addrAuto&&(moved>30||Date.now()-lastGeo.t>60000))reverseGeocode();
+}
+function haversine(a,b,c,d){const R=6371000,r=Math.PI/180;const x=(c-a)*r,y=(d-b)*r;const h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function onGpsErr(err){
+ $("gpsDot").className="dot bad";$("gpsChipTxt").textContent="GPS mati";
+ let msg="Lokasi gagal didapat.";
+ if(err.code===1)msg="Izin lokasi ditolak. Izinkan lokasi presisi di Pengaturan HP → Aplikasi → Izin, lalu ketuk Refresh GPS.";
+ else if(err.code===2)msg="Sinyal GPS tidak tersedia. Pindah ke area terbuka, nyalakan GPS HP, lalu Refresh GPS.";
+ else if(err.code===3)msg="GPS terlalu lama menjawab. Ketuk Refresh GPS di area terbuka.";
+ toast(msg);updateStatus();
+}
+function startGps(){
+ if(!navigator.geolocation){toast("Geolocation tidak didukung perangkat ini");return;}
+ if(watchId!=null)navigator.geolocation.clearWatch(watchId);
+ watchId=navigator.geolocation.watchPosition(onFix,onGpsErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+}
+function refreshGps(){
+ if(!navigator.geolocation){toast("Geolocation tidak didukung");return;}
+ toast("Refresh lokasi…");
+ navigator.geolocation.getCurrentPosition(p=>{onFix(p);lastGeo.t=0;if(S.addrAuto)reverseGeocode();toast("Lokasi diperbarui");},onGpsErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+ startGps();
+}
+$("gpsChip").onclick=refreshGps;
+$("btnRefreshGps").onclick=refreshGps;
+async function reverseGeocode(){
+ if(!fix)return;
+ lastGeo={t:Date.now(),lat:fix.lat,lon:fix.lon};
+ try{
+  const r=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+fix.lat+"&longitude="+fix.lon+"&localityLanguage=id");
+  if(!r.ok)throw new Error("bdc "+r.status);
+  const j=await r.json();
+  const parts=[j.locality,j.city,j.principalSubdivision,j.countryName].filter(Boolean);
+  const road=(j.localityInfo&&j.localityInfo.administrative||[]).map(a=>a.name).filter(Boolean);
+  address=[...new Set([...road.slice(-2),...parts])].join(", ")||parts.join(", ");
+  if(!address)throw new Error("kosong");
+ }catch(e1){
+  try{
+   const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+fix.lat+"&lon="+fix.lon+"&zoom=18&accept-language=id");
+   if(!r.ok)throw new Error("nom "+r.status);
+   const j=await r.json();address=j.display_name||"";
+  }catch(e2){address="Alamat tidak didapat (offline?) — koordinat tetap tercatat";}
+ }
+ refreshOverlayText();
+}
+/* ---------- kompas ---------- */
+function startCompass(){
+ if(!S.compassOn)return;
+ const handler=e=>{
+  if(e.webkitCompassHeading!=null)heading=e.webkitCompassHeading;
+  else if(e.alpha!=null)heading=(360-e.alpha)%360;
+  refreshOverlayText();
+ };
+ if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){
+  DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")window.addEventListener("deviceorientation",handler);}).catch(()=>{});
+ }else window.addEventListener("deviceorientationabsolute",handler),window.addEventListener("deviceorientation",handler);
+}
+/* ---------- EXIF ---------- */
+function degToDmsRational(v){
+ const a=Math.abs(v),d=Math.floor(a),mF=(a-d)*60,m=Math.floor(mF),s=(mF-m)*60;
+ return[[d,1],[m,1],[Math.round(s*10000),10000]];
+}
+function pad(n){return String(n).padStart(2,"0");}
+function exifDate(d){return d.getFullYear()+":"+pad(d.getMonth()+1)+":"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());}
+function buildExif(now){
+ const desc=((S.addrAuto?address:S.addrManual)||"")+" | "+coordText()+" | GPS AKARO v1.0 Akaro Cyber";
+ const zeroth={};zeroth[piexif.ImageIFD.Software]="GPS AKARO v1.0 Akaro Cyber";
+ zeroth[piexif.ImageIFD.ImageDescription]=desc;
+ zeroth[piexif.ImageIFD.DateTime]=exifDate(now);
+ const exif={};exif[piexif.ExifIFD.DateTimeOriginal]=exifDate(now);
+ exif[piexif.ExifIFD.DateTimeDigitized]=exifDate(now);
+ const gps={};
+ if(fix){
+  gps[piexif.GPSIFD.GPSVersionID]=[2,3,0,0];
+  gps[piexif.GPSIFD.GPSLatitudeRef]=fix.lat<0?"S":"N";
+  gps[piexif.GPSIFD.GPSLatitude]=degToDmsRational(fix.lat);
+  gps[piexif.GPSIFD.GPSLongitudeRef]=fix.lon<0?"W":"E";
+  gps[piexif.GPSIFD.GPSLongitude]=degToDmsRational(fix.lon);
+  if(fix.alt!=null){gps[piexif.GPSIFD.GPSAltitudeRef]=fix.alt<0?1:0;gps[piexif.GPSIFD.GPSAltitude]=[Math.round(Math.abs(fix.alt)*100),100];}
+  gps[piexif.GPSIFD.GPSTimeStamp]=[[now.getUTCHours(),1],[now.getUTCMinutes(),1],[now.getUTCSeconds(),1]];
+  gps[piexif.GPSIFD.GPSDateStamp]=now.getUTCFullYear()+":"+pad(now.getUTCMonth()+1)+":"+pad(now.getUTCDate());
+  gps[piexif.GPSIFD.GPSMapDatum]="WGS-84";
+ }
+ return piexif.dump({"0th":zeroth,"Exif":exif,"GPS":gps});
+}
+function verifyExif(dataUrl){
+ try{
+  const obj=piexif.load(dataUrl),g=obj["GPS"]||{};
+  if(!fix)return{ok:false,msg:"Tanpa GPS (belum terkunci)"};
+  const lat=g[piexif.GPSIFD.GPSLatitude],lon=g[piexif.GPSIFD.GPSLongitude];
+  if(!lat||!lon)return{ok:false,msg:"EXIF GPS tidak terbaca"};
+  const dec=r=>r[0][0]/r[0][1]+r[1][0]/r[1][1]/60+r[2][0]/r[2][1]/3600;
+  const dLat=Math.abs(dec(lat)-Math.abs(fix.lat)),dLon=Math.abs(dec(lon)-Math.abs(fix.lon));
+  return dLat<0.0002&&dLon<0.0002?{ok:true,msg:"EXIF GPS terverifikasi ✓"}:{ok:false,msg:"EXIF GPS meleset"};
+ }catch(e){return{ok:false,msg:"Verifikasi EXIF gagal: "+e.message};}
+}
+/* ---------- capture ---------- */
+function shutterSound(){
+ if(!S.sound)return;
+ try{
+  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  const t=audioCtx.currentTime;
+  [0,0.07].forEach((off,i)=>{
+   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+   o.type="square";o.frequency.value=i?900:1400;
+   g.gain.setValueAtTime(0.12,t+off);g.gain.exponentialRampToValueAtTime(0.001,t+off+0.05);
+   o.connect(g).connect(audioCtx.destination);o.start(t+off);o.stop(t+off+0.06);
+  });
+ }catch(e){}
+}
+function wrapText(ctx,text,maxW){
+ const words=String(text).split(/\s+/),lines=[];let cur="";
+ for(const w of words){const test=cur?cur+" "+w:w;
+  if(ctx.measureText(test).width>maxW&&cur){lines.push(cur);cur=w;}else cur=test;}
+ if(cur)lines.push(cur);return lines.length?lines:[""];
+}
+function drawOverlayOnCanvas(ctx,W,H,baseW){
+ const scale=W/(baseW||$("viewWrap").clientWidth||W);
+ const pad=10*scale,cardPad=12*scale;
+ const lines=overlayLines();
+ const base=(S.tpl==="compact"?13.5:15)*S.txtSize/100*scale;
+ const mapSize=S.showMap&&S.tpl!=="minimalis"?(S.tpl==="compact"?64:96)*scale:0;
+ const logoSize=S.logo?52*scale:0;
+ const textW=W-pad*2-cardPad*2-(mapSize?mapSize+10*scale:0)-(logoSize?logoSize+10*scale:0);
+ ctx.textBaseline="top";
+ let totalH=0;const rendered=[];
+ lines.forEach((l,i)=>{
+  const fs=i===0&&S.showAddr?base*1.08:base*0.94;
+  ctx.font=(l.bold?"800 ":"600 ")+fs+"px system-ui,sans-serif";
+  const ls=wrapText(ctx,l.t,textW);
+  rendered.push({ls,fs,italic:l.italic});
+  totalH+=ls.length*fs*1.3;
+ });
+ const cardH=Math.max(totalH,mapSize,logoSize)+cardPad*2;
+ const cardY=S.pos==="top"?76*scale:H-pad-cardH;
+ ctx.save();
+ ctx.fillStyle="rgba(10,10,15,"+(S.cardAlpha/100)+")";
+ ctx.strokeStyle="rgba(212,175,55,.55)";ctx.lineWidth=Math.max(1.5,scale);
+ roundRect(ctx,pad,cardY,W-pad*2,cardH,14*scale);ctx.fill();ctx.stroke();
+ let tx=pad+cardPad;
+ if(mapSize){
+  ctx.save();roundRect(ctx,tx,cardY+cardPad,mapSize,mapSize,10*scale);ctx.clip();
+  ctx.translate(tx,cardY+cardPad);drawMap(ctx,mapSize,mapSize);ctx.restore();
+  tx+=mapSize+10*scale;
+ }
+ let ty=cardY+cardPad;
+ ctx.fillStyle=S.txtColor;ctx.textAlign="left";
+ rendered.forEach(r=>{
+  ctx.font=(r.italic?"italic ":"")+(r.fs>base?"800 ":"600 ")+r.fs+"px system-ui,sans-serif";
+  r.ls.forEach(line=>{ctx.fillText(line,tx,ty);ty+=r.fs*1.3;});
+ });
+ if(logoSize&&S.logo){
+  const img=new Image();img.src=S.logo;
+  if(img.complete&&img.naturalWidth)ctx.drawImage(img,W-pad-cardPad-logoSize,cardY+cardPad,logoSize,logoSize);
+ }
+ ctx.restore();
+}
+function roundRect(ctx,x,y,w,h,r){
+ ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+ ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+async function capture(){
+ const v=$("cam");
+ if(!stream||!v.videoWidth){toast("Kamera belum siap — izinkan kamera dulu");return;}
+ if(!fix){
+  const go=await new Promise(res=>{
+   modal("GPS belum terkunci","Foto tetap bisa diambil, tapi EXIF GPS tidak akan tertanam dan kartu overlay tanpa koordinat asli. Lanjutkan?",
+    [{label:"Tetap Ambil",cls:"btnGold",fn:()=>res(true)},{label:"Batal",fn:()=>res(false)}]);
+  });
+  if(!go)return;
+ }
+ shutterSound();
+ const fx=$("flashFx");fx.style.transition="none";fx.style.opacity="0.9";
+ requestAnimationFrame(()=>{fx.style.transition="opacity .35s";fx.style.opacity="0";});
+ const vw=v.videoWidth,vh=v.videoHeight;
+ let cropW=vw,cropH=vh;
+ const r=RATIOS[S.ratio];
+ if(r){if(vw/vh>r){cropW=vh*r;}else{cropH=vw/r;}}
+ if(!hwZoom&&zoomVal>1){cropW/=zoomVal;cropH/=zoomVal;}
+ const sx=(vw-cropW)/2,sy=(vh-cropH)/2;
+ const canvas=document.createElement("canvas");
+ canvas.width=Math.round(cropW);canvas.height=Math.round(cropH);
+ const ctx=canvas.getContext("2d");
+ ctx.drawImage(v,sx,sy,cropW,cropH,0,0,canvas.width,canvas.height);
+ try{drawOverlayOnCanvas(ctx,canvas.width,canvas.height);}
+ catch(e){/* peta tainted dsb: gambar ulang tanpa peta */
+  ctx.drawImage(v,sx,sy,cropW,cropH,0,0,canvas.width,canvas.height);
+  const keep=S.showMap;S.showMap=false;drawOverlayOnCanvas(ctx,canvas.width,canvas.height);S.showMap=keep;
+  toast("Peta gagal digambar (CORS) — foto disimpan tanpa peta mini");
+ }
+ const now=new Date();
+ const name="GPSAkaro_"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"_"+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+".jpg";
+ let dataUrl;
+ try{dataUrl=canvas.toDataURL("image/jpeg",S.quality);}
+ catch(e){toast("Ekspor JPG gagal: "+e.message);return;}
+ let exifOk={ok:false,msg:""};
+ try{
+  dataUrl=piexif.insert(buildExif(now),dataUrl);
+  exifOk=verifyExif(dataUrl);
+ }catch(e){exifOk={ok:false,msg:"EXIF gagal ditanam: "+e.message};}
+ const size=Math.round((dataUrl.length-dataUrl.indexOf(",")-1)*3/4);
+ const item={dataUrl,name,w:canvas.width,h:canvas.height,size,exifOk:exifOk.ok,exifMsg:exifOk.msg,
+  lat:fix?fix.lat:null,lon:fix?fix.lon:null,time:now};
+ session.unshift(item);renderGallery();updateStatus();
+ if(S.saveMode==="preview")previewItem(item,true);
+ else if(S.saveMode==="share"){await shareItem(item);toast(exifOk.msg);}
+ else{await saveItem(item);toast("Tersimpan "+name+" • "+exifOk.msg);}
+}
+$("shutter").onclick=capture;
+/* ---------- simpan & bagikan ---------- */
+function dataUrlToBlob(u){
+ const[h,b]=u.split(","),mime=h.match(/:(.*?);/)[1],bin=atob(b),arr=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+ return new Blob([arr],{type:mime});
+}
+async function saveItem(item){
+ if(NATIVE){
+  const res=window.AndroidBridge.savePhoto(item.dataUrl.split(",")[1],item.name);
+  if(String(res).startsWith("OK"))return true;
+  toast("Simpan ke galeri gagal: "+res);return false;
+ }
+ if(dirHandle){
+  try{
+   const fh=await dirHandle.getFileHandle(item.name,{create:true});
+   const w=await fh.createWritable();await w.write(dataUrlToBlob(item.dataUrl));await w.close();
+   return true;
+  }catch(e){toast("Tulis ke folder gagal, unduhan biasa dipakai");}
+ }
+ const a=document.createElement("a");a.href=item.dataUrl;a.download=item.name;
+ document.body.appendChild(a);a.click();a.remove();return true;
+}
+async function shareItem(item){
+ if(NATIVE){
+  const res=window.AndroidBridge.sharePhoto(item.dataUrl.split(",")[1],item.name);
+  if(!String(res).startsWith("OK"))toast("Bagikan gagal: "+res);
+  return;
+ }
+ const file=new File([dataUrlToBlob(item.dataUrl)],item.name,{type:"image/jpeg"});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:item.name});return;}catch(e){if(e.name==="AbortError")return;}
+ }
+ toast("Share Sheet tidak didukung — file diunduh");
+ await saveItem(item);
+}
+$("btnFolder").onclick=async()=>{
+ if(!window.showDirectoryPicker){toast("File System Access tidak didukung browser ini — di APK otomatis ke galeri");return;}
+ try{
+  dirHandle=await window.showDirectoryPicker();
+  $("folderInfo").textContent="Folder dipilih: "+dirHandle.name+" (mode Auto-Download menulis ke sini selama sesi ini).";
+  toast("Folder penyimpanan dipilih");
+ }catch(e){if(e.name!=="AbortError")toast("Pilih folder gagal: "+e.message);}
+};
+/* ---------- galeri ---------- */
+function fmtSize(b){return b>1048576?(b/1048576).toFixed(2)+" MB":Math.round(b/1024)+" KB";}
+function renderGallery(){
+ const g=$("galGrid");g.innerHTML="";
+ $("galEmpty").style.display=session.length?"none":"block";
+ session.forEach((item,i)=>{
+  const btn=document.createElement("button");btn.className="galItem";
+  btn.innerHTML='<img alt=""><span>'+(item.exifOk?"EXIF ✓":"EXIF —")+" "+item.w+"×"+item.h+"</span>";
+  btn.querySelector("img").src=item.dataUrl;
+  btn.onclick=()=>previewItem(item,false);
+  g.appendChild(btn);
+ });
+ const th=$("galThumb");
+ if(session.length)th.innerHTML='<img alt="" src="'+session[0].dataUrl+'">';
+ else th.textContent="Galeri";
+ $("sessCount").textContent=session.length;
+}
+function previewItem(item,isNew){
+ const body='<img class="prev" src="'+item.dataUrl+'">'
+  +'<div class="kv"><span>Nama file</span><b>'+item.name+'</b></div>'
+  +'<div class="kv"><span>Resolusi</span><b>'+item.w+" × "+item.h+'</b></div>'
+  +'<div class="kv"><span>Ukuran</span><b>'+fmtSize(item.size)+'</b></div>'
+  +'<div class="kv"><span>Status EXIF</span><b>'+item.exifMsg+'</b></div>'
+  +(item.lat!=null?'<div class="kv"><span>Koordinat</span><b>'+item.lat.toFixed(6)+", "+item.lon.toFixed(6)+'</b></div>':"")
+  +'<div class="kv"><span>Waktu</span><b>'+fmtDateTime(item.time)+'</b></div>';
+ modal(isNew?"Pratinjau Foto":"Detail Foto",body,[
+  {label:"Simpan",cls:"btnGold",fn:async()=>{await saveItem(item);toast("Tersimpan "+item.name);}},
+  {label:"Bagikan",cls:"btnCyan",fn:()=>shareItem(item)},
+  {label:"Hapus",cls:"btnDark",fn:()=>{
+    modal("Hapus foto sesi?","Foto "+item.name+" dihapus dari galeri sesi (file yang sudah tersimpan di galeri HP tidak ikut terhapus).",
+     [{label:"Ya, Hapus",cls:"btnGold",fn:()=>{session=session.filter(x=>x!==item);renderGallery();updateStatus();toast("Dihapus dari sesi");}},{label:"Batal"}]);
+  }},
+  {label:"Tutup"}
+ ]);
+}
+/* ---------- pengaturan UI ---------- */
+const TOGGLES=[["showMap","Peta mini"],["showAddr","Alamat"],["showCoord","Koordinat"],["showTime","Tanggal & jam"],
+ ["showAlt","Ketinggian (altitude)"],["showAcc","Akurasi GPS"],["showCompass","Kompas"],["showNote","Catatan petugas"]];
+function buildToggles(){
+ const box=$("toggleList");box.innerHTML="";
+ TOGGLES.forEach(([key,label])=>{
+  const row=document.createElement("div");row.className="rowLine";
+  row.innerHTML="<span>"+label+'</span><label class="switch"><input type="checkbox" id="tgl_'+key+'"><i></i></label>';
+  box.appendChild(row);
+  row.querySelector("input").onchange=e=>{S[key]=e.target.checked;saveS();applyOverlayStyle();drawOverlayMap();};
+ });
+}
+function chipGroup(id,key,cast,after){
+ document.querySelectorAll("#"+id+" .chip").forEach(c=>{
+  c.onclick=()=>{S[key]=cast?cast(c.dataset.v):c.dataset.v;saveS();syncSettingsUI();if(after)after();};
+ });
+}
+function syncChips(id,val){
+ document.querySelectorAll("#"+id+" .chip").forEach(c=>c.classList.toggle("on",String(c.dataset.v)===String(val)));
+}
+function syncSettingsUI(){
+ syncChips("tplRow",S.tpl);syncChips("posRow",S.pos);syncChips("colorRow",S.txtColor);
+ syncChips("coordRow",S.coordFmt);syncChips("tzRow",S.tz);syncChips("mapRow",S.mapStyle);
+ syncChips("resRow",S.res);syncChips("qRow",S.quality);syncChips("saveRow",S.saveMode);
+ $("txtSize").value=S.txtSize;$("txtSizeVal").textContent="("+S.txtSize+"%)";
+ $("cardAlpha").value=S.cardAlpha;$("cardAlphaVal").textContent="("+S.cardAlpha+"%)";
+ TOGGLES.forEach(([k])=>{const el=$("tgl_"+k);if(el)el.checked=!!S[k];});
+ $("addrAuto").checked=S.addrAuto;$("addrEdit").value=S.addrManual;$("noteEdit").value=S.note;
+ $("sndTgl").checked=S.sound;$("gridTgl").checked=S.grid;$("compTgl").checked=S.compassOn;
+ $("grid").classList.toggle("on",S.grid);$("btnGrid").classList.toggle("act",S.grid);
+ applyOverlayStyle();drawOverlayMap();
+}
+chipGroup("tplRow","tpl");chipGroup("posRow","pos");chipGroup("colorRow","txtColor");
+chipGroup("coordRow","coordFmt");chipGroup("tzRow","tz");
+chipGroup("mapRow","mapStyle",null,()=>{Object.keys(tileCache).forEach(k=>delete tileCache[k]);drawOverlayMap();});
+chipGroup("resRow","res",null,()=>startCamera());
+chipGroup("qRow","quality",v=>parseFloat(v));chipGroup("saveRow","saveMode");
+$("txtSize").addEventListener("input",e=>{S.txtSize=+e.target.value;saveS();syncSettingsUI();});
+$("cardAlpha").addEventListener("input",e=>{S.cardAlpha=+e.target.value;saveS();syncSettingsUI();});
+$("addrAuto").onchange=e=>{S.addrAuto=e.target.checked;saveS();applyOverlayStyle();if(S.addrAuto)reverseGeocode();};
+$("addrEdit").addEventListener("input",e=>{S.addrManual=e.target.value;saveS();applyOverlayStyle();});
+$("noteEdit").addEventListener("input",e=>{S.note=e.target.value;saveS();applyOverlayStyle();});
+$("sndTgl").onchange=e=>{S.sound=e.target.checked;saveS();};
+$("gridTgl").onchange=e=>{S.grid=e.target.checked;saveS();syncSettingsUI();};
+$("compTgl").onchange=e=>{S.compassOn=e.target.checked;saveS();if(S.compassOn)startCompass();else heading=null,applyOverlayStyle();};
+$("btnLogo").onclick=()=>$("logoFile").click();
+$("btnLogoDel").onclick=()=>{S.logo="";saveS();applyOverlayStyle();toast("Logo dihapus");};
+$("logoFile").addEventListener("change",e=>{
+ const f=e.target.files[0];if(!f)return;
+ const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{
+  const c=document.createElement("canvas"),m=256,s=Math.min(1,m/Math.max(img.width,img.height));
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  S.logo=c.toDataURL("image/png");saveS();applyOverlayStyle();URL.revokeObjectURL(url);toast("Logo instansi dipasang");
+ };
+ img.onerror=()=>toast("File logo tidak bisa dibaca");
+ img.src=url;e.target.value="";
+});
+$("btnReperm").onclick=()=>{startCamera();refreshGps();toast("Meminta izin kamera & lokasi…");};
+function updateStatus(){
+ const secure=window.isSecureContext?"ya":"TIDAK (butuh HTTPS/localhost)";
+ $("statusInfo").textContent="Kamera: "+(stream?"jalan ("+($("cam").videoWidth||"?")+"×"+($("cam").videoHeight||"?")+")":"belum jalan")
+  +" • GPS: "+gpsQuality().txt+" • Konteks aman: "+secure+" • Mode: "+(NATIVE?"APK Android":"Browser/PWA");
+ $("runMode").textContent=NATIVE?"APK Android":"Browser / PWA";
+ $("sessCount").textContent=session.length;
+}
+/* ---------- PWA ---------- */
+function makeIcon(size){
+ const c=document.createElement("canvas");c.width=c.height=size;const x=c.getContext("2d");
+ x.fillStyle="#0a0a0f";x.fillRect(0,0,size,size);
+ x.strokeStyle="#d4af37";x.lineWidth=size*0.045;
+ x.beginPath();x.arc(size/2,size/2,size*0.40,0,7);x.stroke();
+ x.fillStyle="#d4af37";
+ x.beginPath();x.arc(size/2,size*0.42,size*0.17,0,7);x.fill();
+ x.beginPath();x.moveTo(size*0.36,size*0.52);x.lineTo(size*0.64,size*0.52);x.lineTo(size/2,size*0.80);x.closePath();x.fill();
+ x.fillStyle="#0a0a0f";x.beginPath();x.arc(size/2,size*0.42,size*0.075,0,7);x.fill();
+ return c.toDataURL("image/png");
+}
+(function setupPwa(){
+ try{
+  const manifest={name:"GPS AKARO — GPS Camera Akaro Cyber",short_name:"GPS AKARO",start_url:".",scope:".",
+   display:"fullscreen",orientation:"portrait",background_color:"#0a0a0f",theme_color:"#0a0a0f",
+   icons:[{src:makeIcon(192),sizes:"192x192",type:"image/png",purpose:"any"},
+          {src:makeIcon(512),sizes:"512x512",type:"image/png",purpose:"any"}]};
+  const link=document.createElement("link");link.rel="manifest";
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"application/json"}));
+  document.head.appendChild(link);
+  const apple=document.createElement("link");apple.rel="apple-touch-icon";apple.href=makeIcon(192);
+  document.head.appendChild(apple);
+ }catch(e){}
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;});
+ if(NATIVE)$("instInfo").textContent="Kamu sudah memakai APK Android GPS AKARO — install PWA tidak perlu. Tombol di bawah hanya untuk versi browser.";
+})();
+$("btnInstall").onclick=async()=>{
+ if(NATIVE){toast("Sudah terpasang sebagai APK Android ✓");return;}
+ if(deferredInstall){
+  deferredInstall.prompt();
+  const choice=await deferredInstall.userChoice.catch(()=>null);
+  if(choice&&choice.outcome==="accepted")toast("GPS AKARO terpasang ke layar utama ✓");
+  deferredInstall=null;return;
+ }
+ modal("Install manual","Browser belum menawarkan install otomatis. Di Chrome Android: menu ⋮ → <b>Tambah ke layar utama / Instal aplikasi</b>. Pastikan halaman dibuka lewat HTTPS agar kamera & GPS jalan.",
+  [{label:"Mengerti",cls:"btnGold"}]);
+};
+$("btnIosGuide").onclick=()=>modal("Panduan install iPhone",
+ "1. Buka halaman ini di <b>Safari</b> (HTTPS).<br>2. Ketuk tombol <b>Bagikan</b> (kotak + panah ke atas).<br>3. Pilih <b>Tambah ke Layar Utama</b>.<br>4. Ketuk <b>Tambah</b> — ikon GPS AKARO muncul di layar utama, terbuka fullscreen portrait.<br><br>Catatan iOS: flash/torch dan folder langsung terbatas oleh Safari; simpan memakai Share Sheet / unduhan.",
+ [{label:"Mengerti",cls:"btnGold"}]);
+/* ---------- Ruang Background (studio) ---------- */
+const studio={bgImg:null,pkgImg:null,preset:{kind:"gradient",value:"royal"},frame:"lurus",
+ sel:"pkg",overlay:true,
+ bg:{x:0,y:0,scale:1,rot:0},pkg:{x:0,y:0,scale:1,rot:0}};
+function studioPresetFill(ctx,W,H){
+ const p=studio.preset;
+ if(p.kind==="color"){ctx.fillStyle=p.value;ctx.fillRect(0,0,W,H);return;}
+ if(p.kind==="gradient"){
+  const stops={sunset:["#2b1055","#7597de","#ff9a5a"],ocean:["#04222a","#0e7490","#67e8f9"],
+   royal:["#0a0a0f","#3b1470","#d4af37"],forest:["#052e16","#166534","#a3e635"]}[p.value]||["#0a0a0f","#d4af37"];
+  const g=ctx.createLinearGradient(0,0,W,H);
+  stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c));
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);return;
+ }
+ ctx.fillStyle="#14141f";ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#d4af3755";ctx.strokeStyle="#d4af3755";
+ const step=W/12;
+ if(p.value==="dots"){for(let x=step/2;x<W;x+=step)for(let y=step/2;y<H;y+=step){ctx.beginPath();ctx.arc(x,y,W/90,0,7);ctx.fill();}}
+ else if(p.value==="lines"){ctx.lineWidth=W/160;for(let i=-H;i<W+H;i+=step){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+H,H);ctx.stroke();}}
+ else{ctx.lineWidth=W/220;for(let x=0;x<=W;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<=H;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}}
+}
+function drawCover(ctx,img,W,H,tr){
+ const s=Math.max(W/img.width,H/img.height)*tr.scale;
+ const w=img.width*s,h=img.height*s;
+ ctx.save();ctx.translate(W/2+tr.x*W,H/2+tr.y*H);ctx.rotate(tr.rot*Math.PI/180);
+ ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();
+}
+function drawStudio(ctx,W,H){
+ ctx.clearRect(0,0,W,H);
+ if(studio.bgImg)drawCover(ctx,studio.bgImg,W,H,studio.bg);
+ else studioPresetFill(ctx,W,H);
+ if(studio.pkgImg){
+  const tr=studio.pkg,img=studio.pkgImg;
+  const baseW=W*0.72*tr.scale;
+  const boxH=baseW*img.height/img.width;
+  ctx.save();
+  ctx.translate(W/2+tr.x*W,H/2+tr.y*H);
+  ctx.rotate((tr.rot+(studio.frame==="miring"?-6:studio.frame==="polaroid"?-3:studio.frame==="tape"?2:0))*Math.PI/180);
+  ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=W*0.03;ctx.shadowOffsetY=W*0.015;
+  if(studio.frame==="lingkaran"){
+   const r=Math.min(baseW,boxH)/2;
+   ctx.fillStyle="#f5eed6";ctx.beginPath();ctx.arc(0,0,r+W*0.018,0,7);ctx.fill();
+   ctx.shadowColor="transparent";
+   ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.clip();
+   const s=Math.max(2*r/img.width,2*r/img.height);
+   ctx.drawImage(img,-img.width*s/2,-img.height*s/2,img.width*s,img.height*s);ctx.restore();
+  }else if(studio.frame==="polaroid"){
+   const pad=W*0.03,bot=W*0.11;
+   ctx.fillStyle="#ffffff";roundRect(ctx,-baseW/2-pad,-boxH/2-pad,baseW+pad*2,boxH+pad+bot,W*0.015);ctx.fill();
+   ctx.shadowColor="transparent";ctx.drawImage(img,-baseW/2,-boxH/2,baseW,boxH);
+  }else if(studio.frame==="tape"){
+   ctx.fillStyle="#1b1b28";roundRect(ctx,-baseW/2+W*0.02,-boxH/2+W*0.025,baseW,boxH,W*0.02);ctx.fill();
+   ctx.fillStyle="#f5eed6";roundRect(ctx,-baseW/2-W*0.012,-boxH/2-W*0.012,baseW+W*0.024,boxH+W*0.024,W*0.02);ctx.fill();
+   ctx.shadowColor="transparent";ctx.drawImage(img,-baseW/2,-boxH/2,baseW,boxH);
+   ctx.save();ctx.rotate(-0.06);ctx.fillStyle="rgba(212,175,55,.85)";
+   ctx.fillRect(-W*0.11,-boxH/2-W*0.045,W*0.22,W*0.055);ctx.restore();
+  }else{
+   ctx.fillStyle="#f5eed6";roundRect(ctx,-baseW/2-W*0.01,-boxH/2-W*0.01,baseW+W*0.02,boxH+W*0.02,W*0.02);ctx.fill();
+   ctx.shadowColor="transparent";
+   ctx.save();roundRect(ctx,-baseW/2,-boxH/2,baseW,boxH,W*0.015);ctx.clip();
+   ctx.drawImage(img,-baseW/2,-boxH/2,baseW,boxH);ctx.restore();
+  }
+  ctx.restore();
+ }else{
+  ctx.save();ctx.strokeStyle="#d4af37";ctx.setLineDash([W*0.02,W*0.015]);ctx.lineWidth=W*0.006;
+  roundRect(ctx,W*0.14,H*0.30,W*0.72,H*0.40,W*0.03);ctx.stroke();
+  ctx.fillStyle="#f5eed6";ctx.font="800 "+Math.round(W*0.045)+"px system-ui";ctx.textAlign="center";
+  ctx.fillText("Taruh foto paket di sini",W/2,H*0.48);
+  ctx.font="600 "+Math.round(W*0.034)+"px system-ui";
+  ctx.fillText("Kamera / Galeri di bawah",W/2,H*0.53);ctx.restore();
+ }
+ if(studio.overlay)drawOverlayOnCanvas(ctx,W,H,430);
+}
+function renderStudio(){
+ const c=$("studioCanvas");drawStudio(c.getContext("2d"),c.width,c.height);
+ document.querySelectorAll("#studioSelRow .chip").forEach(ch=>ch.classList.toggle("on",ch.dataset.v===studio.sel));
+ document.querySelectorAll("#frameRow .chip").forEach(ch=>ch.classList.toggle("on",ch.dataset.v===studio.frame));
+ const tr=studio[studio.sel];
+ $("studioZoom").value=Math.round(tr.scale*100);
+ $("studioZoomVal").textContent="("+(studio.sel==="bg"?"Background":"Paket")+" "+Math.round(tr.scale*100)+"%)";
+ $("studioRot").value=tr.rot;
+ $("studioRotVal").textContent="("+tr.rot+"°)";
+ $("studioOverlayTgl").checked=studio.overlay;
+}
+document.querySelectorAll("#studioSelRow .chip").forEach(ch=>ch.onclick=()=>{studio.sel=ch.dataset.v;renderStudio();});
+document.querySelectorAll("#frameRow .chip").forEach(ch=>ch.onclick=()=>{studio.frame=ch.dataset.v;studio.sel="pkg";renderStudio();});
+$("studioZoom").addEventListener("input",e=>{studio[studio.sel].scale=+e.target.value/100;renderStudio();});
+$("studioRot").addEventListener("input",e=>{studio[studio.sel].rot=+e.target.value;renderStudio();});
+$("btnStudioExpand").onclick=()=>{const tr=studio[studio.sel];tr.scale=Math.min(3,tr.scale*1.25);renderStudio();};
+$("btnStudioReset").onclick=()=>{studio[studio.sel]={x:0,y:0,scale:1,rot:0};renderStudio();toast("Edit "+(studio.sel==="bg"?"background":"paket")+" direset");};
+$("studioOverlayTgl").onchange=e=>{studio.overlay=e.target.checked;renderStudio();};
+function studioPick(inputId,useCam){
+ const inp=$(inputId);
+ if(useCam)inp.setAttribute("capture","environment");else inp.removeAttribute("capture");
+ inp.click();
+}
+$("btnBgCam").onclick=()=>studioPick("bgFile",true);
+$("btnBgGal").onclick=()=>studioPick("bgFile",false);
+$("btnPkgCam").onclick=()=>studioPick("pkgFile",true);
+$("btnPkgGal").onclick=()=>studioPick("pkgFile",false);
+function loadStudioImg(file,which){
+ if(!file)return;
+ const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{
+  if(which==="bg"){studio.bgImg=img;studio.bg={x:0,y:0,scale:1,rot:0};studio.sel="bg";}
+  else{studio.pkgImg=img;studio.pkg={x:0,y:0,scale:1,rot:0};studio.sel="pkg";}
+  renderStudio();toast(which==="bg"?"Background dipasang — geser/cubit untuk edit":"Foto paket ditaruh — geser/cubit untuk edit");
+ };
+ img.onerror=()=>toast("Gambar tidak bisa dibaca");
+ img.src=url;
+}
+$("bgFile").addEventListener("change",e=>{loadStudioImg(e.target.files[0],"bg");e.target.value="";});
+$("pkgFile").addEventListener("change",e=>{loadStudioImg(e.target.files[0],"pkg");e.target.value="";});
+function presetGroup(id,kind){
+ document.querySelectorAll("#"+id+" .chip").forEach(ch=>ch.onclick=()=>{
+  studio.preset={kind,value:ch.dataset.v};studio.bgImg=null;studio.sel="bg";renderStudio();
+ });
+}
+presetGroup("bgColorRow","color");presetGroup("bgGradRow","gradient");presetGroup("bgPatternRow","pattern");
+/* drag + pinch di canvas studio */
+(function(){
+ const c=$("studioCanvas"),pointers=new Map();let lastDist=0,lastMid=null;
+ c.addEventListener("pointerdown",e=>{c.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});lastMid=null;lastDist=0;});
+ c.addEventListener("pointermove",e=>{
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const pts=[...pointers.values()],rect=c.getBoundingClientRect(),tr=studio[studio.sel];
+  if(pts.length===1){
+   if(lastMid){tr.x+=(pts[0].x-lastMid.x)/rect.width;tr.y+=(pts[0].y-lastMid.y)/rect.height;}
+   lastMid=pts[0];
+  }else if(pts.length===2){
+   const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   if(lastDist>0)tr.scale=Math.max(0.5,Math.min(3,tr.scale*dist/lastDist));
+   lastDist=dist;lastMid=null;
+  }
+  renderStudio();
+ });
+ const end=e=>{pointers.delete(e.pointerId);lastMid=null;lastDist=0;};
+ c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
+})();
+async function exportStudio(share){
+ if(!studio.pkgImg){toast("Taruh foto paket dulu (Kamera/Galeri)");return;}
+ const W=1080,H=1350,canvas=document.createElement("canvas");
+ canvas.width=W;canvas.height=H;
+ drawStudio(canvas.getContext("2d"),W,H);
+ const now=new Date();
+ const name="GPSAkaro_"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"_"+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+".jpg";
+ let dataUrl=canvas.toDataURL("image/jpeg",S.quality);
+ /* Hasil editan gabungan: hanya Software/tanggal/deskripsi, TANPA EXIF GPS asli. */
+ try{
+  const zeroth={},exif={};
+  zeroth[piexif.ImageIFD.Software]="GPS AKARO v1.0 Akaro Cyber";
+  zeroth[piexif.ImageIFD.ImageDescription]="Ruang Background (editan gabungan) | "+(S.addrAuto?address:S.addrManual);
+  zeroth[piexif.ImageIFD.DateTime]=exifDate(now);
+  exif[piexif.ExifIFD.DateTimeOriginal]=exifDate(now);
+  exif[piexif.ExifIFD.DateTimeDigitized]=exifDate(now);
+  dataUrl=piexif.insert(piexif.dump({"0th":zeroth,"Exif":exif,"GPS":{}}),dataUrl);
+ }catch(e){}
+ const size=Math.round((dataUrl.length-dataUrl.indexOf(",")-1)*3/4);
+ const item={dataUrl,name,w:W,h:H,size,exifOk:false,exifMsg:"Tanpa EXIF GPS (hasil edit Ruang Background)",
+  lat:null,lon:null,time:now};
+ session.unshift(item);renderGallery();updateStatus();
+ if(share){await shareItem(item);toast("Hasil Ruang Background dibagikan");}
+ else{await saveItem(item);toast("Tersimpan "+name);}
+}
+$("btnStudioSave").onclick=()=>exportStudio(false);
+$("btnStudioShare").onclick=()=>exportStudio(true);
+/* ---------- mulai ---------- */
+buildToggles();syncSettingsUI();renderGallery();layoutView();renderStudio();
+startCamera();startGps();startCompass();updateStatus();
+if(!window.isSecureContext&&!NATIVE)
+ setTimeout(()=>modal("Butuh HTTPS","Kamera & GPS hanya jalan di konteks aman (HTTPS/localhost) atau di dalam APK GPS AKARO. Halaman ini tidak aman, jadi izin kemungkinan ditolak browser.",
+  [{label:"Mengerti",cls:"btnGold"}]),600);
+</script>
+</body>
+</html>
