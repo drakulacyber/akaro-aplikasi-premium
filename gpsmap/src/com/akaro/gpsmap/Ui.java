@@ -23,7 +23,7 @@ import android.widget.TextView;
  * lembut, kontrol violet #8B5CF6, status GPS cyan #22D3EE).
  */
 public final class Ui {
-    public static final int INK = Color.parseColor("#10121A");
+    public static final int INK = Color.parseColor("#0A0A0F"); // blueprint Black Premium
     public static final int INK2 = Color.parseColor("#14161F");
     public static final int CARD = Color.parseColor("#181A20");
     public static final int CARD2 = Color.parseColor("#1E212B");
@@ -70,7 +70,32 @@ public final class Ui {
     }
 
     public static GradientDrawable ghostButtonBg(Context c) {
-        return panel(c, CARD2, CARD, 18, LINE, 1);
+        return panel(c, CARD2, CARD, 16, LINE, 1);
+    }
+
+    /** Tombol cyan blueprint (Bagikan): gradien cyan, teks gelap. */
+    public static GradientDrawable cyanButtonBg(Context c) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.parseColor("#67E8F9"), CYAN, Color.parseColor("#0891B2")});
+        g.setCornerRadius(dp(c, 16));
+        g.setStroke(dp(c, 1), Color.parseColor("#A5F3FC"));
+        return g;
+    }
+
+    public static Button cyanButton(Activity a, String text, float sizeSp) {
+        Button b = button(a, text, sizeSp);
+        b.setBackground(cyanButtonBg(a));
+        b.setTextColor(Color.parseColor("#04222B"));
+        b.setElevation(dp(a, 6));
+        return b;
+    }
+
+    /** Pill versi emas blueprint di header. */
+    public static GradientDrawable goldPillBg(Context c) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{GOLD_LIGHT, GOLD});
+        g.setCornerRadius(dp(c, 999));
+        return g;
     }
 
     /** Tombol violet neumorphic (Kamera) dengan glow lembut via elevasi. */
@@ -209,7 +234,7 @@ public final class Ui {
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
         // Neumorphic: kartu arang lembut, sudut besar, hairline emas tipis.
-        card.setBackground(panel(a, CARD2, CARD, 24, Color.argb(90, 212, 175, 55), 1));
+        card.setBackground(panel(a, CARD2, CARD, 24, Color.argb(120, 212, 175, 55), 1));
         card.setPadding(dp(a, 18), dp(a, 18), dp(a, 18), dp(a, 18));
         card.setElevation(dp(a, 6));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
